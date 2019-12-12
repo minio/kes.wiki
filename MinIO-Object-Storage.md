@@ -48,7 +48,7 @@ control.
    > all objects we've encrypted so far remain encrypted forever. This command is just
    > for dev / testing purposes only. For a secure and persistent key store take a look
    > at e.g. [Hashicorp Vault](https://github.com/minio/keys/wiki/Hashicorp-Vault).
-6. Finally, we have to add our `minio-1-policy.toml` to the server and assign the `minio-1` 
+6. We have to add our `minio-1-policy.toml` to the server and assign the `minio-1` 
    identity to the policy:
    - `export KEY_CLIENT_TLS_CERT_FILE=root.cert` 
    - `export KEY_CLIENT_TLS_KEY_FILE=root.key`
@@ -57,8 +57,8 @@ control.
 
    We can check that the minio-1 identity is correctly assigned to the minio-1 policy via:  
    `key identity list -k`
-7. Finally we create one master key for MinIO. MinIO will later request unique per objects keys
-   from the key server using the `/v1/key/generate` API call. Observe that the key name has to
+7. Finally we create one master key for MinIO. MinIO will later request an unique key per object
+   from the key server using the `/v1/key/generate/` API call. Observe that the key name has to
    match the pattern: `minio-1-*` according to the minio-1-policy.toml:  
    `key create minio-1-key-1 -k`   
 
