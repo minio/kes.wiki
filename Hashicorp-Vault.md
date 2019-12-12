@@ -1,7 +1,7 @@
 ## How to use Hashicorp Vault as key store
 
 One or multiple key server can use a Vault instance as key store. In particular, the secrets keys are stored at
-Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv/kv-v1.html). Therefore, we have to setup Vault first and then configure the key server to actually it.
+Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv/kv-v1.html). Therefore, we have to setup Vault first and then configure the key server to actually use it.
 
 ### Setting up Vault
 1. You need to download and install Vault. Eventually take a look at: https://learn.hashicorp.com/vault/operations/ops-deployment-guide  You can also use the following vault config file which instructs Vault to store everything
