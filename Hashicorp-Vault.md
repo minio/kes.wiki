@@ -1,11 +1,18 @@
 ## How to use Hashicorp Vault as key store
 
+This guide shows how to setup a key server that uses Vault as a persistent and secure key store:
+ 1. [**Setting up Vault**](https://github.com/minio/keys/wiki/Hashicorp-Vault#setting-up-vault)
+ 2. [**Setting up a key server**](https://github.com/minio/keys/wiki/Hashicorp-Vault#setting-up-a-key-server)
+ 3. [**Recommendations**](https://github.com/minio/keys/wiki/Hashicorp-Vault#recommendations)
+
+***
+
+### Setting up Vault
+
 One or multiple key server can use a Vault instance as key store. In particular, the secrets keys are stored at
 Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv/kv-v1.html). Therefore, we have to setup Vault first and then configure the key server to actually use it.
 
-### Setting up Vault
-1. You need to download and install Vault. Eventually take a look at: https://learn.hashicorp.com/vault/operations/ops-deployment-guide  You can also use the following vault config file which instructs Vault to store everything
-   on the filesystem. In a real production environment you may want to use [etcd](https://www.vaultproject.io/docs/configuration/storage/etcd.html) or [consul](https://www.vaultproject.io/docs/configuration/storage/consul.html) instead.
+1. You need to [download and install](https://learn.hashicorp.com/vault/operations/ops-deployment-guide) Vault.   The following Vault config file will store all secret keys on the filesystem. In a real production environment you may want to use [etcd](https://www.vaultproject.io/docs/configuration/storage/etcd.html) or [consul](https://www.vaultproject.io/docs/configuration/storage/consul.html) instead.
    ```
     cat > vault-config.json <<EOF
       {
@@ -31,8 +38,8 @@ Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv
      and [`tls_key_file`](https://www.vaultproject.io/docs/configuration/listener/tcp.html#tls_key_file).
 
 2. Start Vault. To avoid running Vault as root we must add the `ipc_lock` capability to the vault binary
-   such that it can do `mlock` syscalls. To do so run:
-     - `sudo setcap cap_ipc_lock=+ep $(readlink -f $(which vault))` 
+   such that it can do `mlock` syscalls. To do so run:  
+   - `sudo setcap cap_ipc_lock=+ep $(readlink -f $(which vault))`
 
    Then we can start Vault via: `vault server -config vault-config.json`
 3. We have started Vault successfully. Now, we have to initialize and then unseal it:
@@ -55,10 +62,10 @@ Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv
       before it can start servicing requests.
    ```
    Now, we unseal Vault with key shares until we reach the m-out-of-n (e.g 3-out-of-5)
-   threshold. Of course, you have to use yourown key shares: `vault operator unseal` `<Unseal Key X>`
+   threshold. Of course, you have to use your own key shares: `vault operator unseal` `<Unseal Key X>`
    Once, Vault is unsealed you can use the root token (displayed before) to perform the
    remaining steps of the setup: `export VAULT_TOKEN=<your-root-token>`
-4. Now, we have enable:
+4. Now, we have to enable:
      - the **AppRole** authentication system: `vault auth enable approle`
      - the **K/V** secret engine as key store: `vault secrets enable kv`
 5. Next, we need to create an AppRole identity and assign it to a policy
@@ -75,6 +82,7 @@ Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv
    If you don't want to create or delete keys using the key server but want
    to manage that directly using e.g. the Vault CLI (`vault kv --help`) you 
    may use `capabilities = [ "read" ]` instead.
+
 6. Now, we upload that policy and assign a role to it:
     - `vault policy write keys-policy ./keys-policy.hcl`
     - `vault write auth/approle/role/keys-role policies=keys-policy`
@@ -97,6 +105,8 @@ Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv
       Now we are done. The remaining task is to configure the key server to
       talk to Vault. Therefore, we need the `role_id` and `secret_id`.
 
+***
+
 ### Setting up a key server
 
 First we need to generate a TLS private key and certificate for our key server.
@@ -108,7 +118,8 @@ control.
    [Let's Encrypt](https://letsencrypt.org)).
    - `openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key`
    - `openssl req -new -x509 -days 365 -key server.key -out server.cert -subj "/C=/ST=/L=/O=/CN=localhost"`
-2. Now you have a `server.key` and `server.cert` file. Next, we create the root identity:
+
+2. Now you have a server.key and server.cert file. Next, we create the root identity:
    - `key tool identity new --key="./root.key" --cert="root.cert" root`
      > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
      > for TLS client authentication. Again, the certificate is not signed by a CA that
@@ -118,13 +129,14 @@ control.
      > However, we recommend to use client certificates that were issued by a trusted CA. Then
      > the key server does not even accept connections from untrusted clients.
    - `key tool identity of root.cert`
+
 3. Since we don't want to give our applications root capabilities we also create an `app` identity:
    - `key tool identity new --key="./app.key" --cert="app.cert" app`
    - `key tool identity of app.cert`
+
 4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
-   config file:
+   config file `server-config.toml`:
    ```
-   cat > server-config.toml <<EOF
    address = "127.0.0.1:7373"
    root = "<key-tool-identity of root.cert>"
 
@@ -144,16 +156,94 @@ control.
    retry  = "15s"
    [vault.status]
    ping = "10s"
-   EOF
    ```
    > Replace `root`, the policy identity and the `vault.approle` credentials with your custom values.
 
-5. Finally we can start a key server in a new window/tab:  
+5* Finally we can start a key server in a new window/tab:  
    `key server --config=server-config.toml --mtls-auth=ignore`
+
 6. In the previous window/tab we now can connect to the server by:
    - `export KEY_CLIENT_TLS_CERT_FILE=app.cert`
    - `export KEY_CLIENT_TLS_KEY_FILE=app.key`
    - `key create app-key -k` // -k is required because we use self-signed certificates
+
 7. Finally, we can derive and decrypt data keys from the previously created `app-key`:
    - `key derive app-key -k`
    - `key decrypt app-key -k <base64-ciphertext>`
+
+***
+
+### Recommendations
+
+Here we show some additional configuration steps that can solve specific problems.
+
+#### 1. Control who can create (master) keys.
+In general, the key server as well as Vault can create and delete (master) keys.
+The key server exposes the `/v1/key/create` and `v1/key/decrypt` REST API. Vault's
+K/V store exposes an API for [creating](https://www.vaultproject.io/api/secret/kv/kv-v1.html#create-update-secret) and [deleting](https://www.vaultproject.io/api/secret/kv/kv-v1.html#delete-secret) secrets.
+
+Now, you can control which one can create (or delete) (master) keys using the `keys-policy.hcl`.
+If you want to e.g. grant the key server the permission to create **and** delete keys from Vault's
+K/V store then use the following policy:
+```
+path "kv/*" {
+   capabilities = [ "create", "read", "delete" ]
+}
+```
+However, you can also grant only the permission to create **but not** to delete keys using:
+```
+path "kv/*" {
+   capabilities = [ "create", "read" ]
+}
+```
+You should **not** grant the key server the permission to `"update"` secret keys. It's not a
+security issue if you do but it's a) not necessary and b) it can lead to data corruption in
+distributed systems.
+
+This policy **only** specifies whether the key server, **in general**, can create or delete
+K/V entries. However, without a policy that explicitly grants access to the `/v1/key/create`
+or `/v1/key/delete` API, only the root identity can perform those operations.
+Therefore, you can define a key server policy that allows creating and deleting (master) keys
+that start with `my-key-`:
+```
+ cat > create-and-delete-policy.toml <<EOF 
+ paths = ["/v1/key/create/my-key-*", "/v1/key/delete/my-key-*"]
+ EOF
+```
+Similarly you can e.g. only allow creating **but not** deleting (master) keys that start with `my-key-`:
+```
+ cat > create-only-policy.toml <<EOF 
+ paths = ["/v1/key/create/my-key-*"]
+ EOF
+```
+
+#### 2. Isolate Domains
+Depending on your setup you may have multiple domains - e.g. `customer-A` and `customer-B`. Now, you may want
+to use one central Vault instance managed by your security team as secure key store. For each `customer` you
+set up a new key server that fetches the (master) keys from Vault. However, you want to make sure that the
+key server of `customer-A` can **never** get access to the key material of `customer-B` and vice versa.
+
+You can achieve this by assigning each key store an unique K/V prefix (e.g. `customer-A`) and grant that key
+server only access to to its prefix using Vault's policy system:
+```
+path "kv/customer-A/*" {
+   capabilities = [ "create", "read", "delete" ]
+}
+```
+> Observe the `customer-A` prefix. You will need a separate policy and AppRole id/secret pair per domain.
+> So each AppRole role ID must be assigned to the corresponding `kv/customer-...` policy.
+ 
+Then you have to tell the key server to look for (master) keys under a prefix. Therefore, you have to adjust
+the `vault` section of key server `A`:
+```
+[vault]
+address = "<vault-address>"
+name = "customer-A" # This is the prefix
+[vault.approle]
+id     = "<approle-role-id-for-customer-A-policy>"
+secret = "<approle-secret-id-for-customer-A-policy>"
+retry  = "15s"
+[vault.status]
+ping = "10s"
+```
+This isolation is separate and independent of [Vault Namespaces](https://www.vaultproject.io/docs/enterprise/namespaces/index.html) and can be used on top or instead of namespaces.
