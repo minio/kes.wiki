@@ -1,9 +1,9 @@
 ### 1. Install Keys
 Either download the latest release for:
- - [Linux (amd64)](https://github.com/minio/keys/releases/latest/download/linux_amd64.zip)
- - [Linux (arm)](https://github.com/minio/keys/releases/latest/download/linux_arm.zip)
- - [macOS (amd64)](https://github.com/minio/keys/releases/latest/download/darwin_amd64.zip)
- - [Windows (amd64)](https://github.com/minio/keys/releases/latest/download/windows_amd64.zip)
+ - [Linux (amd64)](https://github.com/minio/keys/releases/download/v0.2.0/linux_amd64.zip)
+ - [Linux (arm)](https://github.com/minio/keys/releases/download/v0.2.0/linux_arm.zip)
+ - [macOS (amd64)](https://github.com/minio/keys/releases/download/v0.2.0/darwin_amd64.zip)
+ - [Windows (amd64)](https://github.com/minio/keys/releases/download/v0.2.0/windows_amd64.zip)
 
 Or build and install it from source:  
 `GO111MODULE=on go get github.com/minio/keys/cmd/key`  
