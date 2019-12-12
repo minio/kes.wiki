@@ -55,7 +55,7 @@ control.
    - `key policy add -k minio-1 minio-1-policy.toml`
    - `key identity assign -k $(key tool identity of minio-1.cert) minio-1`
 
-   We can check that the minio-1 identity is correctly assigned to the minio-1 policy via:
+   We can check that the minio-1 identity is correctly assigned to the minio-1 policy via:  
    `key identity list -k`
 7. Finally we create one master key for MinIO. MinIO will later request unique per objects keys
    from the key server using the `/v1/key/generate` API call. Observe that the key name has to
