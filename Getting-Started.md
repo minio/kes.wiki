@@ -25,9 +25,9 @@ Or build and install it from source:
         --root $(key tool identity of root.cert)
     ```
 ### 3. Use the Client CLI
- 1. Switch back to the previous terminal window to set following environment variables:
-    - `export export KEY_CLIENT_TLS_KEY_FILE=root.key`
-    - `export export KEY_CLIENT_TLS_CERT_FILE=root.cert`
+ 1. Switch back to the previous terminal window to set the following environment variables:
+    - `export KEY_CLIENT_TLS_KEY_FILE=root.key`
+    - `export KEY_CLIENT_TLS_CERT_FILE=root.cert`
  2. Now, can you talk to the server and e.g. create a new master key (named my-key):  
     `key create my-key -k`
  3. This key can now be used to derive unique encryption keys for your applications:  
