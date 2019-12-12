@@ -1,6 +1,7 @@
 ### 1. Install Keys
 Either download the latest release for:
  - [Linux (amd64)](https://github.com/minio/keys/releases/latest/download/linux_amd64.zip)
+ - [Linux (arm)](https://github.com/minio/keys/releases/latest/download/linux_arm.zip)
  - [macOS (amd64)](https://github.com/minio/keys/releases/latest/download/darwin_amd64.zip)
  - [Windows (amd64)](https://github.com/minio/keys/releases/latest/download/windows_amd64.zip)
 
