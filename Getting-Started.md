@@ -62,3 +62,5 @@ usage: key <command>
 
   -h, --help             Show this list of command line options.
 ```
+
+**Note:** You just started a key server with a non-persistent in-memory key store. Therefore, by restarting the server all keys created in between will be destroyed. For durable key stores take a look at the [toml](https://github.com/minio/keys/blob/master/server-config.toml) or [yaml](https://github.com/minio/keys/blob/master/server-config.yaml) config file - or take a look at the [Hashicorp Vault](https://github.com/minio/keys/wiki/Hashicorp-Vault) guide.
