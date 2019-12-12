@@ -159,7 +159,7 @@ control.
    ```
    > Replace `root`, the policy identity and the `vault.approle` credentials with your custom values.
 
-5* Finally we can start a key server in a new window/tab:  
+5  Finally we can start a key server in a new window/tab:  
    `key server --config=server-config.toml --mtls-auth=ignore`
 
 6. In the previous window/tab we now can connect to the server by:
