@@ -19,7 +19,7 @@ control.
    - `openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key`
    - `openssl req -new -x509 -days 365 -key server.key -out server.cert -subj "/C=/ST=/L=/O=/CN=localhost"`
 2. Now you have a server.key and server.cert file. Next, we create the root identity:  
-   `key tool identity new --key="./root.key" --cert="root.cert" root`
+   `key tool identity new --key="root.key" --cert="root.cert" root`
      > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
      > for TLS client authentication. Again, the certificate is not signed by a CA that
      > is trusted by the key server. That is not a security issue per se since only clients
@@ -28,7 +28,7 @@ control.
      > However, we recommend to use client certificates that were issued by a trusted CA. Then
      > the key server does not even accept connections from untrusted clients.
 3. Since we don't want to give our MinIO instance root capabilities we also create a `minio-1` identity:  
-   `key tool identity new --key="./minio-1.key" --cert="minio-1.cert" minio-1`
+   `key tool identity new --key="minio-1.key" --cert="minio-1.cert" minio-1`
 4. Next, we create a policy that allows MinIO to derive and decrypt data keys:  
    ```
    cat > minio-1-policy.toml <<EOF 
