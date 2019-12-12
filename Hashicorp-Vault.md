@@ -27,7 +27,7 @@ Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv
        EOF
    ```
    > NOTE: In this example we use `"tls_disable": true` for demonstration purposes only,
-   > in production setup you MUST generate proper TLS certificates by specifying a [`tls_cert_file`]  (https://www.vaultproject.io/docs/configuration/listener/tcp.html#tls_cert_file)
+   > in production setup you MUST generate proper TLS certificates by specifying a [`tls_cert_file`](https://www.vaultproject.io/docs/configuration/listener/tcp.html#tls_cert_file)
      and [`tls_key_file`](https://www.vaultproject.io/docs/configuration/listener/tcp.html#tls_key_file).
 
 2. Start Vault. To avoid running Vault as root we must add the `ipc_lock` capability to the vault binary
