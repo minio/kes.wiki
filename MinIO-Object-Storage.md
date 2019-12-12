@@ -1,6 +1,6 @@
 ## How encrypt objects with a key server
 
-This guide shows how to setup a key server and configure a [MinIO server] to encrypt objects: 
+This guide shows how to setup a key server and configure a [MinIO server](https://min.io/) to encrypt objects: 
  1. [**Setting up a key server**](https://github.com/minio/keys/wiki/MinIO-Object-Storage#setting-up-a-key-server)
  2. [**Configure MinIO**](https://github.com/minio/keys/wiki/MinIO-Object-Storage#configure-minio)
  3. [**Recommendations**](https://github.com/minio/keys/wiki/MinIO-Object-Storage#recommendations)
