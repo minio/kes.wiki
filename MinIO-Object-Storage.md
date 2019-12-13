@@ -75,4 +75,4 @@ Then, connecting MinIO to the kes server is very easy. Just set the following en
     - `export MINIO_KMS_KES_KEY_NAME=minio-1-key-1`
  2. - `export MINIO_ACCESS_KEY=minio`
     - `export MINIO_SECRET_KEY=minio123`
-    - `minio server /tmp/minio-1
+    - `minio server /tmp/minio-1`
