@@ -67,13 +67,12 @@ control.
 ### Configure MinIO
 
 First, you need to install MinIO. Therefore, follow the [Quickstart guide](https://github.com/minio/minio#minio-quickstart-guide).
-Then, connecting MinIO to the kes server is very easy. Just set the following environment variables
-and start the server:
+Then, connecting MinIO to the kes server is very easy. Copy the `server.cert` to a directory - e.g.
+`./.minio/certs/CAs/`.Then set the following environment variables and start the server:
  1. - `export MINIO_KMS_KES_ENDPOINT=https://localhost:7373`
     - `export MINIO_KMS_KES_KEY_FILE=minio-1.key`
     - `export MINIO_KMS_KES_CERT_FILE=minio-1.cert`
-    - `export MINIO_KMS_KES_CA_PATH=server.cert`
     - `export MINIO_KMS_KES_KEY_NAME=minio-1-key-1`
  2. - `export MINIO_ACCESS_KEY=minio`
     - `export MINIO_SECRET_KEY=minio123`
-    - `minio server /tmp/minio-1`
+    - `minio server /tmp/minio-1 --certs-dir="./.minio/certs/CAs/"`
