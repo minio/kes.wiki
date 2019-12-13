@@ -45,20 +45,20 @@ For more CLI commands see:
 kes --help
 usage: kes <command>
 
-    server               Start a key server.
+    server               Start kes server.
 
-    create               Create a new master key at a key server.
-    delete               Delete a master key from a key server.
+    create               Create a new master key on kes server.
+    delete               Delete a master key from the kes server.
 
     derive               Derives a new data key from a master key.
-    decrypt              Decrypt a encrypted data key using a master key.
+    decrypt              Decrypt an encrypted data key using a master key.
 
     identity             Assign policies to identities.
     policy               Manage the key server policies.
 
     tool                 Run specific key and identity management tools.
 
-  -h, --help             Show this list of command line options.
+  -h, --help             Show this list of options.
 ```
 
 **Note:** You just started a key server with a non-persistent in-memory key store. Therefore, by restarting the server all keys created in between will be destroyed. For durable key stores take a look at the [toml](https://github.com/minio/keys/blob/master/server-config.toml) or [yaml](https://github.com/minio/keys/blob/master/server-config.yaml) config file - or take a look at the [Hashicorp Vault](https://github.com/minio/keys/wiki/Hashicorp-Vault) guide.
