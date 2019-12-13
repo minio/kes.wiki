@@ -1,16 +1,16 @@
 ## How to use Hashicorp Vault as key store
 
-This guide shows how to setup a key server that uses Vault as a persistent and secure key store:
- 1. [**Setting up Vault**](https://github.com/minio/keys/wiki/Hashicorp-Vault#setting-up-vault)
- 2. [**Setting up a key server**](https://github.com/minio/keys/wiki/Hashicorp-Vault#setting-up-a-key-server)
- 3. [**Recommendations**](https://github.com/minio/keys/wiki/Hashicorp-Vault#recommendations)
+This guide shows how to setup a kes server that uses Vault as a persistent and secure key store:
+ 1. [**Setting up Vault**](https://github.com/minio/kes/wiki/Hashicorp-Vault#setting-up-vault)
+ 2. [**Setting up a kes server**](https://github.com/minio/kes/wiki/Hashicorp-Vault#setting-up-a-kes-server)
+ 3. [**Recommendations**](https://github.com/minio/kes/wiki/Hashicorp-Vault#recommendations)
 
 ***
 
 ### Setting up Vault
 
-One or multiple key server can use a Vault instance as key store. In particular, the secrets keys are stored at
-Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv/kv-v1.html). Therefore, we have to setup Vault first and then configure the key server to actually use it.
+One or multiple kes server can use a Vault instance as key store. In particular, the secrets keys are stored at
+Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv/kv-v1.html). Therefore, we have to setup Vault first and then configure the kes server to actually use it.
 
 1. You need to [download and install](https://learn.hashicorp.com/vault/operations/ops-deployment-guide) Vault.   The following Vault config file will store all secret keys on the filesystem. In a real production environment you may want to use [etcd](https://www.vaultproject.io/docs/configuration/storage/etcd.html) or [consul](https://www.vaultproject.io/docs/configuration/storage/consul.html) instead.
    ```
@@ -70,47 +70,47 @@ Vault's Key-Value (KV) [secret engine](https://www.vaultproject.io/api/secret/kv
      - the **K/V** secret engine as key store: `vault secrets enable kv`
 5. Next, we need to create an AppRole identity and assign it to a policy
    that allows accessing the K/V secrets engine. We will use the AppRole
-   credentials later to authenticate to Vault and fetch (master) keys from
+   credentials later to authenticate to Vault and fetch secret keys from
    its K/V store. Our policy may look like this:
    ```
-   cat > keys-policy.hcl <<EOF
+   cat > kes-policy.hcl <<EOF
    path "kv/*" {
         capabilities = [ "create", "read", "delete" ]
    }
    EOF
    ```
-   If you don't want to create or delete keys using the key server but want
+   If you don't want to create or delete keys using the kes server but want
    to manage that directly using e.g. the Vault CLI (`vault kv --help`) you 
    may use `capabilities = [ "read" ]` instead.
 
 6. Now, we upload that policy and assign a role to it:
-    - `vault policy write keys-policy ./keys-policy.hcl`
-    - `vault write auth/approle/role/keys-role policies=keys-policy`
-    - `vault write auth/approle/role/keys-role token_num_uses=0  secret_id_num_uses=0  period=5m`  
+    - `vault policy write kes-policy ./kes-policy.hcl`
+    - `vault write auth/approle/role/kes-role policies=kes-policy`
+    - `vault write auth/approle/role/kes-role token_num_uses=0  secret_id_num_uses=0  period=5m`  
        > This is an optional step that allows token renewal before the period (e.g. 5 min) expires.
        > You can adjust the period to a more appropriate time but 5 min is a sane default.
-    - `vault write auth/approle/role/keys-role policies=keys-policy`
-    - `vault read auth/approle/role/my-role/role-id`
+    - `vault write auth/approle/role/kes-role policies=kes-policy`
+    - `vault read auth/approle/role/kes-role/role-id`
       ```
       Key        Value
       ---        -----
       role_id    8c03926c-6c51-7a1d-cf7d-62e48ab8d6d7
       ```
-    - `vault write -f auth/approle/role/my-role/secret-id`  
+    - `vault write -f auth/approle/role/kes-role/secret-id`  
       ```
       Key                   Value
       ---                   -----
       secret_id             edd8738c-6efe-c226-74f9-ef5b66e119d7
       ```
-      Now we are done. The remaining task is to configure the key server to
+      Now we are done. The remaining task is to configure the kes server to
       talk to Vault. Therefore, we need the `role_id` and `secret_id`.
 
 ***
 
-### Setting up a key server
+### Setting up a kes server
 
-First we need to generate a TLS private key and certificate for our key server.
-A key server can **only** be used with TLS because of authentication & access
+First we need to generate a TLS private key and certificate for our kes server.
+A kes server can **only** be used with TLS because of authentication & access
 control. 
 
 1. We now create a self-signed certificate. However, for a production setup you
@@ -120,25 +120,25 @@ control.
    - `openssl req -new -x509 -days 365 -key server.key -out server.cert -subj "/C=/ST=/L=/O=/CN=localhost"`
 
 2. Now you have a server.key and server.cert file. Next, we create the root identity:
-   - `key tool identity new --key="./root.key" --cert="root.cert" root`
+   - `kes tool identity new --key="./root.key" --cert="root.cert" root`
      > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
      > for TLS client authentication. Again, the certificate is not signed by a CA that
-     > is trusted by the key server. That is not a security issue per se since only clients
+     > is trusted by the kes server. That is not a security issue per se since only clients
      > with public keys/certificates that are known to the server can perform operations based
      > on policies. 
      > However, we recommend to use client certificates that were issued by a trusted CA. Then
-     > the key server does not even accept connections from untrusted clients.
-   - `key tool identity of root.cert`
+     > the kes server does not even accept connections from untrusted clients.
+   - `kes tool identity of root.cert`
 
 3. Since we don't want to give our applications root capabilities we also create an `app` identity:
-   - `key tool identity new --key="./app.key" --cert="app.cert" app`
-   - `key tool identity of app.cert`
+   - `kes tool identity new --key="./app.key" --cert="app.cert" app`
+   - `kes tool identity of app.cert`
 
 4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
    config file `server-config.toml`:
    ```
    address = "127.0.0.1:7373"
-   root = "<key-tool-identity of root.cert>"
+   root = "<kes-tool-identity of root.cert>"
 
    [tls]
    key  = "server.key"
@@ -146,7 +146,7 @@ control.
 
    [policy.prod-app] 
    paths      = [ "/v1/key/create/app-key", "/v1/key/generate/app-key" , "/v1/key/decrypt/app-key" ]
-   identities = [ "<key tool identity of app.cert>" ]
+   identities = [ "<kes-tool-identity-of-app.cert>" ]
 
    [vault]
    address = "https://127.0.0.1:8200"
@@ -159,17 +159,17 @@ control.
    ```
    > Replace `root`, the policy identity and the `vault.approle` credentials with your custom values.
 
-5  Finally we can start a key server in a new window/tab:  
-   `key server --config=server-config.toml --mtls-auth=ignore`
+5  Finally we can start a kes server in a new window/tab:  
+   `kes server --config=server-config.toml --mtls-auth=ignore`
 
 6. In the previous window/tab we now can connect to the server by:
-   - `export KEY_CLIENT_TLS_CERT_FILE=app.cert`
-   - `export KEY_CLIENT_TLS_KEY_FILE=app.key`
-   - `key create app-key -k` // -k is required because we use self-signed certificates
+   - `export KES_CLIENT_TLS_CERT_FILE=app.cert`
+   - `export KES_CLIENT_TLS_KEY_FILE=app.key`
+   - `kes key create app-key -k` // -k is required because we use self-signed certificates
 
 7. Finally, we can derive and decrypt data keys from the previously created `app-key`:
-   - `key derive app-key -k`
-   - `key decrypt app-key -k <base64-ciphertext>`
+   - `kes key derive app-key -k`
+   - `kes key decrypt app-key -k <base64-ciphertext>`
 
 ***
 
@@ -177,13 +177,13 @@ control.
 
 Here we show some additional configuration steps that can solve specific problems.
 
-#### 1. Control who can create (master) keys.
-In general, the key server as well as Vault can create and delete (master) keys.
-The key server exposes the `/v1/key/create` and `v1/key/decrypt` REST API. Vault's
+#### 1. Control who can create secret keys.
+In general, the kes server as well as Vault can create and delete secret keys.
+The kes server exposes the `/v1/key/create` and `v1/key/decrypt` REST API. Vault's
 K/V store exposes an API for [creating](https://www.vaultproject.io/api/secret/kv/kv-v1.html#create-update-secret) and [deleting](https://www.vaultproject.io/api/secret/kv/kv-v1.html#delete-secret) secrets.
 
-Now, you can control which one can create (or delete) (master) keys using the `keys-policy.hcl`.
-If you want to e.g. grant the key server the permission to create **and** delete keys from Vault's
+Now, you can control which one can create (or delete) secret keys using the `kes-policy.hcl`.
+If you want to e.g. grant the kes server the permission to create **and** delete keys from Vault's
 K/V store then use the following policy:
 ```
 path "kv/*" {
@@ -196,21 +196,21 @@ path "kv/*" {
    capabilities = [ "create", "read" ]
 }
 ```
-You should **not** grant the key server the permission to `"update"` secret keys. It's not a
+You should **not** grant the kes server the permission to `"update"` secret keys. It's not a
 security issue if you do but it's a) not necessary and b) it can lead to data corruption in
 distributed systems.
 
-This policy **only** specifies whether the key server, **in general**, can create or delete
+This policy **only** specifies whether the kes server, **in general**, can create or delete
 K/V entries. However, without a policy that explicitly grants access to the `/v1/key/create`
 or `/v1/key/delete` API, only the root identity can perform those operations.
-Therefore, you can define a key server policy that allows creating and deleting (master) keys
+Therefore, you can define a kes server policy that allows creating and deleting secret keys
 that start with `my-key-`:
 ```
  cat > create-and-delete-policy.toml <<EOF 
  paths = ["/v1/key/create/my-key-*", "/v1/key/delete/my-key-*"]
  EOF
 ```
-Similarly you can e.g. only allow creating **but not** deleting (master) keys that start with `my-key-`:
+Similarly, you can e.g. only allow creating **but not** deleting secret keys that start with `my-key-`:
 ```
  cat > create-only-policy.toml <<EOF 
  paths = ["/v1/key/create/my-key-*"]
@@ -220,10 +220,10 @@ Similarly you can e.g. only allow creating **but not** deleting (master) keys th
 #### 2. Isolate Domains
 Depending on your setup you may have multiple domains - e.g. `customer-A` and `customer-B`. Now, you may want
 to use one central Vault instance managed by your security team as secure key store. For each `customer` you
-set up a new key server that fetches the (master) keys from Vault. However, you want to make sure that the
-key server of `customer-A` can **never** get access to the key material of `customer-B` and vice versa.
+set up a new kes server that fetches the secret keys from Vault. However, you want to make sure that the
+kes server of `customer-A` can **never** get access to the key material of `customer-B` and vice versa.
 
-You can achieve this by assigning each key store an unique K/V prefix (e.g. `customer-A`) and grant that key
+You can achieve this by assigning each kes server an unique K/V prefix (e.g. `customer-A`) and grant that kes
 server only access to to its prefix using Vault's policy system:
 ```
 path "kv/customer-A/*" {
@@ -233,8 +233,8 @@ path "kv/customer-A/*" {
 > Observe the `customer-A` prefix. You will need a separate policy and AppRole id/secret pair per domain.
 > So each AppRole role ID must be assigned to the corresponding `kv/customer-...` policy.
  
-Then you have to tell the key server to look for (master) keys under a prefix. Therefore, you have to adjust
-the `vault` section of key server `A`:
+Then you have to tell the kes server to look for secret keys under a prefix. Therefore, you have to adjust
+the `vault` section of kes server `A`'s config file:
 ```
 [vault]
 address = "<vault-address>"
