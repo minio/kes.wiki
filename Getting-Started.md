@@ -29,7 +29,7 @@ GO111MODULE=on go get github.com/minio/kes/cmd/kes
         --root $(kes tool identity of root.cert)
     ```
 
-### 3. Use the Client CLI
+### 3. Use the client CLI
  1. Switch back to the previous terminal window to set the following environment variables:
     - `export KES_CLIENT_TLS_KEY_FILE=root.key`
     - `export KES_CLIENT_TLS_CERT_FILE=root.cert`
