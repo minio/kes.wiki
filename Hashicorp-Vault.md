@@ -148,13 +148,13 @@ control.
    paths      = [ "/v1/key/create/app-key", "/v1/key/generate/app-key" , "/v1/key/decrypt/app-key" ]
    identities = [ "<kes-tool-identity-of-app.cert>" ]
 
-   [vault]
+   [keystore.vault]
    address = "https://127.0.0.1:8200"
-   [vault.approle]
+   [keystore.vault.approle]
    id     = "<approle-role-id>"
    secret = "<approle-secret-id>"
    retry  = "15s"
-   [vault.status]
+   [keystore.vault.status]
    ping = "10s"
    ```
    > Replace `root`, the policy identity and the `vault.approle` credentials with your custom values.
@@ -236,14 +236,14 @@ path "kv/customer-A/*" {
 Then you have to tell the kes server to look for secret keys under a prefix. Therefore, you have to adjust
 the `vault` section of kes server `A`'s config file:
 ```
-[vault]
+[keystore.vault]
 address = "<vault-address>"
 name = "customer-A" # This is the prefix
-[vault.approle]
+[keystore.vault.approle]
 id     = "<approle-role-id-for-customer-A-policy>"
 secret = "<approle-secret-id-for-customer-A-policy>"
 retry  = "15s"
-[vault.status]
+[keystore.vault.status]
 ping = "10s"
 ```
 This isolation is separate and independent of [Vault Namespaces](https://www.vaultproject.io/docs/enterprise/namespaces/index.html) and can be used on top or instead of namespaces.
