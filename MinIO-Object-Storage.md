@@ -35,7 +35,7 @@ control.
    paths = ["/v1/key/generate/minio-1-*" , "/v1/key/decrypt/minio-1-*"]
    EOF
    ```
-5. Now, we can start a key server in a new window/tab:
+5. Now, we can start a `kes` server in a new window/tab:
    ```
    kes server \
        --mtls-auth=ignore
