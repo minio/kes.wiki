@@ -1,8 +1,8 @@
 ## How to use AWS Secrets Manager (AWS-KMS) as key store
 
 This guide shows how to setup a kes server that uses AWS Secrets Manager as a persistent key store protected by the AWS-KMS:
- 1. [**AWS Secrets Manager**](https://github.com/minio/kes/wiki/_new#aws-secrets-manager)
- 2. [**Setting up a kes server**](https://github.com/minio/kes/wiki/_new#setting-up-a-kes-server)
+ 1. [**AWS Secrets Manager**](https://github.com/minio/kes/wiki/AWS-KMS-and-AWS-Secrets-Manager#aws-secrets-manager)
+ 2. [**Setting up a kes server**](https://github.com/minio/kes/wiki/AWS-KMS-and-AWS-Secrets-Manager#setting-up-a-kes-server)
 
 ***
 
