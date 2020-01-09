@@ -7,7 +7,7 @@ cryptographic operations.
    | Kes Store |<---------------->| Kes Server |<---------------->| Client |
    +-----------+                  +------------+                  +--------+
 ```
-The `kes` store holds the secret keys. Therefore, we assume it's a secure and/or encrypted storage - e.g. a [KMS](https://en.wikipedia.org/wiki/Key_management#Key_management_system) key-value store. Further, since the `kes` Server fetches secrets from the Key Store we require that the connection is authenticated and encrypted via [TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security).
+The key store holds the secret keys. Therefore, we assume it's a secure and/or encrypted storage - e.g. a [KMS](https://en.wikipedia.org/wiki/Key_management#Key_management_system) key-value store. Further, since the `kes` Server fetches secrets from the Key Store we require that the connection is authenticated and encrypted via [TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security).
 
 The client, on the other side, connects to the `kes` server and requests certain cryptographic operations, like generating a new encryption key or decrypting a ciphertext using the secret key from the key store. Therefore, the `kes` Server acts as the logic that connects the `kes` Store (holding the secrets) and the client who needs to perform some cryptographic operations.
 
