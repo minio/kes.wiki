@@ -20,7 +20,7 @@ operations granted by that policy. By default, a client is not assigned to any p
 perform any operation - even though it can establish a connection to the `kes` server.
 
 ### Client Authorization
-A client can only perform operations if they are allowed by the policy the client is assigned to. Before we cover policies, we first need to understand how the `kes` Server will identify clients.
+A client can only perform operations if they are allowed by the policy the client is assigned to. Before we cover policies, we first need to understand how the `kes` server will identify clients.
 
 #### Identities
 The `kes` Server will determine the client's identity based on the X.509 certificate the client sends when
