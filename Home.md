@@ -15,9 +15,9 @@ The client, on the other side, connects to the `kes` server and requests certain
 The `kes` server uses [mTLS](https://en.wikipedia.org/wiki/Mutual_authentication) to determine whether a client is authenticated. Therefore, the server will verify that the client presents a valid X.509 certificate when establishing the TLS connection. By default, all clients that can present a valid certificate that has been
 issued by a certificate authority (CA) are considered authentic.
 
-However, just because a client can **connect** to a `kes` Server does not mean that it can perform arbitrary operations. In fact, a client can only perform operations if it is assigned to policy - and then only the
+However, just because a client can **connect** to a `kes` Server does not mean that it can perform arbitrary operations. In fact, a client can only perform operations if it is assigned to a policy - and then only the
 operations granted by that policy. By default, a client is not assigned to any policy, and therefore, can not
-perform any operation - even though it can establish a connection to the `kes` Server.
+perform any operation - even though it can establish a connection to the `kes` server.
 
 ### Client Authorization
 A client can only perform operations if they are allowed by the policy the client is assigned to. Before we cover policies, we first need to understand how the `kes` Server will identify clients.
