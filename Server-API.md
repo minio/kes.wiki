@@ -139,7 +139,7 @@ $ curl \
 
 ***
 
-## Policy
+## Policy API
 
 ### Write Policy
 
@@ -238,7 +238,7 @@ $ curl \
 
 ***
 
-## Identity
+## Identity API
 
 ### Assign Identity
 
@@ -311,7 +311,7 @@ $ curl \
     'https://127.0.0.1:7373/v1/identity/forget/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f' -k
 ```
 
-## Audit
+## Audit Log API
 
 ### Audit Trace
 
