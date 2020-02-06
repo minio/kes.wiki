@@ -1,5 +1,3 @@
-## API
-
 This API documentation assumes that there is a root identity `root.cert` (and the corresponding private key
 `root.key`) in your working directory. Further, it assumes that the kes server root identity matches:
 ```bash
