@@ -224,13 +224,13 @@ authorization privileges.
 
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| GET      | /v1/policy/delete/*:name*   |
+| DELETE   | /v1/policy/delete/*:name*   |
 
 #### Sample Request
 ```bash
 $ curl \
     --key root.key \
     --cert root.cert \
-    --request GET \
+    --request DELETE \
     'https://127.0.0.1:7373/v1/policy/delete/my-policy' -k
 ```
