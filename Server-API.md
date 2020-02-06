@@ -316,8 +316,8 @@ $ curl \
 ### Audit Trace
 
 The **Audit Trace** endpoint connects the client to the audit log such that 
-all audit events are streamed to the client. The event stream is a new-line
-delimited JSON.
+all audit events are streamed to the client. The event stream is formatted
+as newline-delimited JSON.
 
 | Method   | Path                         |
 |:--------:|:----------------------------:|
