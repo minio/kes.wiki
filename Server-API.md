@@ -30,7 +30,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request POST \
-    https://127.0.0.1:7373/v1/key/create/my-key -k
+    'https://127.0.0.1:7373/v1/key/create/my-key' -k
 ```
 
 ***
@@ -50,7 +50,7 @@ $ curl \
     --cert root.cert \
     --request POST \
     --data '{"bytes":"uNta318uv2GvEmMs5U4HiIWE/GtrpADR0cYZg+nhrkI="}' \
-    https://127.0.0.1:7373/v1/key/import/my-key -k
+    'https://127.0.0.1:7373/v1/key/import/my-key' -k
 ```
 
 ***
@@ -73,7 +73,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request POST \
-    https://127.0.0.1:7373/v1/key/delete/my-key -k
+    'https://127.0.0.1:7373/v1/key/delete/my-key' -k
 ```
 
 ***
@@ -97,7 +97,7 @@ $ curl \
     --cert root.cert \
     --request POST \
     --data '{}' \
-    https://127.0.0.1:7373/v1/key/generate/my-key -k
+    'https://127.0.0.1:7373/v1/key/generate/my-key' -k
 ```
 
 #### Sample Response
@@ -127,7 +127,7 @@ $ curl \
     --cert root.cert \
     --request POST \
     --data '{"ciphertext":"eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"}' \
-    https://127.0.0.1:7373/v1/key/decrypt/my-key -k
+    'https://127.0.0.1:7373/v1/key/decrypt/my-key' -k
 ```
 
 #### Sample Response
@@ -135,4 +135,102 @@ $ curl \
 {
   "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo="
 }
+```
+
+***
+
+## Policy
+
+### Write Policy
+
+The **Write Policy** endpoint uploads a named policy to the kes server.
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| POST     | /v1/policy/write/*:name*    |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    --data '{"paths":["/v1/key/generate/my-key","/v1/key/decrypt/my-key"]}' \
+    'https://127.0.0.1:7373/v1/policy/write/my-policy' -k
+```
+
+***
+
+### Read Policy
+
+The **Read Policy** endpoint downloads a named policy from the kes server.
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| GET      | /v1/policy/read/*:name*     |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/policy/read/my-policy' -k
+```
+
+### Sample Response
+```
+{
+  "paths": [
+    "/v1/key/generate/my-key",
+    "/v1/key/decrypt/my-key"
+  ]
+}
+```
+
+***
+
+### List Policy
+
+The **List Policy** endpoint lists all named policies present at the kes server.
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| GET      | /v1/policy/list/*:pattern*     |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/policy/list/*' -k
+```
+
+### Sample Response
+```
+[
+  "my-policy"
+]
+```
+
+***
+
+### Delete Policy
+
+The **Delete Policy** endpoint deletes a named policy from kes server.
+All identities that have been assigned to this policy will lose all
+authorization privileges.  
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| GET      | /v1/policy/delete/*:name*   |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/policy/delete/my-policy' -k
 ```
