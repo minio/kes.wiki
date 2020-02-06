@@ -307,6 +307,35 @@ to perform any API operations.
 $ curl \
     --key root.key \
     --cert root.cert \
-    --request POST \
+    --request DELETE \
     'https://127.0.0.1:7373/v1/identity/forget/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f' -k
+```
+
+## Audit
+
+### Audit Trace
+
+The **Audit Trace** endpoint connects the client to the audit log such that 
+all audit events are streamed to the client. The event stream is a new-line
+delimited JSON.
+
+| Method   | Path                         |
+|:--------:|:----------------------------:|
+| GET      | /v1/log/audit/trace          |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/log/audit/trace' -k
+```
+
+#### Sample Response
+```
+{"time":"2020-02-06T16:51:55Z","request":{"path":"/v1/log/audit/trace","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":12056}}
+{"time":"2020-02-06T16:52:18Z","request":{"path":"/v1/policy/list/*","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":28088}}
+{"time":"2020-02-06T16:52:25Z","request":{"path":"/v1/identity/list/*","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":16476}}
+...
 ```
