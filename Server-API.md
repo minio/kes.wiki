@@ -31,6 +31,26 @@ $ curl \
 
 ***
 
+### Import Key
+
+The **Import Key** endpoint imports a cryptographic key into the kes server.
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| POST     | /v1/key/import/*:name*      |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    --data '{"bytes":"uNta318uv2GvEmMs5U4HiIWE/GtrpADR0cYZg+nhrkI="}' \
+    https://127.0.0.1:7373/v1/key/import/my-key -k
+```
+
+***
+
 ### Delete Key
 
 The **Delete Key** endpoint deletes a new named cryptographic key.
