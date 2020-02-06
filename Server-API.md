@@ -192,7 +192,8 @@ $ curl \
 
 ### List Policy
 
-The **List Policy** endpoint lists all named policies present at the kes server.
+The **List Policy** endpoint lists all policy names that match the specified glob *pattern*.
+In particular, the pattern `*` lists all policies.
 
 | Method   | Path                        |
 |:--------:|:---------------------------:|
@@ -233,4 +234,79 @@ $ curl \
     --cert root.cert \
     --request DELETE \
     'https://127.0.0.1:7373/v1/policy/delete/my-policy' -k
+```
+
+***
+
+## Identity
+
+### Assign Identity
+
+The **Assign Identity** endpoint assigns a policy to an identity.
+An identity can have at most one policy but one policy can have
+arbitrary many identities.
+
+The policy assigned to an identity defines which API calls this identity can perform.
+However, an identity cannot assign a policy to itself.
+
+| Method   | Path                                      |
+|:--------:|:-----------------------------------------:|
+| POST     | /v1/identity/assign/*:policy*/*:identity* |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    'https://127.0.0.1:7373/v1/identity/assign/my-policy/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f' -k
+```
+
+***
+
+### List Identity
+
+The **List Identity** endpoint list all identities and the policy
+assigned to it that match the specified glob *pattern*.
+In particular, the pattern `*` lists all identities.
+
+| Method   | Path                         |
+|:--------:|:----------------------------:|
+| GET      | /v1/identity/list/*:pattern* |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/identity/list/*' -k
+```
+
+#### Sample Response
+```
+{
+  "a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f": "my-policy"
+}
+```
+
+***
+
+### Forget Identity
+
+The **Forget Identity** endpoint removes the identity-policy assignment. Since an
+identity can have at most one policy assigned to it, it is no longer authorized
+to perform any API operations.
+
+| Method   | Path                            |
+|:--------:|:-------------------------------:|
+| Delete   | /v1/identity/forget/*:identity* |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    'https://127.0.0.1:7373/v1/identity/forget/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f' -k
 ```
