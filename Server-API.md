@@ -12,6 +12,10 @@ kes tool identity new root --key=root.key --cert=root.cert
 ```
 > Remember that you have to restart the kes server with the correct root identity.
 
+***
+
+## Key API
+
 ### Create Key
 
 The **Create Key** endpoint creates a new named cryptographic key.
@@ -84,7 +88,7 @@ application data in the future.
 
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| POST     | /v1/key/generate/*:name*      |
+| POST     | /v1/key/generate/*:name*    |
 
 #### Sample Request
 ```bash
@@ -101,5 +105,34 @@ $ curl \
 {
   "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo=",
   "ciphertext": "eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"
+}
+```
+
+***
+
+### Decrypt Key
+
+The **Decrypt Key** endpoint decrypts an encrypted data encryption key (DEK) with
+the named cryptographic key. It returns the plaintext DEK if and only if the encrypted
+DEK is authentic and has been encrypted with the named key.
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| POST     | /v1/key/decrypt/*:name*     |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    --data '{"ciphertext":"eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"}' \
+    https://127.0.0.1:7373/v1/key/decrypt/my-key -k
+```
+
+#### Sample Response
+```JSON
+{
+  "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo="
 }
 ```
