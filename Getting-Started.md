@@ -56,9 +56,11 @@ usage: kes <command>
     key                  Manage secret keys.
     policy               Manage the kes server policies.
     identity             Assign policies to identities.
+    audit                Manage the kes server audit logs.                  
 
     tool                 Run specific key and identity management tools.
 
+  -v, --version          Print version information
   -h, --help             Show this list of command line options.
 ```
 
