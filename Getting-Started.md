@@ -5,6 +5,11 @@ Either download the latest release:
  - [macOS (amd64)](https://github.com/minio/kes/releases/latest/download/darwin-amd64.zip)
  - [Windows (amd64)](https://github.com/minio/kes/releases/latest/download/windows-amd64.zip)
 
+You can also verify the binary with [minisign](https://jedisct1.github.io/minisign/) by downloading the corresponding `.minisign` signature file for the [latest release](https://github.com/minio/kes/releases/latest) and running:
+```
+minisign -Vm <OS-ARCH>.zip -P RWRcOzQ19UrKLp4rkfssIwwWiWagluGJ8fpUBh/BeH+bZV3keFcdIJTF
+```
+
 Or build it from source:
 ```
 GO111MODULE=on go get github.com/minio/kes/cmd/kes
