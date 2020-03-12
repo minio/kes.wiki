@@ -44,7 +44,7 @@ control.
        --root=$(kes tool identity of root.cert)
    ```
    > Note that this will start a kes server without a persistent key store.
-   > So every kes we create will be gone once we stop/restart the server, and therefore,
+   > So every key we create will be gone once we stop/restart the server, and therefore,
    > all objects we've encrypted so far remain encrypted forever. This command is just
    > for dev / testing purposes only. For a secure and persistent key store take a look
    > at e.g. [Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault).
