@@ -135,7 +135,8 @@ identities = [ ]
 cert = "X-Tls-Client-Cert"
 ```
 
-Once added your TLS proxy configuration to the KES config file you can restart your KES server. You can verify that you can reach the KES server through Nginx by:
+Once you've added your TLS proxy configuration to the KES config file you can restart your KES 
+server. You can verify that you can reach the KES server through Nginx by:
 1. Point the KES CLI client to your Nginx endpoint:
 ```
 export KES_SERVER=https://your-domain.com
