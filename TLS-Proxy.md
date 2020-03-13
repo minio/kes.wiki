@@ -111,7 +111,7 @@ Further, you have to tell the KES server that there is a TLS proxy that
 may forward client requests. Therefore, you have to add the Nginx identity
 to the list of TLS proxies.  
 If you haven't installed or started a KES server yet, you may want to follow
-our [Get Started Guide] first.  
+our [Get Started Guide](https://github.com/minio/kes/wiki/Getting-Started) first.  
 
 You can get the identity of Nginx via:
 ```
