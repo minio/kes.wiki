@@ -10,7 +10,7 @@ A TLS proxy, like [HAProxy](https://www.haproxy.com/) or [Nginx](https://www.ngi
  + The TLS proxy isolates the public-/client-facing part of your infrastructure from the internal part to some extend.
 
 #### Cons
- - The TLS proxy can act as any KES identity - including `root`, if not disbaled. Therefore, it is very important to configure your TLS proxy securely and keep it up to date. For more information take a look at the [Security Implications]() and [Best Practice]() sections.
+ - The TLS proxy can act as any KES identity - including `root`, if not disbaled. Therefore, it is very important to configure your TLS proxy securely and keep it up to date. For more information take a look at the [Security Implications](#Security-Implications) and [Best Practices](#Best-Practices) sections.
  - TLS proxies add a bit of overhead - due to an additional TLS handshake. However, modern TLS proxies are *really fast*!
 
 ### Security Implications
@@ -25,7 +25,7 @@ Therefore, the TLS proxy must be considered a trusted component of the system an
 
 ### Best Practices
 
-As explained in [Security Implications]() it is very important to configure and manage the TLS proxy securely. Further, for production deployments, you may want to follow some best practices to limit the damage a compromised TLS proxy can have:
+As explained in [Security Implications](#Security-Implications) it is very important to configure and manage the TLS proxy securely. Further, for production deployments, you may want to follow some best practices to limit the damage a compromised TLS proxy can have:
  - If possible, disable the `root` identity of all KES servers accepting requests from TLS proxies.
    Therefore, set the `root` entry in config file to `_` or pass the flag `--root=_` when starting 
    the server.
