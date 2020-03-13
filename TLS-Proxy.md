@@ -1,4 +1,5 @@
-This guide shows how to setup and configure a TLS proxy in-front of a KES server.
+This guide explains some concepts around TLS proxies w.r.t. KES and shows how to setup and 
+configure a TLS proxy in-front of a KES server.
 
 ### Concepts
 
