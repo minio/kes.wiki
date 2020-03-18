@@ -23,7 +23,7 @@ openssl req -new -x509 -days 30 -key server.key -out server.cert \
 > subject. Since we generate a self-signed certificate we don't have to worry about this.
 
 #### 2.2 Create the root identity
-As the root identity can perform any operation without having to worry about policies for now.
+As the root identity we can perform any operation without having to worry about policies for now.
 A new identity can be created via:
 ```sh
 kes tool identity new --key="root.key" --cert="root.cert" root
