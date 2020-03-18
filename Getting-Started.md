@@ -18,7 +18,7 @@ Then, create the corresponding TLS X.509 certificate:
 openssl req -new -x509 -days 30 -key server.key -out server.cert \
   -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
 ```
-> You can ignore output messages like: `req: No value provided for Subject Attribute C, skipped`
+> You can ignore output messages like: `req: No value provided for Subject Attribute C, skipped`.
 > OpenSSL just tells you that you haven't specified a country, state, a.s.o for the certificate
 > subject. Since we generate a self-signed certificate we don't have to worry about this.
 
