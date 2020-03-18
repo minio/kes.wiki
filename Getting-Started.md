@@ -26,16 +26,16 @@ openssl req -new -x509 -days 30 -key server.key -out server.cert \
 As the root identity we can perform any operation without having to worry about policies for now.
 A new identity can be created via:
 ```sh
-kes tool identity new --key="root.key" --cert="root.cert" root
+kes tool identity new --key=./root.key --cert=./root.cert root
 ```
 
 #### 2.3 Start the KES server
 Now, switch to a new terminal window and start the KES server:
 ```sh
 kes server \
-    --mtls-auth ignore \
-    --tls-key ./server.key \
-    --tls-cert ./server.cert \
+    --mtls-auth=ignore \
+    --tls-key=./server.key \
+    --tls-cert=./server.cert \
     --root $(kes tool identity of root.cert)
 ```
 
