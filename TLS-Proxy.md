@@ -93,7 +93,7 @@ server {
        # to the KES server. The identity of this certificate must be
        # included in the list of TLS proxies. See KES config file.
        proxy_ssl_certificate       /path/to/the/nginx-client.cert;
-       The nginx client private key used to authenticate nginx
+       # The nginx client private key used to authenticate nginx
        # to the KES server.
        proxy_ssl_certificate_key   /path/to/the/nginx-client.key;
 
