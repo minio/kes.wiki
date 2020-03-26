@@ -12,7 +12,7 @@ A TLS proxy, like [HAProxy](https://www.haproxy.com/) or [Nginx](https://www.ngi
 
 #### Cons
  - The TLS proxy can act as any KES identity - including `root`, if not disbaled. Therefore, it is very important to configure your TLS proxy securely and keep it up to date. For more information take a look at the [Security Implications](#Security-Implications) and [Best Practices](#Best-Practices) sections.
- - TLS proxies add a bit of overhead - due to an additional TLS handshake. However, modern TLS proxies are *really fast*!
+ - TLS proxies, in general, add some additional overhead - due to an additional TLS handshake. However, modern TLS proxies are *really fast*!
 
 ### Security Implications
 
@@ -20,13 +20,13 @@ Running a TLS proxy in-front of your KES server(s) has some security implication
 KES server. However, when a TLS proxy sits in between the KES client and the KES server then the client cannot perform a TLS handshake with the KES server. Instead, the client has to perform a TLS handshake with the TLS proxy. The proxy will then extract and forward the X.509 certificate of the client to the KES server.
 
 Now, there is the problem that the KES server cannot ensure that the client certificate (which it received from the TLS proxy) actually belongs to the client that performed the TLS handshake with the TLS proxy. A malicious TLS proxy could just lie to the KES server about which client has performed a TLS handshake. So, for example, if client `A` connects to the TLS proxy and presents its client certificate then the proxy could lie to the KES server and forward the certificate of client `B`. The KES server would assume that client `B` (instead of client `A`) has made the request and will apply whatever policy is associated with `B`. The KES server has no way to verify whether the TLS proxy is telling the truth about which client has made the request.  
-Please note that the TLS proxy can also act as the `root` identity (by forwarding the certificate of `root`), and therefore, perform arbitrary operations unless the `root` identity has been disabled at the KES server.
+Please note that the TLS proxy can also act as the `root` identity (by forwarding the certificate of `root`), and therefore, perform arbitrary operations unless the `root` identity has been disabled.
 
 Therefore, the TLS proxy must be considered a trusted component of the system and should be configured and managed properly.
 
 ### Best Practices
 
-As explained in [Security Implications](#Security-Implications) it is very important to configure and manage the TLS proxy securely. Further, for production deployments, you may want to follow some best practices to limit the damage a compromised TLS proxy can have:
+As explained in [Security Implications](#Security-Implications) it is very important to configure and manage the TLS proxy securely. Further, for production deployments, you may want to follow some best practices to limit the damage a compromised TLS proxy can cause:
  - If possible, disable the `root` identity of all KES servers accepting requests from TLS proxies.
    Therefore, set the `root` entry in config file to `_` or pass the flag `--root=_` when starting 
    the server.
