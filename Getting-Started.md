@@ -85,9 +85,9 @@ usage: kes <command>
     server               Start a kes server.
 
     key                  Manage secret keys.
+    log                  Work with server logs.
     policy               Manage the kes server policies.
     identity             Assign policies to identities.
-    audit                Manage the kes server audit logs.                  
 
     tool                 Run specific key and identity management tools.
 
