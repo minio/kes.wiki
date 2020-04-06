@@ -4,8 +4,6 @@ This API documentation assumes that there is a root identity `root.cert` (and th
 kes tool identity of root.cert
 ```
 
-***
-
 If there is no such identity in your working directory you can create it via:
 ```bash
 kes tool identity new root --key=root.key --cert=root.cert
@@ -14,15 +12,23 @@ kes tool identity new root --key=root.key --cert=root.cert
 
 ***
 
-| API                                 | Description                                              |
-|:------------------------------------|:---------------------------------------------------------|
-| [`/v1/key/create`](#Create-Key)     | Create a new named key.                                  |
-| [`/v1/key/import`](#Import-Key)     | Import an exported key.                                  |
-| [`/v1/key/delete`](#Delete-Key)     | Delete an named key.                                     |
-| [`/v1/key/generate`](#Generate-Key) | Generate a new data key and encrypt it with a named key. |
-| [`/v1/key/decrypt`](#Decrypt-Key)   | Decrypt a ciphertext produced by a named key.            |
+## API Overview
 
-***
+| API                                       | Description                                              |
+|:------------------------------------------|:---------------------------------------------------------|
+| [`/v1/key/create`](#Create-Key)           | Create a new named key.                                  |
+| [`/v1/key/import`](#Import-Key)           | Import an exported key.                                  |
+| [`/v1/key/delete`](#Delete-Key)           | Delete an named key.                                     |
+| [`/v1/key/generate`](#Generate-Key)       | Generate a new data key and encrypt it with a named key. |
+| [`/v1/key/decrypt`](#Decrypt-Key)         | Decrypt a ciphertext produced by a named key.            |
+| [`/v1/policy/write`](#Write-Policy)       | Create a named policy.                                   |
+| [`/v1/policy/read`](#Read-Policy)         | Show a named policy.                                     |
+| [`/v1/policy/list`](#List-Policy)         | List named policies.                                     |
+| [`/v1/policy/delete`](#List-Policy)       | Delete a named policies.                                 |
+| [`/v1/identity/assign`](#Assign-Identity) | Assign an identity to a named policy.                    |
+| [`/v1/identity/list`](#List-Identity)     | List assigned identities.                                |
+| [`/v1/identity/forget`](#Forget-Identity) | Forget an assigned identity.                             |
+| [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                 |                         | [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                 |
 
 ## Key API
 
@@ -323,9 +329,9 @@ $ curl \
 
 ## Log API
 
-### Audit Trace
+### Trace Audit Log
 
-The **Audit Trace** endpoint connects the client to the audit log such that 
+The **Trace Audit Log** endpoint connects the client to the audit log such that 
 all audit events are streamed to the client. The event stream is formatted
 as newline-delimited JSON.
 
@@ -352,9 +358,9 @@ $ curl \
 
 ***
 
-### Error Trace
+### Trace Error Log
 
-The **Error Trace** endpoint connects the client to the error log such that 
+The **Trace Error Log** endpoint connects the client to the error log such that 
 all error events are streamed to the client. The event stream is formatted
 as newline-delimited JSON.
 
