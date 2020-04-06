@@ -14,6 +14,12 @@ kes tool identity new root --key=root.key --cert=root.cert
 
 ***
 
+| API                                 | Description                |
+|:-----------------------------------:|:--------------------------:|
+| [`/v1/key/create`](#Create-Key)    | Create a new named key. 
+
+***
+
 ## Key API
 
 ### Create Key
