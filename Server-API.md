@@ -28,7 +28,8 @@ kes tool identity new root --key=root.key --cert=root.cert
 | [`/v1/identity/assign`](#Assign-Identity) | Assign an identity to a named policy.                    |
 | [`/v1/identity/list`](#List-Identity)     | List assigned identities.                                |
 | [`/v1/identity/forget`](#Forget-Identity) | Forget an assigned identity.                             |
-| [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                 |                         | [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                 |
+| [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                 |
+| [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                 |
 
 ## Key API
 
