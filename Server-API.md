@@ -54,7 +54,7 @@ $ curl \
 
 ### Import Key
 
-The **Import Key** endpoint imports a cryptographic key into the kes server.
+The **Import Key** endpoint imports a cryptographic key into the KES server.
 
 | Method   | Path                        |
 |:--------:|:---------------------------:|
@@ -160,7 +160,7 @@ $ curl \
 
 ### Write Policy
 
-The **Write Policy** endpoint uploads a named policy to the kes server.
+The **Write Policy** endpoint uploads a named policy to the KES server.
 
 | Method   | Path                        |
 |:--------:|:---------------------------:|
@@ -180,7 +180,7 @@ $ curl \
 
 ### Read Policy
 
-The **Read Policy** endpoint downloads a named policy from the kes server.
+The **Read Policy** endpoint downloads a named policy from the KES server.
 
 | Method   | Path                        |
 |:--------:|:---------------------------:|
@@ -236,7 +236,7 @@ $ curl \
 
 ### Delete Policy
 
-The **Delete Policy** endpoint deletes a named policy from kes server.
+The **Delete Policy** endpoint deletes a named policy from KES server.
 All identities that have been assigned to this policy will lose all
 authorization privileges.  
 
