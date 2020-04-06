@@ -31,10 +31,10 @@ In general, a KES server only accepts TLS connections from clients that can pres
 
 Now, when a KES client performs a TLS handshake with the KES server the TLS protocol will ensure that:
  - The KES client actually has the private key that corresponds to the public key in the 
-   certificate the client presents.
+   certificate presented by the client.
  - The certificate presented by a client has been issued by a CA that the KES server trusts.
 
-Therefore, the KES server can conclude that:
+Then, the KES server can conclude that:
  - The client in fact knows the private key that corresponds to the public key.
  - A 3-party (CA) has confirmed - via the certificate signature - that the public key actually
    belongs to an entity of the system (user, application, ...). The certificate associates the
@@ -51,6 +51,10 @@ To explain how the KES server maps requests to policies we introduce the concept
 In the context of KES, an identity is basically some information that can be extracted from the TLS certificate and uniquely identifies the entity to which the certificate belongs to.
 
 One example for an identity would be the public key in the certificate. However, public keys may be large, i.e. RSA keys, and therefore, are not really user friendly. Instead, KES uses the hash of the public key as identity. Event though any cryptographic hash function could be used for this task, KES defaults to [SHA-256](https://en.wikipedia.org/wiki/SHA-2).
+
+When a client tries to establish a connection the KES server verifies that the certificate is valid and that the
+client actually has the private key. Then the KES server computes the client identity from the client certificate
+and applies whatever policy is associated with the identity.
 
 This leads to a secure authorization mechanism because:
  - The TLS protocol ensures that a client can establish a connection if and only if it has the
