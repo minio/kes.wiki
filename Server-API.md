@@ -14,9 +14,13 @@ kes tool identity new root --key=root.key --cert=root.cert
 
 ***
 
-| API                                 | Description                |
-|:-----------------------------------:|:--------------------------:|
-| [`/v1/key/create`](#Create-Key)    | Create a new named key. 
+| API                                 | Description                                              |
+|:------------------------------------|:---------------------------------------------------------|
+| [`/v1/key/create`](#Create-Key)     | Create a new named key.                                  |
+| [`/v1/key/import`](#Import-Key)     | Import an exported key.                                  |
+| [`/v1/key/delete`](#Delete-Key)     | Delete an named key.                                     |
+| [`/v1/key/generate`](#Generate-Key) | Generate a new data key and encrypt it with a named key. |
+| [`/v1/key/decrypt`](#Decrypt-Key)   | Decrypt a ciphertext produced by a named key.            |
 
 ***
 
@@ -118,9 +122,9 @@ $ curl \
 
 ### Decrypt Key
 
-The **Decrypt Key** endpoint decrypts an encrypted data encryption key (DEK) with
-the named cryptographic key. It returns the plaintext DEK if and only if the encrypted
-DEK is authentic and has been encrypted with the named key.
+The **Decrypt Key** endpoint decrypts an encrypted plaintext (ciphertext) with the
+named cryptographic key. It returns the plaintext if and only if the ciphertext is
+authentic and has been produced by the named key.
 
 | Method   | Path                        |
 |:--------:|:---------------------------:|
