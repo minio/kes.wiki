@@ -1,5 +1,5 @@
 This API documentation assumes that there is a root identity `root.cert` (and the corresponding private key
-`root.key`) in your working directory. Further, it assumes that the kes server root identity matches:
+`root.key`) in your working directory. Further, it assumes that the KES server root identity matches:
 ```bash
 kes tool identity of root.cert
 ```
@@ -8,7 +8,7 @@ If there is no such identity in your working directory you can create it via:
 ```bash
 kes tool identity new root --key=root.key --cert=root.cert
 ```
-> Remember that you have to restart the kes server with the correct root identity.
+> Remember that you have to restart the KES server with the correct root identity.
 
 ***
 
