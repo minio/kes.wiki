@@ -2,7 +2,7 @@
 
 This guide shows how to setup a kes server that uses Vault as a persistent and secure key store:
  1. [**Setting up Vault**](https://github.com/minio/kes/wiki/Hashicorp-Vault#setting-up-vault)
- 2. [**Setting up a kes server**](https://github.com/minio/kes/wiki/Hashicorp-Vault#setting-up-a-kes-server)
+ 2. [**Setting up a KES server**](https://github.com/minio/kes/wiki/Hashicorp-Vault#setting-up-a-kes-server)
  3. [**Recommendations**](https://github.com/minio/kes/wiki/Hashicorp-Vault#recommendations)
 
 ```
