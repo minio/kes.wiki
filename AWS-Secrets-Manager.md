@@ -30,7 +30,7 @@ To create, retrieve and delete secrets at/from the AWS Secrets Manager you need 
    AWS has predefined policies (`SecretsManagerReadWrite` and ` AWSKeyManagementServicePowerUser`) that will work
    but also grant a lot of permissions that are not needed. Your AWS IAM user needs to have to
    following permissions:
-```
+```json
 {
   "Version": "2012-10-17",
   "Statement": [
