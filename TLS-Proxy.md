@@ -4,7 +4,7 @@ configure a TLS proxy in-front of a KES server.
 1. **[Concepts](#concepts)**
 2. **[Security Implications](#security-implications)**
 3. **[Best Practices](#best-practices)**
-4. **[Nginx](#nginx)**
+4. **[Nginx Configuration](#nginx)**
 
 ```
                                          ┌───────┐        
