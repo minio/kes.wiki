@@ -102,7 +102,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    config file `server-config.toml`:
    ```toml
    address = "127.0.0.1:7373"
-   root = "<kes-tool-identity-of root.cert>"
+   root    = "" # Your root identity
 
    [tls]
    key  = "server.key"
@@ -110,7 +110,7 @@ For a production setup we highly recommend to use a certificate signed by CA
 
    [policy.prod-app] 
    paths      = [ "/v1/key/create/app-key", "/v1/key/generate/app-key" , "/v1/key/decrypt/app-key" ]
-   identities = [ "<kes-tool-identity-of app.cert>" ]
+   identities = [ "" ] # Your app identity
    
    [kms.aws]
    address = "kms.us-east-2.amazonaws.com"
