@@ -78,7 +78,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```
    > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
    > for TLS client authentication. Again, the certificate is not signed by a CA that
-   > is trusted by the kes server. That is not a security issue per se since only clients
+   > is trusted by the KES server. That is not a security issue per se since only clients
    > with public keys/certificates that are known to the server can perform operations based
    > on policies. 
    > However, we recommend to use client certificates that were issued by a trusted CA. Then
