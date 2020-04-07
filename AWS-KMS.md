@@ -152,5 +152,5 @@ For a production setup we highly recommend to use a certificate signed by CA
    }
    ```
    ```sh
-   kes key decrypt app-key -k <base64-ciphertext>
+   kes key decrypt -k app-key <base64-ciphertext> 
    ```
