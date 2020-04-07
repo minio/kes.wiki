@@ -67,7 +67,7 @@ As explained in [Security Implications](#Security-Implications) it is very impor
 ### Nginx
 
 The following Nginx configuration template can be used to route client requests to `https://your.domain.com` to a KES server running on `localhost:7373`:
-```
+```nginx
 server {
     listen         443 ssl;
     server_name    your.domain.com;
@@ -132,7 +132,7 @@ If you haven't installed or started a KES server yet, you may want to follow
 our [Get Started Guide](https://github.com/minio/kes/wiki/Getting-Started) first.  
 
 You can get the identity of Nginx via:
-```
+```sh
 kes tool identity of </path/to/the/nginx-client.cert>
 ```
 > Note that this is the certificate Nginx will present to KES to authenticate itself as the
@@ -156,11 +156,11 @@ cert = "X-Tls-Client-Cert"
 Once you've added your TLS proxy configuration to the KES config file you can restart your KES 
 server. You can verify that you can reach the KES server through Nginx by:
 1. Point the KES CLI client to your Nginx endpoint:
-```
+```sh
 export KES_SERVER=https://your-domain.com
 ```
 2. Try to perform an operation - e.g. list all policies:
-```
+```sh
 kes policy list -k
 ```
 > Note that you can only perform operations if the policy attached to your identity allows them.
