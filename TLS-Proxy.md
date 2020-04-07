@@ -139,7 +139,7 @@ kes tool identity of </path/to/the/nginx-client.cert>
 > TLS proxy. It must match the path you specified in the Nginx config file as `proxy_ssl_certificate`.
 
 You can use the following KES configuration snipped as template and add it to your KES config file:
-```
+```toml
 [tls.proxy]
 # Add the identity of your Nginx proxy to the list of TLS proxies.
 # For example:
