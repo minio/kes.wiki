@@ -5,6 +5,18 @@ This guide shows how to setup a kes server that uses Vault as a persistent and s
  2. [**Setting up a kes server**](https://github.com/minio/kes/wiki/Hashicorp-Vault#setting-up-a-kes-server)
  3. [**Recommendations**](https://github.com/minio/kes/wiki/Hashicorp-Vault#recommendations)
 
+```
+                              ┌───────┐      
+                              |  KMS  ├─────┐  
+                              └───┬───┘     |  
+                                  |         |  
+                         ╔════════╪═════════╪══════════════════════════╗
+┌────────────┐           ║  ┌─────┴──────┐  |           ┌───────────┐  ║
+│ KES Client ├───────────╬──┤ KES Server ├──┴───────────┤   Vault   │  ║
+└────────────┘           ║  └────────────┘              └───────────┘  ║
+                         ╚═════════════════════════════════════════════╝
+```
+
 ***
 
 ### Setting up Vault
