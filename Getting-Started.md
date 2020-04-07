@@ -2,6 +2,21 @@ This is the getting started guide. Here we show how to setup a local KES server
 with an in-memory secret store. This means that all created secrets will be gone
 once the KES server has been shut down.
 
+```
+                             ┌───────┐      
+                             |  KMS  ├─────┐  
+                             └───┬───┘     |  
+                                 |         |  
+╔════════════════════════════════╪═════════╪══════════════════════╗
+║  ┌────────────┐          ┌─────┴──────┐  |       ┌───────────┐  ║
+║  │ KES Client ├──────────┤ KES Server ├──┴───────┤ In-Memory │  ║
+║  └────────────┘          └────────────┘          └───────────┘  ║
+╚═════════════════════════════════════════════════════════════════╝
+```
+
+
+***
+
 ### 1. Install KES
 If you haven't installed KES yet, [install](https://github.com/minio/kes#install) it first.
 
