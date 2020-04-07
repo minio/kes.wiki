@@ -46,7 +46,7 @@ Therefore, the TLS proxy must be considered a trusted component of the system an
 
 As explained in [Security Implications](#Security-Implications) it is very important to configure and manage the TLS proxy securely. Further, for production deployments, you may want to follow some best practices to limit the damage a compromised TLS proxy can cause:
  - If possible, disable the `root` identity of all KES servers accepting requests from TLS proxies.
-   Therefore, set the `root` entry in config file to `_` or pass the flag `--root=_` when starting 
+   Therefore, set the `root` entry in the config file to `_` or pass the flag `--root=_` when starting 
    the server.
  - If possible, do not grant any identity (on those KES servers) access to dangerous
    operations - like `/v1/key/delete/<key-name>`. In particular, the `/v1/policy/write/<policy-name>` API must be considered dangerous when using TLS proxies.
