@@ -2,8 +2,8 @@
 
 This guide shows how to setup a KES server that uses AWS-KMS to en/decrypt secret keys at the key store:
 
- 1. [AWS-KMS configuration]()
- 2. [KES server setup]()
+ 1. [AWS-KMS configuration](#aws-kms-configuration)
+ 2. [KES server setup](#kes-server-setup)
 
 ```
                          ╔═════════════════════╗
@@ -22,7 +22,7 @@ This guide shows how to setup a KES server that uses AWS-KMS to en/decrypt secre
 
 ### AWS-KMS configuration
 
-The [AWS-KMS]() is a AWS-managed KMS implementation that can be used to e.g. encrypt and decrypt data.
+The [AWS-KMS](https://aws.amazon.com/kms/) is a AWS-managed KMS implementation that can be used to e.g. encrypt and decrypt data.
 
 To encrypt and decrypt data using a master key at the AWS-KMS you need an [AWS IAM user](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_identity-management.html) - i.e. an AWS access key and AWS secret key pair with sufficient [IAM policy](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) permissions. If you already have an IAM user / the access key and secret key, you can skip the following to steps:
 
