@@ -155,16 +155,16 @@ cert = "X-Tls-Client-Cert"
 
 Once you've added your TLS proxy configuration to the KES config file you can restart your KES 
 server. You can verify that you can reach the KES server through Nginx by:
-1. Point the KES CLI client to your Nginx endpoint:
-```sh
-export KES_SERVER=https://your-domain.com
-```
-2. Try to perform an operation - e.g. list all policies:
-```sh
-kes policy list -k
-```
-> Note that you can only perform operations if the policy attached to your identity allows them.
-> So, if you act as the `root` identity because you have set `KES_CLIENT_TLS_CERT_FILE` to the root
-> certificate file then you should be able to perform any operation. If you act as another identity
-> that does not have the policy permission to list all policies then the KES server will reject the
-> request with a `prohibited by policy` error.
+ 1. Point the KES CLI client to your Nginx endpoint:
+    ```sh
+    export KES_SERVER=https://your-domain.com
+    ```
+ 2. Try to perform an operation - e.g. list all policies:
+    ```sh
+    kes policy list -k
+    ```
+    > Note that you can only perform operations if the policy attached to your identity allows them.
+    > So, if you act as the `root` identity because you have set `KES_CLIENT_TLS_CERT_FILE` to the root
+    > certificate file then you should be able to perform any operation. If you act as another identity
+    > that does not have the policy permission to list all policies then the KES server will reject the
+    > request with a `prohibited by policy` error.
