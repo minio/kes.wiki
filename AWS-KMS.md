@@ -114,8 +114,8 @@ For a production setup we highly recommend to use a certificate signed by CA
    
    [kms.aws]
    address = "kms.us-east-2.amazonaws.com"
-   region = "us-east-2"
-   key = "<your-aws-cmk-id>"
+   region  = "us-east-2"
+   key     = "" # Your AWS-KMS CMK-ID
    
    [kms.aws.credentials]
    access_key    = "" # Your AWS Access Key
@@ -125,7 +125,8 @@ For a production setup we highly recommend to use a certificate signed by CA
    [keystore.fs]
    dir  = "./keys"
    ```
-   > Please use your own root and app identity, AWS-KMS master key ID (CMK-ID) and access key / secret key pair. 
+   > Please use your own root and app identity, AWS-KMS master key ID (CMK-ID) and access key / secret key pair.
+ 
 5. Finally we can start a KES server in a new window/tab:  
    ```sh
    kes server --config=server-config.toml --mtls-auth=ignore
