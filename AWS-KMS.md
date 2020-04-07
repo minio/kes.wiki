@@ -32,7 +32,7 @@ To encrypt and decrypt data using a master key at the AWS-KMS you need an [AWS I
    AWS has a predefined policy (`AWSKeyManagementServicePowerUser`) that will work
    but also grants a lot of permissions that are not needed.
    Your AWS IAM user needs to have to following permissions:
-```
+```json
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -85,16 +85,16 @@ For a production setup we highly recommend to use a certificate signed by CA
    > the kes server does not even accept connections from untrusted clients.
 
    You can compute the root identity via:
-   ```
+   ```sh
    kes tool identity of root.cert
    ```
 
 3. Since we don't want to give our applications root capabilities we also create an `app` identity:
-   ```
+   ```sh
    kes tool identity new --key="./app.key" --cert="app.cert" app
    ```
    You can compute the `app` identity via:
-   ```
+   ```sh
    kes tool identity of app.cert
    ```
 
@@ -134,7 +134,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    > `--mtls-auth=ignore` is required since our root.cert and app.cert certificates are self-signed
 
 6. In the previous window/tab we now can connect to the server by:
-   ```
+   ```sh
    export KES_CLIENT_TLS_CERT_FILE=app.cert
    export KES_CLIENT_TLS_KEY_FILE=app.key
    kes key create app-key -k
@@ -144,13 +144,13 @@ For a production setup we highly recommend to use a certificate signed by CA
    Now, you should see a secret key inside the `./keys` directory.
 
 7. Finally, we can derive and decrypt data keys from the previously created `app-key`:
-   ```
+   ```sh
    kes key derive app-key -k
    {
      plaintext : ...
      ciphertext: ...
    }
    ```
-   ```
+   ```sh
    kes key decrypt app-key -k <base64-ciphertext>
    ```
