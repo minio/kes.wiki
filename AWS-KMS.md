@@ -13,7 +13,7 @@ This guide shows how to setup a KES server that uses AWS-KMS to en/decrypt secre
                          ║        |         |  ║
                          ║        |         |  ║
 ┌────────────┐           ║  ┌─────┴──────┐  |  ║        ┌───────────┐
-│ KES Client ├───────────╬──┤ KES Server ├──┴──╬────────┤ Key Store │
+│ KES Client ├───────────╫──┤ KES Server ├──┴──╫────────┤ Key Store │
 └────────────┘           ║  └────────────┘     ║        └───────────┘ 
                          ╚═════════════════════╝
 ```
