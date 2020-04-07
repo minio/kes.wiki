@@ -118,8 +118,8 @@ For a production setup we highly recommend to use a certificate signed by CA
    key     = "" # Your AWS-KMS CMK-ID
    
    [kms.aws.credentials]
-   access_key    = "" # Your AWS Access Key
-   secret_key    = "" # Your AWS Secret Key
+   access_key = "" # Your AWS Access Key
+   secret_key = "" # Your AWS Secret Key
    
    # For simplicity we store the encrypted keys at the filesystem.
    [keystore.fs]
