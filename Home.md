@@ -8,7 +8,7 @@ Welcome to the KES wiki! Here, you can find information about [MinIO](https://mi
 In general, KES is a tool for managing and distributing cryptographic keys in large and distributed systems. It decouples applications from central key-management systems to make key-management scalable again.
 
 *KES*, 
- - *as a stateless service, can scale horizontally with your application.*
+ - *as a stateless service, can scale horizontally with your applications.*
  - *as a minimal and use-case specific system, is very easy to configure and manage.*
  - *as open source project, relies only on common web technologies and is designed to be [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default).*
 
