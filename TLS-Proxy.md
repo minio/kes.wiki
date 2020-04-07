@@ -1,6 +1,24 @@
 This guide explains some concepts around TLS proxies w.r.t. KES and shows how to setup and 
 configure a TLS proxy in-front of a KES server.
 
+1. **[Concepts](#concepts)**
+2. **[Security Implications](#security-implications)**
+3. **[Best Practices](#best-practices)**
+4. **[Nginx](#nginx)**
+
+```
+                                         ┌───────┐        
+                                         |  KMS  ├─────┐  
+                                         └───┬───┘     |  
+                                             |         |  
+                  ╔══════════════════════════╪═════════╪══╗
+┌────────────┐    ║  ┌───────────┐     ┌─────┴──────┐  |  ║     ┌───────────┐
+│ KES Client ├────╫──┤ TLS Proxy ├─────┤ KES Server ├──┴──╫─────┤ Key Store │
+└────────────┘    ║  └───────────┘     └────────────┘     ║     └───────────┘ 
+                  ╚═══════════════════════════════════════╝
+```
+
+
 ### Concepts
 
 A TLS proxy, like [HAProxy](https://www.haproxy.com/) or [Nginx](https://www.nginx.com/), an be used to provide one common TLS endpoint for one or multiple services running behind the proxy. For example a set of clients can connect to one endpoint served by a TLS proxy, which then forwards the requests to the actual service(s). Running a TLS proxy between your KES clients and KES servers has some pros and cons:
