@@ -2,8 +2,8 @@
 
 This guide shows how to setup a KES server that uses AWS-KMS to en/decrypt secret keys at the key store:
 
- 1. [AWS-KMS configuration](#aws-kms-configuration)
- 2. [KES server setup](#kes-server-setup)
+ 1. **[AWS-KMS configuration](#aws-kms-configuration)**
+ 2. **[KES server setup](#kes-server-setup)**
 
 ```
                          ╔═════════════════════╗
