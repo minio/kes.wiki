@@ -60,6 +60,8 @@ To create, retrieve and delete secrets at/from the AWS Secrets Manager you need 
 > Note that this example policy grants access to all KMS and Secrets Manager resources. You can restrict that by
 specifying a AWS ARN as resource instead `*`.
 
+### KES server setup
+
 First we need to generate a TLS private key and certificate for our KES server.
 A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
 For a production setup we highly recommend to use a certificate signed by CA
