@@ -1,78 +1,131 @@
-## How encrypt objects with a kes server
+This guide shows how to setup a KES server and then configure a [MinIO server](https://github.com/minio/minio) as KES client for object encryption.
 
-This guide shows how to setup a kes server and configure a [MinIO server](https://min.io/) to encrypt objects: 
- 1. [**Setting up a kes server**](https://github.com/minio/kes/wiki/MinIO-Object-Storage#setting-up-a-kes-server)
- 2. [**Configure MinIO**](https://github.com/minio/kes/wiki/MinIO-Object-Storage#configure-minio)
- 3. [**Recommendations**](https://github.com/minio/kes/wiki/MinIO-Object-Storage#recommendations)
+> Here, we focus on a simple KES server setup. Therefore, we use the local filesystem as key store and omit the
+> KMS integration. However, you can of course choose any supported key store backend and KMS implemention that
+> meet on your requirements.
 
-***
+ 1. [**KES Server Setup**](#kes-server-setup)
+ 2. [**MinIO Configuration**](#minio-configuration)
 
-### Setting up a kes server
-
-First we need to generate a TLS private key and certificate for our kes server.
-A kes server can **only** be used with TLS because of authentication & access
-control. 
-
-1. We create a self-signed certificate for now. For a production setup you
-   MUST use a certificate signed by CA (e.g. your internal CA or a public CA like
-   [Let's Encrypt](https://letsencrypt.org)).
-   - `openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key`
-   - `openssl req -new -x509 -days 365 -key server.key -out server.cert -subj "/C=/ST=/L=/O=/CN=localhost"`
-2. Now you have a server.key and server.cert file. Next, we create the root identity:  
-   `key tool identity new --key="root.key" --cert="root.cert" root`
-     > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
-     > for TLS client authentication. Again, the certificate is not signed by a CA that
-     > is trusted by the kes server. That is not a security issue per se since only clients
-     > with public keys/certificates that are known to the server can perform operations based
-     > on policies. 
-     > However, we recommend to use client certificates that were issued by a trusted CA. Then
-     > the kes server does not even accept connections from untrusted clients.
-3. Since we don't want to give our MinIO instance root capabilities we also create a `minio-1` identity:  
-   `key tool identity new --key="minio-1.key" --cert="minio-1.cert" minio-1`
-4. Next, we create a policy that allows MinIO to derive and decrypt data keys:  
-   ```
-   cat > minio-1-policy.toml <<EOF 
-   paths = ["/v1/key/generate/minio-1-*" , "/v1/key/decrypt/minio-1-*"]
-   EOF
-   ```
-5. Now, we can start a `kes` server in a new window/tab:
-   ```
-   kes server \
-       --mtls-auth=ignore
-       --tls-key=server.key
-       --tls-cert=server.cert
-       --root=$(kes tool identity of root.cert)
-   ```
-   > Note that this will start a kes server without a persistent key store.
-   > So every key we create will be gone once we stop/restart the server, and therefore,
-   > all objects we've encrypted so far remain encrypted forever. This command is just
-   > for dev / testing purposes only. For a secure and persistent key store take a look
-   > at e.g. [Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault).
-6. We have to add our `minio-1-policy.toml` to the server and assign the `minio-1` 
-   identity to the policy:
-   - `export KES_CLIENT_TLS_CERT_FILE=root.cert` 
-   - `export KES_CLIENT_TLS_KEY_FILE=root.key`
-   - `key policy add -k minio-1 minio-1-policy.toml`
-   - `key identity assign -k $(kes tool identity of minio-1.cert) minio-1`
-
-   We can check that the minio-1 identity is correctly assigned to the minio-1 policy via:  
-   `kes identity list -k`
-7. Finally we create one master key for MinIO. MinIO will later request an unique key per object
-   from the kes server using the `/v1/key/generate/` API call. Observe that the key name has to
-   match the pattern: `minio-1-*` according to the minio-1-policy.toml:  
-   `kes key create minio-1-key-1 -k`   
+```
+                           ┌───────┐
+                           |  KMS  ├──────┐
+                           └───┬───┘      |
+                               |          |
+╔══════════════════════════════╪════════╗ |
+║ ┌───────────┐          ┌─────┴──────┐ ║ |      ┌───────────┐
+║ │   MinIO   ├──────────┤ KES Server ├─╫─┴──────┤ Key Store │
+║ └───────────┘          └────────────┘ ║        └───────────┘
+╚═══════════════════════════════════════╝
+```
 
 ***
 
-### Configure MinIO
+### KES server setup
 
-First, you need to install MinIO. Therefore, follow the [Quickstart guide](https://github.com/minio/minio#minio-quickstart-guide).
-Then, connecting MinIO to the kes server is very easy. Just set the following environment variables and start the server:
- 1. - `export MINIO_KMS_KES_ENDPOINT=https://localhost:7373`
-    - `export MINIO_KMS_KES_KEY_FILE=minio-1.key`
-    - `export MINIO_KMS_KES_CERT_FILE=minio-1.cert`
-    - `export MINIO_KMS_KES_CA_PATH=server.cert`
-    - `export MINIO_KMS_KES_KEY_NAME=minio-1-key-1`
- 2. - `export MINIO_ACCESS_KEY=minio`
-    - `export MINIO_SECRET_KEY=minio123`
-    - `minio server /tmp/minio-1`
+First we need to generate a TLS private key and certificate for our KES server.
+A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
+For a production setup we highly recommend to use a certificate signed by CA
+(e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
+
+1. First, create the TLS private key:
+   ```sh
+   openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
+   ```
+2. Then, create the corresponding TLS X.509 certificate:
+   ```sh
+   openssl req -new -x509 -days 30 -key server.key -out server.cert \
+     -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
+   ```
+
+2. Now you have a server.key and server.cert file. Next, we create the root identity:
+   ```sh
+   kes tool identity new --key="root.key" --cert="root.cert" root
+   ```
+   > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
+   > for TLS client authentication. Again, the certificate is not signed by a CA that
+   > is trusted by the KES server. That is not a security issue per se since only clients
+   > with public keys/certificates that are known to the server can perform operations based
+   > on policies. 
+   > However, we recommend to use client certificates that were issued by a trusted CA. Then
+   > the kes server does not even accept connections from untrusted clients.
+
+   You can compute the root identity via:
+   ```sh
+   kes tool identity of root.cert
+   ```
+
+3. Since we don't want to give the MinIO server root capabilities we also create an new identity for our MinIO
+   server:
+   ```sh
+   kes tool identity new --key="./minio.key" --cert="minio.cert" MinIO
+   ```
+   You can compute the `minio` identity via:
+   ```sh
+   kes tool identity of minio.cert
+   ```
+4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
+   config file `server-config.toml`:
+   ```toml
+   address = "0.0.0.0:7373"
+   root    = "" # Your root identity
+   
+   [tls]
+   key  = "server.key"
+   cert = "server.cert"
+   
+   [policy.prod-app] 
+   paths      = [ "/v1/key/create/my-minio-key", 
+                  "/v1/key/generate/my-minio-key" ,
+                  "/v1/key/decrypt/my-minio-key" ]
+   identities = [ "" ] # Your MinIO identity
+   
+   # We use the local filesystem for simplicity.
+   [keystore.fs]
+   dir    = "./keys" # Choose a directory for the secret keys
+   ```
+   > Please use your own root and `minio` identity as well as a directory for your secret keys.
+
+5. Finally we can start a KES server in a new window/tab:  
+   ```sh
+   kes server --config=server-config.toml --mtls-auth=ignore
+   ```
+   > `--mtls-auth=ignore` is required since our root.cert and minio.cert certificates are self-signed
+
+6. In the previous window/tab we now can connect to the server by:
+   ```sh
+   export KES_CLIENT_TLS_CERT_FILE=minio.cert
+   export KES_CLIENT_TLS_KEY_FILE=minio.key
+   kes key create my-minio-key -k
+   ```
+   > `-k` is required because we use self-signed certificates  
+   
+   Now, you should see a secret key inside the `./keys` directory.
+
+***
+
+### MinIO Configuration
+
+  1. Download and install MinIO. You can either download a [static binary](https://min.io/download)
+     or follow the [MinIO Quickstart Guide](https://github.com/minio/minio#minio-quickstart-guide).
+
+  2. Set the following 5 `MINIO_KMS_KES` environment variables:
+     ```sh
+     export MINIO_KMS_KES_ENDPOINT=https://127.0.0.1:7373
+     export MINIO_KMS_KES_CERT_FILE=minio.cert
+     export MINIO_KMS_KES_KEY_FILE=minio.key
+     export MINIO_KMS_KES_CA_PATH=server.cert
+     export MINIO_KMS_KES_KEY_NAME=my-minio-key
+     ```
+     > The MinIO server uses `MINIO_KMS_KES_CERT_FILE` and `MINIO_KMS_KES_KEY_FILE` to
+     > authenticate to KES - similar to the KES CLI above.
+     > Further, we have to set `MINIO_KMS_KES_CA_PATH` since we use self-signed certificates.
+     > If you use certificates issued by an internal CA you may want to set `MINIO_KMS_KES_CA_PATH`
+     > to the root certificate of your internal CA instead.
+
+  3. Start the MinIO server - for example:
+     ```sh
+     export MINIO_ACCESS_KEY=minio
+     export MINIO_SECRET_KEY=minio123
+     minio server /tmp/minio-1
+     ```
