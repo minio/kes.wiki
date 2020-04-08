@@ -124,7 +124,8 @@ This guide shows how to setup a KES server that uses Vault's transit engine en/d
    Once you have submitted enough valid key shares Vault will become unsealed and able to process requests.
 
 4. #### Create an encryption key at Vault
-   First, we need to enable to Vault [`transit`]() encryption engine.
+   First, we need to enable to Vault [`transit`](https://www.vaultproject.io/api/secret/transit/index.html)
+   encryption engine.
    ```sh
    vault secrets enable transit
    ```
