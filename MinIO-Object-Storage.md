@@ -58,7 +58,7 @@ For a production setup we highly recommend to use a certificate signed by CA
 3. Since we don't want to give the MinIO server root capabilities we also create an new identity for our MinIO
    server:
    ```sh
-   kes tool identity new --key="./minio.key" --cert="minio.cert" MinIO
+   kes tool identity new --key="minio.key" --cert="minio.cert" MinIO
    ```
    You can compute the `minio` identity via:
    ```sh
