@@ -22,7 +22,7 @@ In general, KES is a tool for managing and distributing cryptographic keys in la
 
 ## KMS Guides
   
- - **[Hashicorp Vault]()**
+ - **[Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault-as-KMS)**
  - **[AWS-KMS](https://github.com/minio/kes/wiki/AWS-KMS)**
 
 ## API Documentation
