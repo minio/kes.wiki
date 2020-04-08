@@ -105,7 +105,7 @@ For a production setup we highly recommend to use a certificate signed by CA
 4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
    config file `server-config.toml`:
    ```toml
-   address = "127.0.0.1:7373"
+   address = "0.0.0.0:7373"
    root = "<kes-tool-identity-of root.cert>"
    
    [tls]
