@@ -19,7 +19,7 @@ Let's start with one KES server and one KES client - even though, in the general
 
 The KES client connects to the KES server over [TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security) and uses the KES server API to perform operations - for example creating a new key. The KES server itself is stateless and gets started with an initial configuration. However, to perform certain stateful operations - like creating a key - it needs to keep some state somewhere. Therefore, a KES server requires a **key store** / **secret store**, specified as part of the initial configuration. Whenever a client request changes the overall state, the KES server updates the key store to represent this new state. Multiple independent KES servers synchronize themselves via a common key store.
 
-In addition to a key store, the KES server can also be connected to a Key-Management-System (**KMS**). If available, the KES server will use to the KMS to protect keys / secrets stored at the key store. In general, the KMS is an **optional** component. However, it is required when trying to achieve certain (additional) security guarantees.
+In addition to a key store, the KES server can also be connected to a Key-Management-System (**KMS**). If available, the KES server will use to the KMS to protect keys / secrets stored at the key store. The KMS is an optional component, and only required when trying to achieve certain (additional) security guarantees.
 
 ***
 
