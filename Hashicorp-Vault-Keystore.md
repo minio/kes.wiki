@@ -295,13 +295,13 @@ K/V store exposes an API for [creating](https://www.vaultproject.io/api/secret/k
 Now, you can control which one can create (or delete) secret keys using the `kes-policy.hcl`.
 If you want to e.g. grant the kes server the permission to create **and** delete keys from Vault's
 K/V store then use the following policy:
-```
+```hcl
 path "kv/*" {
    capabilities = [ "create", "read", "delete" ]
 }
 ```
 However, you can also grant only the permission to create **but not** to delete keys using:
-```
+```hcl
 path "kv/*" {
    capabilities = [ "create", "read" ]
 }
@@ -315,13 +315,13 @@ K/V entries. However, without a policy that explicitly grants access to the `/v1
 or `/v1/key/delete` API, only the root identity can perform those operations.
 Therefore, you can define a kes server policy that allows creating and deleting secret keys
 that start with `my-key-`:
-```
+```sh
  cat > create-and-delete-policy.toml <<EOF 
  paths = ["/v1/key/create/my-key-*", "/v1/key/delete/my-key-*"]
  EOF
 ```
 Similarly, you can e.g. only allow creating **but not** deleting secret keys that start with `my-key-`:
-```
+```sh
  cat > create-only-policy.toml <<EOF 
  paths = ["/v1/key/create/my-key-*"]
  EOF
@@ -335,7 +335,7 @@ kes server of `customer-A` can **never** get access to the key material of `cust
 
 You can achieve this by assigning each kes server an unique K/V prefix (e.g. `customer-A`) and grant that kes
 server only access to to its prefix using Vault's policy system:
-```
+```hcl
 path "kv/customer-A/*" {
    capabilities = [ "create", "read", "delete" ]
 }
