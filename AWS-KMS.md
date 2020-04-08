@@ -3,7 +3,7 @@
 This guide shows how to setup a KES server that uses AWS-KMS to en/decrypt secret keys at the key store:
 
  1. **[AWS-KMS Configuration](#aws-kms-configuration)**
- 2. **[KES server setup](#kes-server-setup)**
+ 2. **[KES Server Setup](#kes-server-setup)**
 
 ```
                          ╔═════════════════════╗
@@ -55,7 +55,7 @@ specifying a AWS ARN as resource instead of `*`.
    Once you have created such a symmetric encryption key you should be able to see the associated CMK-ID.
    For example: `48f5ae36-4569-44e1-9a8f-147150f39098`
 
-### KES server setup
+### KES Server Setup
 
 First we need to generate a TLS private key and certificate for our KES server.
 A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
