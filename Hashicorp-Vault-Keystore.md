@@ -345,14 +345,16 @@ path "kv/customer-A/*" {
  
 Then you have to tell the kes server to look for secret keys under a prefix. Therefore, you have to adjust
 the `vault` section of kes server `A`'s config file:
-```
+```toml
 [keystore.vault]
 address = "<vault-address>"
 name = "customer-A" # This is the prefix
+
 [keystore.vault.approle]
-id     = "<approle-role-id-for-customer-A-policy>"
-secret = "<approle-secret-id-for-customer-A-policy>"
+id     = ""   # The AppRole ID of customer A
+secret = ""   # The AppRole secret ID of customer A
 retry  = "15s"
+
 [keystore.vault.status]
 ping = "10s"
 ```
