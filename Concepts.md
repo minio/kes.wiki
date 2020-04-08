@@ -3,14 +3,16 @@ The Concepts section helps you learn about how KES works. In particular, it cont
 ## Components
 
 ```
-                                     ┌───────┐       
-                                     |  KMS  ├─────┐  
-                                     └───┬───┘     |  
-                                         |         |  
-                                         |         |   
-       ┌────────────┐              ┌─────┴──────┐  |           ┌───────────┐
-       │ KES Client ├──────────────┤ KES Server ├──┴───────────┤ Key Store │
-       └────────────┘              └────────────┘              └───────────┘ 
+    ╔═════════════════════════════════════════════════════════════════════════╗
+    ║                                ┌───────┐                                ║
+    ║                                |  KMS  ├─────┐                          ║
+    ║                                └───┬───┘     |                          ║
+    ║                                    |         |                          ║
+    ║                                    |         |                          ║
+    ║  ┌────────────┐              ┌─────┴──────┐  |           ┌───────────┐  ║
+    ║  │ KES Client ├──────────────┤ KES Server ├──┴───────────┤ Key Store │  ║
+    ║  └────────────┘              └────────────┘              └───────────┘  ║
+    ╚═════════════════════════════════════════════════════════════════════════╝
 ```
 
 Let's start with one KES server and one KES client - even though, in the general case, there can be arbitrary many clients talking to arbitrary many servers. 
