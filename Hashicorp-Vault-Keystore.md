@@ -267,7 +267,11 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```
    > `-k` is required because we use self-signed certificates  
    
-   Now, you should see a secret key inside the `./keys` directory.
+   Now, you should see a secret key at the Vault K/V backend.
+   You can use the Vault CLI to inspect the K/V backend:
+   ```
+   vault kv list kv/
+   ```
 
 7. Finally, we can derive and decrypt data keys from the previously created `app-key`:
    ```sh
