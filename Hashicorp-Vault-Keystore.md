@@ -1,5 +1,3 @@
-## How to use Hashicorp Vault as key store
-
 This guide shows how to setup a KES server that uses Vault's K/V engine as a persistent and secure key store:
  1. [**Vault Server Setup**](#vault-server-setup)
  2. [**KES Server Setup**](#kes-server-setup)
