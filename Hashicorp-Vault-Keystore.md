@@ -59,7 +59,7 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
        "listener": {
          "tcp": {
            "address": "0.0.0.0:8200",
-           "tls_cert_file": "vault-tls.crt",
+           "tls_cert_file": "vault-tls.cert",
            "tls_key_file": "vault-tls.key",
            "tls_min_version": "tls12"
          }
