@@ -1,5 +1,3 @@
-## How to use AWS Secrets Manager as key store
-
 This guide shows how to setup a kes server that uses AWS Secrets Manager as a persistent key store protected by the AWS-KMS:
  1. [**AWS Secrets Manager Configuration**](#aws-secrets-manager-configuration)
  2. [**KES server setup**](#kes-server-setup)
