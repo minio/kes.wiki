@@ -259,7 +259,7 @@ For a production setup we highly recommend to use a certificate signed by CA
 
    # For simplicity we store the encrypted keys at the filesystem.
    [keystore.fs]
-   dir  = "./keys"
+   path  = "./keys"
    ```
    > Please use your own root and app identity and AppRole credentials.
 
