@@ -136,8 +136,8 @@ the `--root` CLI option. In general, the `root` is like any other identity excep
 So, the *root* identity is especially useful for initial provisioning and management tasks. However, within centrally managed and/or automated deployments - like [Kubernetes](https://kubernetes.io/) - *root* is not necessary and only a security risk. If an attacker gains access to the *root's* private key and certificate it can perform arbitrary operations.
 
 Even though a *root* identity must always be specified, it is possible to *effectively disable* it. This can be done by specifying a *root* identity value that **never** will be an actually (SHA-256) hash value - for example
-`--root=_` (underscore) or `--root=disabled`.  
-Since **`🆔 ═ SHA-256(📜.PublicKey)`** will never be e.g. `disabled` it becomes impossible to perform an operation as *root*.
+`--root=_` (underscore) or `--root=disabled`. Since **`🆔 ═ SHA-256(📜.PublicKey)`** will never be e.g.
+`disabled` it becomes impossible to perform an operation as *root*.
 
 > Note that even though *root* can perform arbitrary API operation, it cannot change the *root* identity itself.
 > The *root* identity can only be specified/changed via the CLI or configuration file. So, an attacker cannot 
