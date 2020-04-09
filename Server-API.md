@@ -49,7 +49,7 @@ $ curl \
 ```
 
 #### Sample Response
-```
+```json
 { 
   "version": "0.7.2"
 }
@@ -142,7 +142,7 @@ $ curl \
 ```
 
 #### Sample Response
-```JSON
+```json
 {
   "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo=",
   "ciphertext": "eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"
@@ -172,7 +172,7 @@ $ curl \
 ```
 
 #### Sample Response
-```JSON
+```json
 {
   "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo="
 }
@@ -220,7 +220,7 @@ $ curl \
 ```
 
 ### Sample Response
-```
+```json
 {
   "paths": [
     "/v1/key/generate/my-key",
@@ -250,7 +250,7 @@ $ curl \
 ```
 
 ### Sample Response
-```
+```json
 [
   "my-policy"
 ]
@@ -325,7 +325,7 @@ $ curl \
 ```
 
 #### Sample Response
-```
+```json
 {
   "a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f": "my-policy"
 }
@@ -374,7 +374,7 @@ $ curl \
 ```
 
 #### Sample Response
-```
+```json
 {"time":"2020-02-06T16:51:55Z","request":{"path":"/v1/log/audit/trace","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":12056}}
 {"time":"2020-02-06T16:52:18Z","request":{"path":"/v1/policy/list/*","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":28088}}
 {"time":"2020-02-06T16:52:25Z","request":{"path":"/v1/identity/list/*","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":16476}}
@@ -403,7 +403,7 @@ $ curl \
 ```
 
 #### Sample Response
-```
+```json
 {"message":"2020/03/24 14:46:10 aws: secret was not encrypted with '4f9147d9-a676-47cd-ad3f-3485abf9123d'"}
 {"message":"2020/03/24 14:46:17 aws: the CMK 'ff8e2c25-b259-4f74-a001-c7b62d17e0a4' does not exist"}
 {"message":"2020/03/24 14:46:25 aws: the CMK '8fc17745-9647-4797-b170-afd8b52ed7c0' cannot be used for decryption"}
