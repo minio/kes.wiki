@@ -73,19 +73,73 @@ rejects the request.
 
 ### Policies
 
-A policy specifies a set of allowed API operations. All not explicitly allowed operations are forbidden. In general, a policy consists of API path glob patterns that have the following form:
-```
-<API-version>/<API>/<operation>/<argument>
-```  
-For example, the API pattern for creating arbitrarily named keys looks like this:
-```
-/v1/key/create/*
-```
-Similarly, the API pattern for creating named keys that start with `my-key-` looks like this:
-```
-/v1/key/create/my-key-*
-```
-Now, a policy contains one or multiple of these patterns.
+The KES server policies define whether a client request is allowed to perform a specific operation - e.g.
+creating a secret key. Overall, KES uses policy definitions that are designed to be human-readable and easy
+to reason about rather then providing the most flexibility.
 
-It's important to know that an identity can only be assigned to **at most** one policy at one point
-in time. However, multiple identities can be assigned to the same policy.
+A policy consists of a set of [glob](https://en.wikipedia.org/wiki/Glob_(programming)) patterns.
+For example:
+```toml
+my-policy = [
+  # You can create the "my-app-key" and generate & decrypt data-encryption keys using the "my-app-key" key.
+  "/v1/key/create/my-app-key",
+  "/v1/key/generate/my-app-key",
+  "/v1/key/decrypt/my-app-key",
+
+  # You can decrypt data encrypted with any key name that matches "shared-keys-*" - for example:
+  # "shared-key-1" or "shared-key-user-XY".
+  "/v1/key/decrypt/shared-key-*",
+
+  # You can generate & decrypt data-encryption keys encrypted with any key name that matches
+  # "shared-key-" and one (single-digit) number, for example: "user-key-5" but not "user-key-12".
+  "/v1/key/generate/user-key-[0-9]",
+  "/v1/key/decrypt/user-key-[0-9]",
+]
+```
+
+In general, a policy pattern has the following form:
+```
+<API-version>/<API>/<operation>/[<argument0>/<argument1>/...]>
+```
+
+However, a glob wildcard can not only be part of the argument(s) but can appear in any path segment. For example:
+```toml
+my-policy = [ 
+  # This pattern allows any v1 Key-API operation - e.g. create, delete, decrypt, ... - for the
+  # "my-app-key" key. 
+  "/v1/key/*/my-app-key" 
+]
+```
+> Please note that non-argument wildcards may implicitly grant access to future functionality e.g. new APIs.
+> Therefore, it requires careful evaluation whether such wildcards are appropriate in your scenario.
+
+#### Policy-Identity Relation
+
+The policy-identity mapping is a one-to-many relation. So, there can be arbitrary many identities associated to
+the same policy. However, the same identity can only be associated to one identity at one point in time. However,
+there is one important caveat here:
+
+The one-to-many relation only holds for one server. So, the same identity `A` can be associated to one policy `P`
+at the KES server `S1` but can also be associated to a different policy `Q` at the KES server `S2`. So, the two KES servers `S1` and `S2` have distinct and independent policy-identity sets.
+
+Further, you may recall that the KES server computes the client identity from its certificate:
+**`🆔 ═ SHA-256(📜.PublicKey)`**. However, when specifying the identity-policy mapping it is totally
+valid to associate an arbitrary identity value to a policy. So, the identity value does not need to be
+an actual SHA-256 hash value. It can be `"_"`, `"disabled"`, `"foobar123"` or literally any other value.
+This is in particular useful for dealing with the special *root* identity.
+
+#### The Root Identity
+
+The KES server has a special *root* identity that **must** be specified - either via the configuration file or
+the `--root` CLI option. In general, the `root` is like any other identity except that it cannot be associated to any policy and can implicitly perform arbitrary API operations.
+
+So, the *root* identity is especially useful for initial provisioning and management tasks. However, in centrally managed and/or automated deployments - like with [Kubernetes](https://kubernetes.io/) - *root* is not necessary and only a security risk. If an attacker gains access to the corresponding `root` private key and certificate it can perform arbitrary operations.
+
+Even though a *root* identity must be always specified, it is possible to *effectively disable* it. This can be done by specifying a *root* identity value that **never** will be an actually (SHA-256) hash value - for example
+`--root=_` (underscore) or `--root=disabled`.  
+Since **`🆔 ═ SHA-256(📜.PublicKey)`** will never be e.g. `disabled` it becomes impossible to perform an operation as *root*.
+
+> Note that even though *root* can perform arbitrary API operation, it cannot change the *root* identity itself.
+> The *root* identity can only be specified/changed via the CLI or configuration file. So, an attacker cannot 
+> become *root* identity by tricking the current *root*. The attacker either has to compromise *root*'s private
+> key or change the initial server configuration.
