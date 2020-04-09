@@ -128,7 +128,7 @@ valid to associate an arbitrary identity value to a policy. So, the identity val
 an actual SHA-256 hash value. It can be `"_"`, `"disabled"`, `"foobar123"` or literally any other value.
 This is in particular useful for dealing with the special *root* identity.
 
-#### The Root Identity
+#### The *root* Identity
 
 The KES server has a special *root* identity that **must** be specified - either via the configuration file or
 the `--root` CLI option. In general, the `root` is like any other identity except that it cannot be associated to any policy and can implicitly perform arbitrary API operations.
