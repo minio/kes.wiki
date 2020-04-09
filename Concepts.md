@@ -131,7 +131,7 @@ This is in particular useful for dealing with the special *root* identity.
 #### The *root* Identity
 
 The KES server has a special *root* identity that **must** be specified - either via the configuration file or
-the `--root` CLI option. In general, the `root` is like any other identity except that it cannot be associated to any policy and can implicitly perform arbitrary API operations.
+the `--root` CLI option. In general, the `root` is like any other identity except that it cannot be associated to any policy but can perform arbitrary API operations.
 
 So, the *root* identity is especially useful for initial provisioning and management tasks. However, in centrally managed and/or automated deployments - like with [Kubernetes](https://kubernetes.io/) - *root* is not necessary and only a security risk. If an attacker gains access to the corresponding `root` private key and certificate it can perform arbitrary operations.
 
