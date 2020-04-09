@@ -71,7 +71,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    identities = [ "<kes-tool-identity-of app.cert>" ]
    
    [keystore.fs]
-   dir    = "./keys" # Choose a directory for the secret keys
+   path    = "./keys" # Choose a directory for the secret keys
    ```
    > Please use your own root and app identity and directory.
 
