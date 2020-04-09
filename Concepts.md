@@ -55,25 +55,21 @@ Now, when a KES client tries to establish a connection to the KES server the TLS
 
 ### Authorization 
 
-Even though a KES client may be able to authenticate, it may not be authorized to perform a certain API operation. A KES client has to be assigned to a policy that explicitly grants access for the requested API operation. Otherwise, the KES server will reject the request. By default, a KES client is not assigned to any policy, and therefore, cannot perform any API operation.
+Once the KES server has considered a client request as authentic, it checks whether the client is actually
+authorized to perform the request operation - e.g. create a new secret key. Therefore, the server verifies that
+the request complies to the policy associated to the client. So, KES relies on a role and policy-based authorization model.
 
-To explain how the KES server maps requests to policies we introduce the concept of identities:
+To associate clients to policies the KES server again relies on TLS - i.e. on the client certificate (📜).
+More precisely, the KES server computes an **identity** from the certificate: **`🆔 ═ H(📜)`**. Technically,
+the *identity function* (**H**) could be any unique mapping. KES uses a cryptographic hash of the client's public key as *identity function*: **`🆔 ═ SHA-256(📜.PublicKey)`**.
 
-In the context of KES, an identity is basically some information that can be extracted from the TLS certificate and uniquely identifies the entity to which the certificate belongs to.
+So, when the KES server receives an authentic client request, it computes the client identity (🆔) from the
+client certificate (📜) and checks whether this identity is associated to a named policy. If such an identity-policy mapping exists, the KES server validates that the request complies to the policy. Otherwise, the server
+rejects the request. 
 
-One example for an identity would be the public key in the certificate. However, public keys may be large, i.e. RSA keys, and therefore, are not really user friendly. Instead, KES uses the hash of the public key as identity. Event though any cryptographic hash function could be used for this task, KES defaults to [SHA-256](https://en.wikipedia.org/wiki/SHA-2).
-
-When a client tries to establish a connection the KES server verifies that the certificate is valid and that the
-client actually has the private key. Then the KES server computes the client identity from the client certificate
-and applies whatever policy is associated with the identity.
-
-This leads to a secure authorization mechanism because:
- - The TLS protocol ensures that a client can establish a connection if and only if it has the
-   private key that corresponds to the public key in the certificate which it presents to the KES
-   server.
- - The hash function uniquely maps public keys to identities since it is collision-resistant.
-
-**=>** Only specific public keys have a policy and only the clients that know the corresponding private keys to these public keys can use them to connect to the server.
+**=>** *The KES server considers a request as authorized if the following two statements hold:*
+ - *There exists a policy associated to the identity (🆔) computed from the client certificate (📜).*
+ - *The associated policy explicitly allows the operation that the request wants to perform.*
 
 ### Policies
 
