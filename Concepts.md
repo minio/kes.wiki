@@ -28,29 +28,30 @@ In addition to a key store, the KES server can also be connected to a Key-Manage
 In general, all KES server operations require authentication and authorization. However, KES uses the same application-independent mechanism for both: TLS - i.e. mutual TLS authentication (mTLS).
 
 ```                 
-           ┌───────────────┐                   ┌──────────────┐
-           │   KES Client  ├───────────────────┤  KES Server  |
-           └───────────────┘        TLS        └──────────────┘
-                (🗝️,📜)              🔒              (📜,🔑)
+           ┌──────────────┐                   ┌──────────────┐
+           │  KES Client  ├───────────────────┤  KES Server  |
+           └──────────────┘        TLS        └──────────────┘
+                (🗝️,📜)             🔒              (📜,🔑)
 ```                                    
 
 Therefore, a KES client needs a private key / public key pair and a [X.509 certificate](https://en.wikipedia.org/wiki/Public_key_certificate). Here, we explicitly distinguish the public key from the certificate to explain how authentication and authorization works:
 
 ### Authentication
-In general, a KES server only accepts TLS connections from clients that can present a valid and authentic TLS certificate during the TLS handshake. By valid we mean a well-formed and e.g. not expired certificate. By authentic we refer to a certificate that has been issued, and therefore cryptographically signed, by a certificate authority ([CA](https://en.wikipedia.org/wiki/Certificate_authority)) that the KES server trusts.
+In general, a KES server only accepts TLS connections from clients that can present a valid and authentic TLS certificate (📜) during the TLS handshake. By valid we mean a well-formed and e.g. not expired certificate. By authentic we refer to a certificate that has been issued, and therefore cryptographically signed, by a certificate authority ([CA](https://en.wikipedia.org/wiki/Certificate_authority)) that the KES server trusts.
 
-Now, when a KES client performs a TLS handshake with the KES server the TLS protocol will ensure that:
- - The KES client actually has the private key that corresponds to the public key in the 
-   certificate presented by the client.
+Now, when a KES client tries to establish a connection to the KES server the TLS protocol will ensure that:
+ - The KES client actually has the private key (🗝️) that corresponds to the public key in the 
+   certificate (📜) presented by the client.
  - The certificate presented by a client has been issued by a CA that the KES server trusts.
 
-Then, the KES server can conclude that:
- - The client in fact knows the private key that corresponds to the public key.
- - A 3-party (CA) has confirmed - via the certificate signature - that the public key actually
-   belongs to an entity of the system (user, application, ...). The certificate associates the
-   public key to a system entity. 
+**=>** *If the TLS handshake succeeds then the KES server considers the request as authentic.*
 
-**=>** The KES server considers the request as authentic.
+> It is possible to skip the certificate verification - for example during testing or development. To do so,
+> start the KES server with the `--mtls-auth=ignore` option. Then clients still have to provide a certificate
+> but the server will not verify whether the certificate has been issued by a trusted CA. Instead, the
+> client can present a self-signed certificate.  
+> **Please note that CA-issued certificates are highly recommended for production deployments and
+> `--mtls-auth=ignore` should only be used for testing or development.**
 
 ### Authorization 
 
