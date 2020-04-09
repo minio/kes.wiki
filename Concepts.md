@@ -27,6 +27,13 @@ In addition to a key store, the KES server can also be connected to a Key-Manage
 
 In general, all KES server operations require authentication and authorization. However, KES uses the same application-independent mechanism for both: TLS - i.e. mutual TLS authentication (mTLS).
 
+```                 
+           ┌───────────────┐                   ┌──────────────┐
+           │   KES Client  ├───────────────────┤  KES Server  |
+           └───────────────┘        TLS        └──────────────┘
+                (🗝️,📜)              🔒              (📜,🔑)
+```                                    
+
 Therefore, a KES client needs a private key / public key pair and a [X.509 certificate](https://en.wikipedia.org/wiki/Public_key_certificate). Here, we explicitly distinguish the public key from the certificate to explain how authentication and authorization works:
 
 ### Authentication
