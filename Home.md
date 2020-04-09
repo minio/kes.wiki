@@ -1,16 +1,13 @@
 Welcome to the KES wiki! Here, you can find information about [MinIO](https://min.io)'s KES project - including architecture and configuration guides, best practices and general documentation.
 
-### First steps
+### Get Started
 
- - If you've never used KES before you may want to take look at our [Getting Started Guide](https://github.com/minio/kes/wiki/Getting-Started) and start your first KES server today.
- - If you want to learn more about KES and how a KES server works then you may want to checkout our [Concepts](https://github.com/minio/kes/wiki/Concepts) overview.
+In general, KES is a tool for managing and distributing cryptographic keys in large and distributed systems.
+It tries to solve the problem of distributing cryptographic keys to high-performance and horizontally-scaling
+applications. Basically, it's a distributed and simplified
+[KMS](https://en.wikipedia.org/wiki/Key_management#Key_management_system) for containerized infrastructures.  
 
-In general, KES is a tool for managing and distributing cryptographic keys in large and distributed systems. It decouples applications from central key-management systems to make key-management scalable again.
-
-*KES*, 
- - *as a stateless service, can scale horizontally with your applications.*
- - *as a minimal and use-case specific system, is very easy to configure and manage.*
- - *as open source project, relies only on common web technologies and is designed to be [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default).*
+If you're new to KES you may want to checkout our [Get Started Guide](https://github.com/minio/kes/wiki/Getting-Started) or read more about how KES works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
 
 ***
 
