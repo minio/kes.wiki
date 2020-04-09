@@ -116,7 +116,7 @@ my-policy = [
 #### Policy-Identity Relation
 
 The policy-identity mapping is a one-to-many relation. So, there can be arbitrary many identities associated to
-the same policy. However, the same identity can only be associated to one identity at one point in time. However,
+the same policy. However, the same identity can only be associated to one identity at one point in time. But
 there is one important caveat here:
 
 The one-to-many relation only holds for one server. So, the same identity `A` can be associated to one policy `P`
