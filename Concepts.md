@@ -141,5 +141,5 @@ Even though a *root* identity must always be specified, it is possible to *effec
 
 > Note that even though *root* can perform arbitrary API operation, it cannot change the *root* identity itself.
 > The *root* identity can only be specified/changed via the CLI or configuration file. So, an attacker cannot 
-> become *root* identity by tricking the current *root*. The attacker either has to compromise *root's* private
-> key or change the initial server configuration.
+> become the *root* identity by tricking the current *root*. The attacker either has to compromise *root's*
+> private key or change the initial server configuration.
