@@ -68,7 +68,7 @@ client certificate (📜) and checks whether this identity is associated to a na
 rejects the request. 
 
 **=>** *The KES server considers a request as authorized if the following two statements hold:*
- - *There exists a policy associated to the identity (🆔) computed from the client certificate (📜).*
+ - *A policy associated to the identity (🆔) computed from the client certificate (📜) exists.*
  - *The associated policy explicitly allows the operation that the request wants to perform.*
 
 ### Policies
