@@ -30,7 +30,7 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
        ```
      - Then generate a new TLS certificate for the private/public key pair via:
        ```sh
-       openssl req -new -x509 -days 30 -key server.key -out server.cert \
+       openssl req -new -x509 -days 30 -key vault-tls.key -out vault-tls.cert \
          -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
        ```
        > Here, we assume that we will run Vault locally as `https://127.0.0.1:8200`.
