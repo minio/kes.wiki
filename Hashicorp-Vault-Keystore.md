@@ -80,7 +80,7 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
 3. #### Initialize and unseal Vault
    In a separate terminal window set the `VAULT_ADDR` env. variable to your Vault server:
    ```sh
-   export VAULT_ADDR='http://127.0.0.1:8200'
+   export VAULT_ADDR='https://127.0.0.1:8200'
    ```
    Further, you may want to run `export VAULT_SKIP_VERIFY=true` if Vault uses a self-signed TLS certificate. When
    Vault serves a TLS certificate that has been issued by a CA that is trusted by your machine - e.g. Let's
