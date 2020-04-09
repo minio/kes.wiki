@@ -1,5 +1,3 @@
-## How to use Hashicorp Vault as KMS
-
 This guide shows how to setup a KES server that uses Vault's transit engine en/decrypt secret keys at the key store:
  1. [**Vault Server Setup**](#vault-server-setup)
  2. [**KES Server Setup**](#kes-server-setup)
