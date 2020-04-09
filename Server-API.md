@@ -37,7 +37,7 @@ kes tool identity new root --key=root.key --cert=root.cert
 The **Version** endpoint returns version information about the KES server.
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| GET      | /v1/version                 |
+| GET      | /version                    |
 
 #### Sample Request
 ```bash
