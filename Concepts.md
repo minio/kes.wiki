@@ -29,6 +29,35 @@ In addition to a key store, the KES server can also be connected to a Key-Manage
 
 ***
 
+## Architecture
+
+In the previous [Components](#Components) section there was just one KES client talking to one KES server.
+However, once the application workload passes a certain threshold, there is not really an alternative to adding
+more application instances. If all these instances would talk to a traditional KMS directly, e.g. a dedicated
+server or hardware appliance,  they eventually exceed the KMS capabilities. 
+
+For example with [Kubernetes](https://kubernetes.io/) it has become relatively easy to automatically add or remove resources based on the current workload. A hardware security appliance may protect cryptographic keys very well but usually cannot scale (automatically). Even if the appliance supports some kind of clustering then scaling means buying more expensive hardware.
+
+In contrast, KES is designed to scale horizontally with the application.
+
+```
+    ┌────────────┐
+    │ ┌──────────┴─┬─────╮          ┌────────────┐
+    └─┤ ┌──────────┴─┬───┴──────────┤ ┌──────────┴─┬──────────────────╮
+      └─┤ ┌──────────┴─┬─────┬──────┴─┤ KES Server ├──────────────────┤
+        └─┤ KES Client ├─────╯        └──┬───┬─────┘            ┌─────┴─────┐
+          └────────────┘                 │   │                  │ Key Store │
+                                         ╰───┤                  └───────────┘
+                                         ┌───┴───┐
+                                         │  KMS  │
+                                         └───────┘
+```
+
+The KES server decouples the application from the KMS / Key Store and can handle almost all application requests on its own. It only has to talk to the Key Store when creating or deleting a cryptographic key. Similarly, the KES server only uses the KMS to encrypt resp. decrypt the cryptographic keys stored at resp. fetched from the Key
+Store. Therefore, the KES server reduces the load on the KMS / Key Store up to several orders of magnitude.
+
+***
+
 ## Access Control
 
 In general, all KES server operations require authentication and authorization. However, KES uses the same application-independent mechanism for both: TLS - i.e. mutual TLS authentication (mTLS).
