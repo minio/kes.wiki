@@ -82,7 +82,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    
    # We use the local filesystem for simplicity.
    [keystore.fs]
-   dir    = "./keys" # Choose a directory for the secret keys
+   path    = "./keys" # Choose a directory for the secret keys
    ```
    > Please use your own root and `minio` identity as well as a directory for your secret keys.
 
