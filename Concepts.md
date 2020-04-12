@@ -1,7 +1,8 @@
 The Concepts section helps you learn about how KES works. In particular, it contains information about the general architecture, authentication as well as authorization and other important topics.
 
  1. **[Components](#components)**
- 2. **[Access Control](#access-control)**
+ 2. **[Architecture](#architecture)**
+ 3. **[Access Control](#access-control)**
     1. **[Authentication](authentication)**
     2. **[Authorization](#authorization)**
     3. **[Policies](#policies)**
