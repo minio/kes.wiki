@@ -3,7 +3,7 @@ The Concepts section helps you learn about how KES works. In particular, it cont
  1. **[Components](#components)**
  2. **[Architecture](#architecture)**
  3. **[Access Control](#access-control)**
-    1. **[Authentication](authentication)**
+    1. **[Authentication](#authentication)**
     2. **[Authorization](#authorization)**
     3. **[Policies](#policies)**
 
