@@ -1,4 +1,4 @@
-This API documentation assumes that there is a root identity `root.cert` (and the corresponding private key
+This API documentation assumes that there is a X.509 certificate `root.cert` (and the corresponding private key
 `root.key`) in your working directory. Further, it assumes that the KES server root identity matches:
 ```bash
 kes tool identity of root.cert
