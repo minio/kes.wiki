@@ -9,24 +9,22 @@ The Concepts section helps you learn about how KES works. In particular, it cont
 
 ## Components
 
+Let's start with one application instance and one KES server. The application connects to the KES server via
+[TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security), and then, uses the KES server API to perform
+operations - like creating a new cryptographic key. The KES server talks to a central key-management system
+(KMS).
+
 ```
-    ╔═════════════════════════════════════════════════════════════════════════╗
-    ║                                ┌───────┐                                ║
-    ║                                |  KMS  ├─────┐                          ║
-    ║                                └───┬───┘     |                          ║
-    ║                                    |         |                          ║
-    ║                                    |         |                          ║
-    ║  ┌────────────┐              ┌─────┴──────┐  |           ┌───────────┐  ║
-    ║  │ KES Client ├──────────────┤ KES Server ├──┴───────────┤ Key Store │  ║
-    ║  └────────────┘              └────────────┘              └───────────┘  ║
-    ╚═════════════════════════════════════════════════════════════════════════╝
+     ┌─────────────┐             ┌────────────┐              ┌─────────┐
+     │ Application ├─────────────┤ KES Server ├──────────────┤   KMS   │
+     └─────────────┘             └────────────┘              └─────────┘
 ```
 
-Let's start with one KES server and one KES client - even though, in the general case, there can be arbitrary many clients talking to arbitrary many servers. 
-
-The KES client connects to the KES server over [TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security) and uses the KES server API to perform operations - for example creating a new key. The KES server itself is stateless and gets started with an initial configuration. However, to perform certain stateful operations - like creating a key - it needs to keep some state somewhere. Therefore, a KES server requires a **key store** / **secret store**, specified as part of the initial configuration. Whenever a client request changes the overall state, the KES server updates the key store to represent this new state. Multiple independent KES servers synchronize themselves via a common key store.
-
-In addition to a key store, the KES server can also be connected to a Key-Management-System (**KMS**). If available, the KES server will use to the KMS to protect keys / secrets stored at the key store. The KMS is an optional component, and only required when trying to achieve certain (additional) security guarantees.
+The central KMS contains all the state - including the cryptographic keys. So, for any stateful operation, like
+creating a cryptographic master key, the KES server has to reach out to the KMS. Any stateless operation, like 
+generating a new data encryption key (DEK), can be handled by the KES server directly without any interaction
+with the central KMS. It turns out that the majority of key-management operations are stateless - including
+encryption, decryption and key derivation.  
 
 ***
 
@@ -44,14 +42,11 @@ In contrast, KES is designed to scale horizontally with the application.
 ```
     ┌────────────┐
     │ ┌──────────┴─┬─────╮          ┌────────────┐
-    └─┤ ┌──────────┴─┬───┴──────────┤ ┌──────────┴─┬──────────────────╮
-      └─┤ ┌──────────┴─┬─────┬──────┴─┤ KES Server ├──────────────────┤
-        └─┤ KES Client ├─────╯        └──┬───┬─────┘            ┌─────┴─────┐
-          └────────────┘                 │   │                  │ Key Store │
-                                         ╰───┤                  └───────────┘
-                                         ┌───┴───┐
-                                         │  KMS  │
-                                         └───────┘
+    └─┤ ┌──────────┴─┬───┴──────────┤ ┌──────────┴─┬─────────────────╮
+      └─┤ ┌──────────┴─┬─────┬──────┴─┤ KES Server ├─────────────────┤
+        └─┤ KES Client ├─────╯        └────────────┘            ┌────┴────┐
+          └────────────┘                                        │   KMS   │
+                                                                └─────────┘
 ```
 
 The KES server decouples the application from the KMS / Key Store and can handle almost all application requests on its own. It only has to talk to the Key Store when creating or deleting a cryptographic key. Similarly, the KES server only uses the KMS to encrypt resp. decrypt the cryptographic keys stored at resp. fetched from the Key
