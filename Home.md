@@ -1,26 +1,22 @@
 Welcome to the KES wiki! Here, you can find information about [MinIO](https://min.io)'s KES project - including architecture and configuration guides, best practices and general documentation.
 
-### Get Started
+### Why KES
 
-In general, KES is a tool for managing and distributing cryptographic keys in large and distributed systems.
-It tries to solve the problem of distributing cryptographic keys to high-performance and horizontally-scaling
-applications. Basically, it's a distributed and simplified
-[KMS](https://en.wikipedia.org/wiki/Key_management#Key_management_system) for containerized infrastructures.  
+KES is a stateless and distributed key-management system for high-performance applications. We built KES as the 
+bridge between modern applications - running as containers on [Kubernetes](https://kubernetes.io) - and
+centralized KMS solutions. Therefore, KES has been designed to be simple, scalable and secure by default. It has
+just a few knobs to tweak instead of a complex configuration and does not require a deep understanding of secure
+key-management or cryptography.
 
 If you're new to KES you may want to checkout our [Get Started Guide](https://github.com/minio/kes/wiki/Getting-Started) or read more about how KES works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
 
 ***
 
-## Key Store Guides
+## Guides
 
  - **[Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault-Keystore)**
  - **[AWS SecretsManager](https://github.com/minio/kes/wiki/AWS-Secrets-Manager)**
  - **[Filesystem](https://github.com/minio/kes/wiki/Filesystem-Keystore)**
-
-## KMS Guides
-  
- - **[Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault-as-KMS)**
- - **[AWS-KMS](https://github.com/minio/kes/wiki/AWS-KMS)**
 
 ## API Documentation
 
