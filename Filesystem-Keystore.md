@@ -29,7 +29,7 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 2. Now you have a server.key and server.cert file. Next, we create the root identity:
    ```sh
-   kes tool identity new --key="root.key" --cert="root.cert" root
+   kes tool identity new --key=root.key --cert=root.cert root
    ```
    > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
    > for TLS client authentication. Again, the certificate is not signed by a CA that
@@ -46,7 +46,7 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 3. Since we don't want to give our applications root capabilities we also create an `app` identity:
    ```sh
-   kes tool identity new --key="./app.key" --cert="app.cert" app
+   kes tool identity new --key=app.key --cert=app.cert app
    ```
    You can compute the `app` identity via:
    ```sh
