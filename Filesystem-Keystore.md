@@ -1,22 +1,18 @@
 This guide shows how to setup a KES server that uses the filesystem as persistent key store.
 
 ```
-                              ┌───────┐      
-                              |  KMS  ├─────┐  
-                              └───┬───┘     |  
-                                  |         |  
-                         ╔════════╪═════════╪═══════════════════════╗
-┌────────────┐           ║  ┌─────┴──────┐  |       ┌────────────┐  ║
-│ KES Client ├───────────╫──┤ KES Server ├──┴───────┤ Filesystem │  ║
+                         ╔══════════════════════════════════════════╗
+┌────────────┐           ║  ┌────────────┐          ┌────────────┐  ║
+│ KES Client ├───────────╫──┤ KES Server ├──────────┤ Filesystem │  ║
 └────────────┘           ║  └────────────┘          └────────────┘  ║
                          ╚══════════════════════════════════════════╝
 ```
 
 ***
 
-### KES server setup
+### KES Server setup
 
-First we need to generate a TLS private key and certificate for our KES server.
+First, we need to generate a TLS private key and certificate for our KES server.
 A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
 For a production setup we highly recommend to use a certificate signed by CA
 (e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
@@ -57,29 +53,35 @@ For a production setup we highly recommend to use a certificate signed by CA
    kes tool identity of app.cert
    ```
 4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
-   config file `server-config.toml`:
-   ```toml
-   address = "0.0.0.0:7373"
-   root = "<kes-tool-identity-of root.cert>"
+   config file `server-config.yml`:
+   ```yml
+   address: 0.0.0.0:7373
+   root:   <kes-tool-identity-of root.cert>
    
-   [tls]
-   key  = "server.key"
-   cert = "server.cert"
+   tls:
+     key:  server.key
+     cert: server.cert
    
-   [policy.prod-app] 
-   paths      = [ "/v1/key/create/app-key", "/v1/key/generate/app-key" , "/v1/key/decrypt/app-key" ]
-   identities = [ "<kes-tool-identity-of app.cert>" ]
+   policy:
+     my-app: 
+       paths:
+       - /v1/key/create/app-key*
+       - /v1/key/generate/app-key*
+       - /v1/key/decrypt/app-key*
+       identities:
+       - <kes-tool-identity-of app.cert>
    
-   [keystore.fs]
-   path    = "./keys" # Choose a directory for the secret keys
+   keys:
+     fs:
+       path: ./keys # Choose a directory for the secret keys
    ```
    > Please use your own root and app identity and directory.
 
 5. Finally we can start a KES server in a new window/tab:  
    ```sh
-   kes server --config=server-config.toml --mtls-auth=ignore
+   kes server --config=server-config.yml --auth=off
    ```
-   > `--mtls-auth=ignore` is required since our root.cert and app.cert certificates are self-signed
+   > `--auth=off` is required since our root.cert and app.cert certificates are self-signed
 
 6. In the previous window/tab we now can connect to the server by:
    ```sh
