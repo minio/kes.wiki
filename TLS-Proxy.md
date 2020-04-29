@@ -7,14 +7,10 @@ configure a TLS proxy in-front of a KES server.
 4. **[Nginx Configuration](#nginx)**
 
 ```
-                                         ┌───────┐        
-                                         |  KMS  ├─────┐  
-                                         └───┬───┘     |  
-                                             |         |  
-                  ╔══════════════════════════╪═════════╪══╗
-┌────────────┐    ║  ┌───────────┐     ┌─────┴──────┐  |  ║     ┌───────────┐
-│ KES Client ├────╫──┤ TLS Proxy ├─────┤ KES Server ├──┴──╫─────┤ Key Store │
-└────────────┘    ║  └───────────┘     └────────────┘     ║     └───────────┘ 
+                  ╔═══════════════════════════════════════╗
+┌────────────┐    ║  ┌───────────┐     ┌────────────┐     ║     ┌───────┐
+│ KES Client ├────╫──┤ TLS Proxy ├─────┤ KES Server ├─────╫─────┤  KMS  │
+└────────────┘    ║  └───────────┘     └────────────┘     ║     └───────┘ 
                   ╚═══════════════════════════════════════╝
 ```
 ***
@@ -29,7 +25,7 @@ A TLS proxy, like [HAProxy](https://www.haproxy.com/) or [Nginx](https://www.ngi
  + The TLS proxy isolates the public-/client-facing part of your infrastructure from the internal part to some extend.
 
 #### Cons
- - The TLS proxy can act as any KES identity - including `root`, if not disbaled. Therefore, it is very important to configure your TLS proxy securely and keep it up to date. For more information take a look at the [Security Implications](#Security-Implications) and [Best Practices](#Best-Practices) sections.
+ - The TLS proxy can act as any KES identity - including `root`, if not disabled. Therefore, it is very important to configure your TLS proxy securely and keep it up to date. For more information take a look at the [Security Implications](#Security-Implications) and [Best Practices](#Best-Practices) sections.
  - TLS proxies, in general, add some additional overhead - due to an additional TLS handshake. However, modern TLS proxies are *really fast*!
 
 ### Security Implications
@@ -139,18 +135,18 @@ kes tool identity of </path/to/the/nginx-client.cert>
 > TLS proxy. It must match the path you specified in the Nginx config file as `proxy_ssl_certificate`.
 
 You can use the following KES configuration snipped as template and add it to your KES config file:
-```toml
-[tls.proxy]
-# Add the identity of your Nginx proxy to the list of TLS proxies.
-# For example:
-#   identities = [ "c84cc9b91ae2399b043da7eca616048e4b4200edf2ff418d8af3835911db945d" ]
-identities = [ ]
-
-[tls.proxy.header]
-# The HTTP header containing the URL-escaped and PEM-encoded
-# certificate of the KES client. This must match the header Nginx
-# will set to forward the client certificate. 
-cert = "X-Tls-Client-Cert"
+```yaml
+tls:
+  proxy:
+    # Add the identity of your Nginx proxy to the list of TLS proxies.
+    # For example:
+    identities:
+    - c84cc9b91ae2399b043da7eca616048e4b4200edf2ff418d8af3835911db945d
+    header:
+      # The HTTP header containing the URL-escaped and PEM-encoded
+      # certificate of the KES client. This must match the header Nginx
+      # will set to forward the client certificate. 
+      cert: X-Tls-Client-Cert
 ```
 
 Once you've added your TLS proxy configuration to the KES config file you can restart your KES 
