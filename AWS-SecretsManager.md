@@ -85,7 +85,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    > with public keys/certificates that are known to the server can perform operations based
    > on policies. 
    > However, we recommend to use client certificates that were issued by a trusted CA. Then
-   > the kes server does not even accept connections from untrusted clients.
+   > the KES server does not even accept connections from untrusted clients.
 
    You can compute the root identity via:
    ```sh
