@@ -1,15 +1,11 @@
-This is the getting started guide. Here we show how to setup a local KES server
-with an in-memory secret store. This means that all created secrets will be gone
-once the KES server has been shut down.
+This is the Getting Started guide. Here we show how to setup a local KES server
+that stores keys in-memory. Therefore, all keys will be gone once the KES server
+has been shut down.
 
 ```
-                         ┌───────┐      
-                         |  KMS  ├─────┐  
-                         └───┬───┘     |  
-                             |         |  
-                   ╔═════════╪═════════╪══════════════════════╗
-┌────────────┐     ║   ┌─────┴──────┐  |       ┌───────────┐  ║
-│ KES Client ├─────╫───┤ KES Server ├──┴───────┤ In-Memory │  ║
+                   ╔══════════════════════════════════════════╗
+┌────────────┐     ║   ┌────────────┐          ┌───────────┐  ║
+│ KES Client ├─────╫───┤ KES Server ├──────────┤ In-Memory │  ║
 └────────────┘     ║   └────────────┘          └───────────┘  ║
                    ╚══════════════════════════════════════════╝
 ```
@@ -41,18 +37,19 @@ openssl req -new -x509 -days 30 -key server.key -out server.cert \
 As the root identity we can perform any operation without having to worry about policies for now.
 A new identity can be created via:
 ```sh
-kes tool identity new --key=./root.key --cert=./root.cert root
+kes tool identity new --key=root.key --cert=root.cert root
 ```
 
 #### 2.3 Start the KES server
 Now, switch to a new terminal window and start the KES server:
 ```sh
 kes server \
-    --mtls-auth=ignore \
-    --tls-key=./server.key \
-    --tls-cert=./server.cert \
-    --root $(kes tool identity of root.cert)
+    --key=server.key \
+    --cert=server.cert \
+    --root $(kes tool identity of root.cert) \
+    --auth=off
 ```
+> `--auth=off` is required since our root.cert certificates is self-signed
 
 ### 3. Use the client CLI
 Now, we try to connect to the KES server, create a new secret key, derive a new data key
