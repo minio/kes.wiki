@@ -15,7 +15,7 @@ If you're new to KES you may want to checkout our [Get Started Guide](https://gi
 ## Guides
 
  - **[Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault-Keystore)**
- - **[AWS SecretsManager](https://github.com/minio/kes/wiki/AWS-Secrets-Manager)**
+ - **[AWS SecretsManager](https://github.com/minio/kes/wiki/AWS-SecretsManager)**
  - **[Filesystem](https://github.com/minio/kes/wiki/Filesystem-Keystore)**
 
 ## API Documentation
