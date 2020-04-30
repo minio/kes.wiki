@@ -78,11 +78,11 @@ Now, when a KES client tries to establish a connection to the KES server the TLS
 **=>** *If the TLS handshake succeeds then the KES server considers the request as authentic.*
 
 > It is possible to skip the certificate verification - for example during testing or development. To do so,
-> start the KES server with the `--mtls-auth=ignore` option. Then clients still have to provide a certificate
+> start the KES server with the `--auth=off` option. Then clients still have to provide a certificate
 > but the server will not verify whether the certificate has been issued by a trusted CA. Instead, the
 > client can present a self-signed certificate.  
 > **Please note that CA-issued certificates are highly recommended for production deployments and
-> `--mtls-auth=ignore` should only be used for testing or development.**
+> `--auth=off` should only be used for testing or development.**
 
 ### Authorization 
 
