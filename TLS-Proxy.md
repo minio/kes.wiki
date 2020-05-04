@@ -65,10 +65,11 @@ As explained in [Security Implications](#Security-Implications) it is very impor
 The following Nginx configuration template can be used to route client requests to `https://your.domain.com` to a KES server running on `localhost:7373`:
 ```nginx
 server {
-    listen         443 ssl;
+    listen         443 ssl http2;
     server_name    your.domain.com;
 
     proxy_buffering off;
+    client_max_body_size 0;
 
     ssl_certificate     /path/to/the/nginx-server.crt;
     ssl_certificate_key /path/to/the/nginx-server.key;
@@ -94,29 +95,30 @@ server {
         
     location / {
        # The KES server endpoint.
-       proxy_pass             https://localhost:7373;
+       grpc_pass             grpcs://localhost:7373;
 
        # This requires that the KES server presents a certificate
        # signed by a (public or internal) CA that is trusted by nginx.
-       # For testing/development purposes you may set this to "proxy_ssl_verify off". 
-       proxy_ssl_verify       on;
+       # For testing/development purposes you may set this to "grpc_ssl_verify off". 
+       grpc_ssl_verify       on;
 
-       proxy_ssl_protocols    TLSv1.3;
+       # KES requires TLSv1.3.
+       grpc_ssl_protocols    TLSv1.3;
 
        # The nginx client certificate used to authenticate nginx
        # to the KES server. The identity of this certificate must be
        # included in the list of TLS proxies. See KES config file.
-       proxy_ssl_certificate       /path/to/the/nginx-client.cert;
+       grpc_ssl_certificate       /path/to/the/nginx-client.cert;
        # The nginx client private key used to authenticate nginx
        # to the KES server.
-       proxy_ssl_certificate_key   /path/to/the/nginx-client.key;
+       grpc_ssl_certificate_key   /path/to/the/nginx-client.key;
 
        # The header containing the forwarded certificate of the 
        # actual KES client. This value must match the corresponding
        # entry in the kes config file.
        # Nginx will replace $ssl_client_escaped_cert with the certificate
        # presented by the KES client.
-       proxy_set_header X-Tls-Client-Cert $ssl_client_escaped_cert;
+       grpc_set_header X-Tls-Client-Cert $ssl_client_escaped_cert;
     }
 }
 ```
