@@ -74,9 +74,9 @@ kes server --cert server.crt --key private.key --root $ROOT_IDENTITY
 The KES server behavior can be customized via a YAML config file. The config file is separated into various
 sections:
  - A general server configuration section - e.g. the server address and root identity.
- - A TLS section - e.g. the server key/certificate and TLS proxy configuration.
- - A cache section. It controls how (long) the KES server caches keys in memory.
- - A logging section. It controls what log messages are written to STDOUT and STDERR.
+ - A [TLS section](#tls-configuration). - e.g. the server key/certificate and TLS proxy configuration.
+ - A [cache section](#cache-configuration). It controls how (long) the KES server caches keys in memory.
+ - A [logging section](#logging-configuration). It controls what log messages are written to STDOUT and STDERR.
  - A policy section. It controls who can perform which API operations.
  - A KMS / key store section. It specifies where to store and fetch keys.
 
