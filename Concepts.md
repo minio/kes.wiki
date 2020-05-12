@@ -75,7 +75,7 @@ private key / certificate pairs.
 
 By default, each mTLS peer has to trust the issuer of the peer's certificate. So, the client has to trust the
 issuer of the server certificate and the server has to trust the issuer of the client certificate.
-If the client and server certificates have been issued by the same entity - e.g. the same certificate authority (CA) - then the both, the client and the server, have to trust only this single entity.
+If the client and server certificates have been issued by the same entity - e.g. the same certificate authority (CA) - then both, the client and the server, only have to trust this single entity.
 
 Further, a certificate also describes in which cases a particular public key can be used via the [`Extended Key Usage`](https://tools.ietf.org/html/rfc5280#section-4.2.1.12) extension. In case of mTLS the client certificate
 has to have an Extended Key Usage containing `Client Authentication` and the server certificate has to
