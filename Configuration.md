@@ -187,8 +187,8 @@ operations: `create`, `generate` and `decrypt`. However, only the key `my-key` c
 the `my-policy` policy has the following semantics:
 |         Request              |  Response  |                          Reason                            |
 |:-----------------------------|:----------:|:-----------------------------------------------------------|
-| `/v1/key/create/my-key`      |      ✓     | Request path matches policy path (1)                       |
-| `/v1/key/generate/my-key`    |      ✓     | Request path matches policy path (2)                       |
+| `/v1/key/create/my-key`      |      ✓     | Request path matches 1st policy path                       |
+| `/v1/key/generate/my-key`    |      ✓     | Request path matches 2nd policy path                       |
 | `/v1/key/create/my-key2`     |      ✗     | `my-key2` does not match `my-key`                          |
 | `/v1/key/delete/my-key`      |      ✗     | `delete` does not match `create`, `generate` nor `decrypt` |
 | `/v1/policy/write/my-policy` |      ✗     | `policy` does not match `key`                              |
@@ -208,10 +208,10 @@ policy:
 Now, the `my-policy` policy would have the following semantics:
 |         Request              |  Response  |                          Reason                            |
 |:-----------------------------|:----------:|:-----------------------------------------------------------|
-| `/v1/key/create/my-key`      |      ✓     | Request path matches policy 1st path                       |
-| `/v1/key/generate/my-key`    |      ✓     | Request path matches policy 2nd path                       |
-| `/v1/key/create/my-key2`     |      ✓     | Request path matches policy 1st path                       |
-| `/v1/key/delete/my-key`      |      ✓     | Request path matches policy 4th path                       |
+| `/v1/key/create/my-key`      |      ✓     | Request path matches 1st policy path                       |
+| `/v1/key/generate/my-key`    |      ✓     | Request path matches 2nd policy path                       |
+| `/v1/key/create/my-key2`     |      ✓     | Request path matches 1st policy path                       |
+| `/v1/key/delete/my-key`      |      ✓     | Request path matches 4th policy path                       |
 | `/v1/key/delete/my-key2`     |      ✗     | `delete/my-key2` does not match `delete/my-key` (No `*`)   |
 
 By using glob patterns the policy is quite flexible but still easy to read for humans. For example:
