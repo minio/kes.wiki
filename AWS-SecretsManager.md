@@ -107,7 +107,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    config file `server-config.yml`:
    ```yaml
    address: 0.0.0.0:7373
-   root:    <kes-tool-identity-of root.cert>
+   root:    ${ROOT_IDENTITY}
    
    tls:
      key : server.key
@@ -120,7 +120,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        - /v1/key/generate/my-app*
        - /v1/key/decrypt/my-app*
        identities:
-       - <kes-tool-identity-of app.cert>
+       - ${APP_IDENTITY}
    
    keys:
      aws:
@@ -132,18 +132,21 @@ For a production setup we highly recommend to use a certificate signed by CA
            accesskey: "" # Your AWS Access Key
            secretkey: "" # Your AWS Secret Key
    ```
-   > Please use your own root and app identity and access key / secret key pair.
+   > Please use your access key / secret key pair.
 
 5. Finally we can start a KES server in a new window/tab:  
    ```sh
+   export ROOT_IDENTITY=$(kes tool identity of root.cert)
+   export APP_IDENTITY=$(kes tool identity of app.cert)
+   
    kes server --config=server-config.yml --auth=off
    ```
    > `--auth=off` is required since our root.cert and app.cert certificates are self-signed
 
 6. In the previous window/tab we now can connect to the server by:
    ```sh
-   export KES_CLIENT_TLS_CERT_FILE=app.cert
-   export KES_CLIENT_TLS_KEY_FILE=app.key
+   export KES_CLIENT_CERT=app.cert
+   export KES_CLIENT_KEY=app.key
    kes key create app-key -k
    ```
    > `-k` is required because we use self-signed certificates  
