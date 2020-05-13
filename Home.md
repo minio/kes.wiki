@@ -8,12 +8,13 @@ centralized KMS solutions. Therefore, KES has been designed to be simple, scalab
 just a few knobs to tweak instead of a complex configuration and does not require a deep understanding of secure
 key-management or cryptography.
 
-If you're new to KES you may want to checkout our [Get Started Guide](https://github.com/minio/kes/wiki/Getting-Started) or read more about how KES works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
+If you're new to KES you may want to checkout our [Get Started Guide](https://github.com/minio/kes/wiki/Getting-Started), our [Configuration](https://github.com/minio/kes/wiki/Configuration) guide or read more about how KES
+works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
 
 ***
 
 ## Guides
-
+ - **[Configuration](https://github.com/minio/kes/wiki/Configuration)**
  - **[Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault-Keystore)**
  - **[AWS SecretsManager](https://github.com/minio/kes/wiki/AWS-SecretsManager)**
  - **[Filesystem](https://github.com/minio/kes/wiki/Filesystem-Keystore)**
