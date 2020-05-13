@@ -1,4 +1,6 @@
-The Concepts section helps you learn about how KES works. In particular, it contains information about the general architecture, authentication as well as authorization and other important topics.
+The Concepts section helps you learn about how KES works. In particular, it contains information about the general architecture, authentication as well as authorization and other important topics. The Concepts page
+explains various aspects from a conceptual point of view. If you're looking for more concrete documentation
+checkout the [Configuration Guide](https://github.com/minio/kes/wiki/Configuration).
 
  1. **[Components](#components)**
  2. **[Architecture](#architecture)**
