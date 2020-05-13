@@ -27,24 +27,7 @@ For a production setup we highly recommend to use a certificate signed by CA
      -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
    ```
 
-2. Now you have a server.key and server.cert file. Next, we create the root identity:
-   ```sh
-   kes tool identity new --key=root.key --cert=root.cert root
-   ```
-   > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
-   > for TLS client authentication. Again, the certificate is not signed by a CA that
-   > is trusted by the KES server. That is not a security issue per se since only clients
-   > with public keys/certificates that are known to the server can perform operations based
-   > on policies. 
-   > However, we recommend to use client certificates that were issued by a trusted CA. Then
-   > the kes server does not even accept connections from untrusted clients.
-
-   You can compute the root identity via:
-   ```sh
-   kes tool identity of root.cert
-   ```
-
-3. Since we don't want to give our applications root capabilities we also create an `app` identity:
+3. Then, create private key and certificate for your application:
    ```sh
    kes tool identity new --key=app.key --cert=app.cert app
    ```
@@ -56,7 +39,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    config file `server-config.yml`:
    ```yml
    address: 0.0.0.0:7373
-   root:   ${ROOT_IDENTITY}
+   root:   disabled  # We disable the root identity since we don't need it in this guide 
    
    tls:
      key:  server.key
@@ -78,7 +61,6 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 5. Finally we can start a KES server in a new window/tab:  
    ```sh
-   export ROOT_IDENTITY=$(kes tool identity of root.cert)
    export APP_IDENTITY=$(kes tool identity of app.cert)
    
    kes server --config=server-config.yml --auth=off
