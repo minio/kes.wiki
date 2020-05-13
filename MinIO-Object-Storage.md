@@ -17,9 +17,9 @@ This guide shows how to setup a KES server and then configure a [MinIO server](h
 
 ***
 
-### KES server setup
+### KES Server setup
 
-First we need to generate a TLS private key and certificate for our KES server.
+First, we need to generate a TLS private key and certificate for our KES server.
 A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
 For a production setup we highly recommend to use a certificate signed by CA
 (e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
@@ -33,6 +33,9 @@ For a production setup we highly recommend to use a certificate signed by CA
    openssl req -new -x509 -days 30 -key server.key -out server.cert \
      -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
    ```
+   > You can ignore output messages like: `req: No value provided for Subject Attribute C, skipped`.
+   > OpenSSL just tells you that you haven't specified a country, state, a.s.o for the certificate
+   > subject. Since we generate a self-signed certificate we don't have to worry about this.
 
 2. Now you have a server.key and server.cert file. Next, we create the root identity:
    ```sh
@@ -43,16 +46,15 @@ For a production setup we highly recommend to use a certificate signed by CA
    > is trusted by the KES server. That is not a security issue per se since only clients
    > with public keys/certificates that are known to the server can perform operations based
    > on policies. 
-   > However, we recommend to use client certificates that were issued by a trusted CA. Then
-   > the kes server does not even accept connections from untrusted clients.
+   > However, we recommend to use client certificates that have been issued by a trusted CA.
+   > Then the KES server does not even accept connections from untrusted clients.
 
    You can compute the root identity via:
    ```sh
    kes tool identity of root.cert
    ```
 
-3. Since we don't want to give the MinIO server root capabilities we also create an new identity for our MinIO
-   server:
+3. Since we don't want to give our applications root capabilities we also create an `app` identity:
    ```sh
    kes tool identity new --key=minio.key --cert=minio.cert MinIO
    ```
@@ -61,33 +63,34 @@ For a production setup we highly recommend to use a certificate signed by CA
    kes tool identity of minio.cert
    ```
 4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
-   config file `server-config.yaml`:
+   config file `server-config.yml`:
    ```yaml
    address: 0.0.0.0:7373
-   root:    "<root-identity>" # Your root identity
+   root:    ${ROOT_IDENTITY}
    
    tls:
+     key : server.key
      cert: server.cert
-     key:  server.key
    
    policy:
-     minio:
+     my-app:
        paths:
-       - /v1/key/create/my-minio-key 
+       - /v1/key/create/my-minio-key
        - /v1/key/generate/my-minio-key
        - /v1/key/decrypt/my-minio-key
        identities:
-       - "<minio-identity>" # Your MinIO identity
+       - ${MINIO_IDENTITY}
    
-   # We use the local filesystem for simplicity.
    keys:
      fs:
-       path: ./keys # Choose a directory for the secret keys
+       path: ./keys # Choose a location for your secret keys
    ```
-   > Please use your own root and `minio` identity as well as a directory for your secret keys.
-
+   > Please use your own root and minio identity.
 5. Finally we can start a KES server in a new window/tab:  
    ```sh
+   export ROOT_IDENTITY=$(kes tool identity of root.cert)
+   export MINIO_IDENTITY=$(kes tool identity of minio.cert)
+
    kes server --config=server-config.yaml --auth=off
    ```
    > `--auth=off` is required since our root.cert and minio.cert certificates are self-signed
