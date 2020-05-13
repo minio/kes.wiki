@@ -37,24 +37,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    > OpenSSL just tells you that you haven't specified a country, state, a.s.o for the certificate
    > subject. Since we generate a self-signed certificate we don't have to worry about this.
 
-2. Now you have a server.key and server.cert file. Next, we create the root identity:
-   ```sh
-   kes tool identity new --key=root.key --cert=root.cert root
-   ```
-   > Note that we create a private key (`root.key`) and a certificate (`root.cert`)
-   > for TLS client authentication. Again, the certificate is not signed by a CA that
-   > is trusted by the KES server. That is not a security issue per se since only clients
-   > with public keys/certificates that are known to the server can perform operations based
-   > on policies. 
-   > However, we recommend to use client certificates that have been issued by a trusted CA.
-   > Then the KES server does not even accept connections from untrusted clients.
-
-   You can compute the root identity via:
-   ```sh
-   kes tool identity of root.cert
-   ```
-
-3. Since we don't want to give our applications root capabilities we also create an `app` identity:
+3. Then, create private key and certificate for MinIO:
    ```sh
    kes tool identity new --key=minio.key --cert=minio.cert MinIO
    ```
@@ -66,7 +49,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    config file `server-config.yml`:
    ```yaml
    address: 0.0.0.0:7373
-   root:    ${ROOT_IDENTITY}
+   root:    disabled  # We disable the root identity since we don't need it in this guide 
    
    tls:
      key : server.key
@@ -88,7 +71,6 @@ For a production setup we highly recommend to use a certificate signed by CA
    > Please use your own root and minio identity.
 5. Finally we can start a KES server in a new window/tab:  
    ```sh
-   export ROOT_IDENTITY=$(kes tool identity of root.cert)
    export MINIO_IDENTITY=$(kes tool identity of minio.cert)
 
    kes server --config=server-config.yaml --auth=off
@@ -97,8 +79,8 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 6. In the previous window/tab we now can connect to the server by:
    ```sh
-   export KES_CLIENT_TLS_CERT_FILE=minio.cert
-   export KES_CLIENT_TLS_KEY_FILE=minio.key
+   export KES_CLIENT_CERT=minio.cert
+   export KES_CLIENT_KEY=minio.key
    kes key create my-minio-key -k
    ```
    > `-k` is required because we use self-signed certificates  
