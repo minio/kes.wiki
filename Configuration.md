@@ -222,6 +222,8 @@ Note that a glob wildcard (`*` or `?`) only applies to the current path segment.
 key names - which is not really useful. The later will allow arbitrary key API operations for arbitrary
 keys.
 
+You can find a comprehensive list of server APIs [here](https://github.com/minio/kes/wiki/Server-API).
+
 ***
 
 In the policy section you can also define which policy applies to which identity. An identity can be computed
