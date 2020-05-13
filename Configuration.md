@@ -177,8 +177,10 @@ policy:
     - /v1/key/delete/my-key
     - /v1/policy/read/my-policy
 ```
-A policy explicitly allows API operations via its API paths. Each path is a [`glob`]() pattern and
-a client request has to match at least one pattern. Otherwise, the server will reject the request.
+A policy explicitly allows API operations via its API paths. Each path is a
+[`glob`](https://en.wikipedia.org/wiki/Glob_(programming)) pattern and a
+client request has to match at least one pattern. Otherwise, the server will
+reject the request.
 
 For example, the `my-policy` policy grants access to the `/v1/key` API. In particular, it allows three
 operations: `create`, `generate` and `decrypt`. However, only the key `my-key` can be used. Therefore,
