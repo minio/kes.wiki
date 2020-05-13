@@ -1,6 +1,17 @@
 The configuration section provides general information about KES configuration and
 helps you finding the right knob to tweak for your use case.
 
+ - [**KES Client**](#kes-client)
+    - [**Command Line**](#command-line)
+    - [**SDK**](#sdk)
+ - [**KES Server**](#kes-server)
+    - [**Config File**](#config-file)
+       - [**TLS**](#tls-configuration)
+       - [**Cache**](#cache-configuration)
+       - [**Logging**](#logging-configuration)
+       - [**Policy**](#policy-configuration)
+       - [**KMS**](#kms-configuration)
+
 ## KES Client
 
 In general, a KES client needs to know the KES server endpoint, its own client certificate and the corresponding
@@ -25,7 +36,7 @@ For example, the KES CLI client requires the following three environment variabl
 ### SDK
 
 When using an SDK, you need to provide a server endpoint and fetch the client's private key
-and certificate and have:
+and certificate:
 ```Go
 package main
 
@@ -77,8 +88,8 @@ sections:
  - A [TLS section](#tls-configuration). - e.g. the server key/certificate and TLS proxy configuration.
  - A [cache section](#cache-configuration). It controls how (long) the KES server caches keys in memory.
  - A [logging section](#logging-configuration). It controls what log messages are written to STDOUT and STDERR.
- - A policy section. It controls who can perform which API operations.
- - A KMS / key store section. It specifies where to store and fetch keys.
+ - A [policy section](#policy-configuration). It controls who can perform which API operations.
+ - A [KMS / key store](#kms-configuration) section. It specifies where to store and fetch keys.
 
 #### TLS Configuration
 
@@ -135,7 +146,7 @@ an error event is logged when fetching a key from the KMS fails for some unexpec
 In contrast to error events, a audit event is produced whenever the KES server accepts a client request.
 The audit event describes the request-response pair and contains information about who issued the request.
 
-Since a KES server may produce many audit events logging to STDOUT is disabled by default.
+Since a KES server may produce many audit events, logging to STDOUT is disabled by default.
 ```yaml
 log:
   error: on  # To disable error logging to STDERR - explicitly set it to off
@@ -147,3 +158,116 @@ also provides audit and error log tracing via the
 [`/v1/log/audit/trace`](https://github.com/minio/kes/wiki/Server-API#trace-audit-log) and
 [`/v1/log/error/trace`](https://github.com/minio/kes/wiki/Server-API#trace-error-log) APIs.
 A client (with sufficient permissions) can subscribe to the audit or error log at any point in time.
+
+#### Policy Configuration
+
+In the policy configuration section you define policies and identity-based access control rules.
+The policy section can contain arbitrary many policy definitions. Each policy must have an unique
+name - e.g. `my-policy`.
+```yaml
+policy:
+  my-policy:
+    paths:
+    - /v1/key/create/my-key
+    - /v1/key/generate/my-key
+    - /v1/key/decrypt/my-key
+  admin-policy:
+    paths:
+    - /v1/log/audit/trace
+    - /v1/key/delete/my-key
+    - /v1/policy/read/my-policy
+```
+A policy explicitly allows API operations via its API paths. Each path is a [`glob`]() pattern and
+a client request has to match at least one pattern. Otherwise, the server will reject the request.
+
+For example, the `my-policy` policy grants access to the `/v1/key` API. In particular, it allows three
+operations: `create`, `generate` and `decrypt`. However, only the key `my-key` can be used. Therefore,
+the `my-policy` policy has the following semantics:
+|         Request              |  Response  |                          Reason                            |
+|:-----------------------------|:----------:|:-----------------------------------------------------------|
+| `/v1/key/create/my-key`      |      ✓     | Request path matches policy path (1)                       |
+| `/v1/key/generate/my-key`    |      ✓     | Request path matches policy path (2)                       |
+| `/v1/key/create/my-key2`     |      ✗     | `my-key2` does not match `my-key`                          |
+| `/v1/key/delete/my-key`      |      ✗     | `delete` does not match `create`, `generate` nor `decrypt` |
+| `/v1/policy/write/my-policy` |      ✗     | `policy` does not match `key`                              |
+| `/v0/key/create/my-key`      |      ✗     | `v0` does not match `v1`                                   |
+
+Specifying the exact request paths is quite inflexible. Therefore, a policy path is a glob pattern. Let's
+adjust the `my-policy` policy as following:
+```yaml
+policy:
+  my-policy:
+    paths:
+    - /v1/key/create/my-key*
+    - /v1/key/generate/my-key*
+    - /v1/key/decrypt/my-key*
+    - /v1/key/delete/my-key
+```
+Now, the `my-policy` policy would have the following semantics:
+|         Request              |  Response  |                          Reason                            |
+|:-----------------------------|:----------:|:-----------------------------------------------------------|
+| `/v1/key/create/my-key`      |      ✓     | Request path matches policy 1st path                       |
+| `/v1/key/generate/my-key`    |      ✓     | Request path matches policy 2nd path                       |
+| `/v1/key/create/my-key2`     |      ✓     | Request path matches policy 1st path                       |
+| `/v1/key/delete/my-key`      |      ✓     | Request path matches policy 4th path                       |
+| `/v1/key/delete/my-key2`     |      ✗     | `delete/my-key2` does not match `delete/my-key` (No `*`)   |
+
+By using glob patterns the policy is quite flexible but still easy to read for humans. For example:
+ - `/v1/key/create/*`: Allow creating keys with arbitrary names.
+ - `/v1/key/*/my-key`: Allow all key API operations (`create`, `generate`, ...) for the key `my-key`.
+ - `/v1/key/*/*`: Allow all key API operations for arbitrary keys.
+
+Note that a glob wildcard (`*` or `?`) only applies to the current path segment. So `/v1/key/*` and
+`/v1/key/*/*` are not the same. The first will allow arbitrary key API operations but only for empty
+key names - which is not really useful. The later will allow arbitrary key API operations for arbitrary
+keys.
+
+***
+
+In the policy section you can also define which policy applies to which identity. An identity can be computed
+from the X.509 certificate - for example:
+```sh
+kes tool identity of <path-to-certificate-file>
+```
+You can assign one or multiple identities to a policy in the policy section. In general,
+you can specify an identity *directly* by inserting the identity itself or *indirectly*
+by specifying a environment variable name. The KES server will insert the value of
+the referenced environment variable on startup.
+```yaml
+policy:
+  my-policy:
+    paths:
+    - /v1/key/create/my-key
+    - /v1/key/generate/my-key
+    - /v1/key/decrypt/my-key
+    identities:
+    - 3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22
+    - ${MY_APP_IDENTITY}
+```
+
+Note that the server will not fail if an environment variable is not present
+or not a "valid" identity. It's your responsibility to ensure that all env.
+variables are set to the expected values before starting the server.
+
+#### KMS Configuration
+
+In the KMS / key store configuration section you can specify where the KES server
+stores and fetches master keys. In general, this should be a KMS that provides a
+secure storage element or an encrypted key store. However, for testing and development
+it is also possible to store master keys in-memory or on the filesystem.
+
+If you don't specify a KMS / key store in the config file then the KES server will
+create master keys in memory. This is only useful for testing or development setups
+because all master keys will be gone once you restart the server.
+
+To create a persistent testing or development setup , specify a filesystem key store
+in the config file: 
+```yaml
+keys:
+  fs:
+    path: ./keys # The key store directory. Keys will be created inside ./keys/
+```
+
+For production setups, only secure key stores backed by a KMS - for example
+[Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault-Keystore) - are
+recommended. 
