@@ -46,7 +46,7 @@ Now, switch to a new terminal window and start the KES server:
 kes server \
     --key=server.key \
     --cert=server.cert \
-    --root $(kes tool identity of root.cert) \
+    --root=$(kes tool identity of root.cert) \
     --auth=off
 ```
 > `--auth=off` is required since our root.cert certificates is self-signed
@@ -58,8 +58,8 @@ and then decrypt the data key ciphertext.
 #### 3.1 Specify the mTLS client private key and X.509 certificate
 Switch back to the previous terminal window to set the following environment variables:
 ```
-export KES_CLIENT_TLS_KEY_FILE=root.key
-export KES_CLIENT_TLS_CERT_FILE=root.cert
+export KES_CLIENT_KEY=root.key
+export KES_CLIENT_CERT=root.cert
 ```
 
 #### 3.2 Create a new secret key
