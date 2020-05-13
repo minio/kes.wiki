@@ -169,7 +169,7 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
 
 ***
 
-### KES Server Setup
+### KES Server setup
 
 Similar to Vault, KES can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall on linux systems to prevent the OS from writing in-memory data to disk (swapping). Therefore, you should give the KES executable the ability to use the mlock syscall without running the process as root. To do so run:
 ```sh
@@ -223,7 +223,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    config file `server-config.yml`:
    ```yaml
    address: 0.0.0.0:7373
-   root:    <kes-tool-identity of root.cert> # Your root identity
+   root:    ${ROOT_IDENTITY}
 
    tls:
      key:  server.key
@@ -236,7 +236,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        - /v1/key/generate/my-app*
        - /v1/key/decrypt/my-app*
        identities:
-       - <kes-tool-identity-of-app.cert> # Your app identity
+       - ${APP_IDENTITY}
 
    keys:
      vault:
@@ -250,10 +250,13 @@ For a production setup we highly recommend to use a certificate signed by CA
        tls:
          ca: vault-tls.crt # Since we use self-signed certificates
    ```
-   > Please use your own root and app identity and AppRole credentials.
+   > Please use your AppRole credentials.
 
 5. Finally we can start a KES server in a new window/tab:  
    ```sh
+   export ROOT_IDENTITY=$(kes tool identity of root.cert)
+   export APP_IDENTITY=$(kes tool identity of app.cert)
+   
    kes server --mlock --config=server-config.yml --auth=off
    ```
    > `--auth=off` is required since our root.cert and app.cert certificates are self-signed.  
@@ -261,8 +264,8 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 6. In the previous window/tab we now can connect to the server by:
    ```sh
-   export KES_CLIENT_TLS_CERT_FILE=app.cert
-   export KES_CLIENT_TLS_KEY_FILE=app.key
+   export KES_CLIENT_CERT=app.cert
+   export KES_CLIENT_KEY=app.key
    kes key create app-key -k
    ```
    > `-k` is required because we use self-signed certificates  
