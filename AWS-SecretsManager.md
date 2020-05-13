@@ -78,7 +78,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    > OpenSSL just tells you that you haven't specified a country, state, a.s.o for the certificate
    > subject. Since we generate a self-signed certificate we don't have to worry about this.
 
-3. Since we don't want to give our applications root capabilities we also create an `app` identity:
+3. Then, create private key and certificate for your application:
    ```sh
    kes tool identity new --key=app.key --cert=app.cert app
    ```
@@ -86,7 +86,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```sh
    kes tool identity of app.cert
    ```
-4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
+4. Now, we have defined all entities in our demo setup. Let's wire everything together by creating the
    config file `server-config.yml`:
    ```yaml
    address: 0.0.0.0:7373
