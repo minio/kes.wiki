@@ -21,6 +21,7 @@ kes tool identity new root --key=root.key --cert=root.cert
 | [`/v1/key/import`](#Import-Key)           | Import an exported key.                                  |
 | [`/v1/key/delete`](#Delete-Key)           | Delete an named key.                                     |
 | [`/v1/key/generate`](#Generate-Key)       | Generate a new data key and encrypt it with a named key. |
+| [`/v1/key/encrypt`](#Encrypt-Key)         | Encrypt a (small) plaintext with a named key.            |
 | [`/v1/key/decrypt`](#Decrypt-Key)         | Decrypt a ciphertext produced by a named key.            |
 | [`/v1/policy/write`](#Write-Policy)       | Create a named policy.                                   |
 | [`/v1/policy/read`](#Read-Policy)         | Show a named policy.                                     |
@@ -146,6 +147,35 @@ $ curl \
 {
   "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo=",
   "ciphertext": "eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"
+}
+```
+
+***
+
+### Encrypt Key
+
+The **Encrypt Key** endpoint encrypts and authenticates a (small) plaintext with the named
+cryptographic key. The plaintext cannot be a large stream of data. A typical scenario where
+the **Encrypt Key** endpoint may be useful is wrapping another cryptographic key.
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| POST     | /v1/key/encrypt/*:name*     |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    --data '{"plaintext":"SGVsbG8gV29ybGQhCg=="}' \
+    'https://127.0.0.1:7373/v1/key/encrypt/my-key' -k
+```
+
+#### Sample Response
+```json
+{
+  "ciphertext": "eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaXYiOiIwUXJ0alUvWDJtUEtUK3A1R3JwdktRPT0iLCJub25jZSI6ImpxOGliYXVxKzY0dEZBM0kiLCJieXRlcyI6Im1MQ21hdzVxQW9acXpwOTJoMjZuRTJWR01BVkdCTTlJalNtT05SYz0ifQ=="
 }
 ```
 
