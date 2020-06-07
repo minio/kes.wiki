@@ -18,7 +18,7 @@ kes tool identity new root --key=root.key --cert=root.cert
 |:------------------------------------------|:---------------------------------------------------------|
 | [`/version`](#Version)                    | Get version information.                                 |
 | [`/v1/key/create`](#Create-Key)           | Create a new named key.                                  |
-| [`/v1/key/import`](#Import-Key)           | Import an exported key.                                  |
+| [`/v1/key/import`](#Import-Key)           | Import a named key.                                      |
 | [`/v1/key/delete`](#Delete-Key)           | Delete an named key.                                     |
 | [`/v1/key/generate`](#Generate-Key)       | Generate a new data key and encrypt it with a named key. |
 | [`/v1/key/encrypt`](#Encrypt-Key)         | Encrypt a (small) plaintext with a named key.            |
