@@ -3,7 +3,6 @@
 This guide shows how to setup a KES server that uses a [Gemalto KeySecure](https://cpl.thalesgroup.com/encryption/enterprise-key-management) instance as a persistent and secure key store:
  1. [**KeySecure Setup**](#keysecure-setup)
  2. [**KES Server Setup**](#kes-server-setup)
- 3. [**Recommendations**](#recommendations)
 
 ```
                          ╔══════════════════════════════════════════════╗
