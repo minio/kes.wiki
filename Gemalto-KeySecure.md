@@ -86,7 +86,7 @@ For a production setup we highly recommend to use a certificate signed by CA
          tls:
            ca: "" # Optionally, specify the certificate of the CA that issued the KeySecure TLS certificate.
    ```
-   > Please use your refresh token credentials.
+   > Please use your refresh token.
 
 5. Finally we can start a KES server in a new window/tab:  
    ```sh
