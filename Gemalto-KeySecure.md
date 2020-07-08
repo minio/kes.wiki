@@ -31,17 +31,18 @@ KSCTL_TIMEOUT: 30
 
 1. First, we create a new group for KES:
    ```sh
-   ksctl groups create KES-Service
+   ksctl groups create --name KES-Service
    ```
 2. Next, we create a new user that becomes part of the group:
    ```sh
    ksctl users create --name <username> --pword '<password>'
    ```
+   > Note that this will print a JSON object containing a `user_id` which will be needed later on.
    > If you already have an existing user that you want to assign to the `KES-Service` group
-   > you can skip this step and proceed with 3. 
+   > you can skip this step and proceed with 3.
 3. Then, we assign the user to the previously created `KES-Service` group:
    ```sh
-   ksctl groups adduser -name KES-Service --userid "<user-ID>"
+   ksctl groups adduser --name KES-Service --userid "<user-ID>"
    ```
    > The user ID will be printed when creating the user or can be obtained via
    > the `ksctl users list` command. A user-ID is similar to: `local|8791ce13-2766-4948-a828-71bac67131c9`.
