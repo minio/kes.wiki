@@ -15,7 +15,7 @@ This guide shows how to setup a KES server that uses a [Gemalto KeySecure](https
 ### KeySecure Setup
 
 This guide assumes that you have a running KeySecure instance. It has been tested with KeySecure `k170v` version `1.9.1`.
-To connect to your KeySecure instance via the `ksctl` CLI you need a `config.ymal` file similar to:
+To connect to your KeySecure instance via the `ksctl` CLI you need a `config.yaml` file similar to:
 ```yaml
 KSCTL_URL: <your-keysecure-endpoint>
 KSCTL_USERNAME: <your-user/admin-name>
