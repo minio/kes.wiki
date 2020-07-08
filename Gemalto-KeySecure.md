@@ -15,18 +15,89 @@ This guide shows how to setup a KES server that uses a [Gemalto KeySecure](https
 ### KeySecure Setup
 
 This guide assumes that you have a running KeySecure instance. It has been tested with KeySecure `k170v` version `1.9.1`.
+To connect to your KeySecure instance via the `ksctl` CLI you need a `config.ymal` file similar to:
+```yaml
+KSCTL_URL: <your-keysecure-endpoint>
+KSCTL_USERNAME: <your-user/admin-name>
+KSCTL_PASSWORD: <your-user/admin-password>
+KSCTL_VERBOSITY: false
+KSCTL_RESP: json
+KSCTL_NOSSLVERIFY: true
+KSCTL_TIMEOUT: 30
+```
+> Please make sure to use correct values for `KSCTL_URL`, `KSCTL_USERNAME` and `KSCTL_PASSWORD`
+> If your KeySecure instance has been configured with a TLS certificate trusted by your machine
+> then you can also set `KSCTL_NOSSLVERIFY: false`.
 
-The KES server needs to authenticate to the KeySecure instance. Therefore, we need to create a refresh token which the
-KES server can use to obtain short-lived authentication tokens. You can obtain a refresh token with the KeySecure CLI:
-```sh
-ksctl tokens create --domain <your-domain> --user <username> --password '<password>' --issue-rt | jq -r .refresh_token
-```
-> If you don't specify a domain then `ksctl` will assume that the user is assigned to the root domain.
+1. First, we create a new group for KES:
+   ```sh
+   ksctl groups create KES-Service
+   ```
+2. Next, we create a new user that becomes part of the group:
+   ```sh
+   ksctl users create --name <username> --pword '<password>'
+   ```
+   > If you already have an existing user that you want to assign to the `KES-Service` group
+   > you can skip this step and proceed with 3. 
+3. Then, we assign the user to the previously created `KES-Service` group:
+   ```sh
+   ksctl groups adduser -name KES-Service --userid "<user-ID>"
+   ```
+   > The user ID will be printed when creating the user or can be obtained via
+   > the `ksctl users list` command. A user-ID is similar to: `local|8791ce13-2766-4948-a828-71bac67131c9`.
 
-This command will output a refresh token - similar to:
-```
-CEvk5cdHLG7si05LReIeDbXE3PKD082YdUFAnxX75md3jzV0BnyHyAmPPJiA0
-```
+4. Now, there is one user who is part of the `KES-Service` group. Next, we have create a policy and attach
+   it to the `KES-Service` group. The following `kes-policy.json` policy grants members of the `KES-Service`
+   group **create**, **read** and **delete** permissions:
+   ```json
+   {                                                                                          
+     "allow": true,
+     "name": "kes-policy",
+     "actions":[
+         "CreateKey",
+         "ExportKey",
+         "ReadKey",
+         "DeleteKey"
+     ],
+     "resources": [
+         "kylo:kylo:vault:secrets:*"
+     ]
+   }
+   ```
+   > This policy allows KES to create, fetch and delete master keys. If you want to
+   > prevent KES from e.g. deleting master keys omit the **DeleteKey** action.
+   > Similarly, you can restrict the master keys that can be accessed by KES via the
+   > `resources` definition.
+
+   The following command creates the policy:
+   ```sh
+   ksctl policy create --jsonfile kes-policy.json
+   ```
+5. Once the policy has been created, we have to attach it to the `KES-Service` group such that
+   it becomes active. Therefore, we need the following `kes-attachment.json` policy attachment
+   specification:
+   ```json
+   {                                                                                          
+      "cust": {
+         "groups": ["KES-Service"]
+      }
+   }
+   ```
+   The following command attaches our `kes-policy` to the `KES-Service` group:
+   ```sh
+   ksctl polattach create -p kes-policy -g kes-attachment.json
+   ```
+6. Finally, we can create a refresh token that will be used by the KES server to obtain short-lived
+   authentication tokens. The following command returns a new refresh token:
+   ```sh
+   ksctl tokens create --user <username> --password '<password>' --issue-rt | jq -r .refresh_token
+   ```
+   > Here, we have to use a user that is a member of the `KES-Service` group.
+
+   This command will output a refresh token - similar to:
+   ```
+   CEvk5cdHLG7si05LReIeDbXE3PKD082YdUFAnxX75md3jzV0BnyHyAmPPJiA0
+   ```
 
 ### KES Server Setup
 
