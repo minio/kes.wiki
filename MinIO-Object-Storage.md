@@ -1,7 +1,7 @@
 This guide shows how to setup a KES server and then configure a [MinIO server](https://github.com/minio/minio) as KES client for object encryption.
 
 > Here, we focus on a simple KES server setup. Therefore, we use the local filesystem as key store and omit the
-> KMS integration. However, you can of course choose any supported KMS implementation that meet on your
+> KMS integration. However, you can of course choose any supported KMS implementation that meets your
 > requirements.
 
  1. [**KES Server Setup**](#kes-server-setup)
