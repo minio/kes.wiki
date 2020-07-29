@@ -142,7 +142,7 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
 
    Then we upload the policy to Vault:
    ```sh
-   vault policy write key-policy ./kes-policy.hcl
+   vault policy write kes-policy ./kes-policy.hcl
    ```
 7. #### Create an new AppRole ID and bind it to a policy 
    Now, we need to create a new AppRole ID with the required permissions. The application (i.e. KES server) will
@@ -154,7 +154,7 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
    ```
    Then we bind the `kes-policy` policy to the role:
    ```sh
-   vault write auth/approle/role/kes-role policies=key-policy
+   vault write auth/approle/role/kes-role policies=kes-policy
    ```
    Finally, we request an AppRole role ID and secret ID from Vault.  
    First, the role ID:
