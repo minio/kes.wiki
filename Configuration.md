@@ -60,7 +60,7 @@ func main() {
 
 	client := kes.NewClient(endpoint, certificate)
 
-	// actually use the client to perform operations...
+	// now use the client to perform operations...
 	_ = client
 }
 ```
