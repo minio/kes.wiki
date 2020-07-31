@@ -44,3 +44,20 @@ In general, the KES server produces two different kinds of logs:
    > Such an error event indicates that the KES server does not consider the client certificate as authentic.
    > This usually happens when certificate validation is enabled (`--auth=on`) and the client certificate has
    > not been issued by a CA trusted by the KES server.
+
+***
+
+By default, a KES server will write error events to `STDERR` and will not write audit events to `STDOUT` nor any other
+location. This behavior can be changed by customizing the `log` section of the KES server config file:
+```yaml
+log:
+  error: on   # By default, a KES server will write error events to STDERR.
+  audit: off  # By default, a KES server will not write audit events to STDOUT.
+```
+> Setting `audit: on` causes the KES server to write audit events to `STDOUT`.  
+> Please note that the KES server produces an audit event for each and every API operation
+> such that setting `audit: on` will eventually flood `STDOUT`. 
+
+In addition to writing audit and error events to `STDOUT` resp. `STDERR`, a KES server also provides
+APIs for tracing audit and error events.
+
