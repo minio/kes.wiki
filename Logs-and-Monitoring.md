@@ -4,7 +4,7 @@ server and how you can monitor a KES server instance.
 ## Logs
 
 In general, the KES server produces two different kinds of logs:
- - **Audit Logs**  
+ - **Audit Log**  
    The audit log is a stream of audit log events. A KES server produces one audit
    log event for each [Server API](https://github.com/minio/kes/wiki/Server-API#api-overview)
    call. Such an event contains a timestamp, the API operation, the identity of the client
@@ -24,7 +24,7 @@ In general, the KES server produces two different kinds of logs:
    ```
    > An audit event contains information about a client request, not the actual request
    > data itself. An audit event **does not** contain sensitive information.
- - **Error Logs**  
+ - **Error Log**  
    The error log is a stream of error log events. A KES server produces an error log event
    when it cannot satisfy a client request because some unexpected failure occurred - for
    example the KES server makes a request to the KMS and this request fails due to some network
@@ -60,4 +60,3 @@ log:
 
 In addition to writing audit and error events to `STDOUT` resp. `STDERR`, a KES server also provides
 APIs for tracing audit and error events.
-
