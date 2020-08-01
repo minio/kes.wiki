@@ -60,3 +60,20 @@ log:
 
 In addition to writing audit and error events to `STDOUT` resp. `STDERR`, a KES server also provides
 APIs for tracing audit and error events.
+
+## Monitoring
+
+A KES server exposes the [`/v1/log/audit/trace`](https://github.com/minio/kes/wiki/Server-API#Trace-Audit-Log)
+API for tracing audit events and the [`/v1/log/error/trace`](https://github.com/minio/kes/wiki/Server-API#trace-error-log)
+API for tracing error events. Since a KES server will produce an audit event for each client request, it
+can be used to monitor the activities happening on a KES server instance.
+
+For example, you can subscribe to the audit log of a KES server via the KES CLI:
+```sh
+export KES_SERVER=https://play.min.io:7373
+export KES_CLIENT_KEY=$HOME/root.key
+export KES_CLIENT_CERT=$HOME/root.key
+
+kes log trace
+```
+![kes log trace](https://raw.githubusercontent.com/wiki/minio/kes/images/KES-audit-log-trace.png)
