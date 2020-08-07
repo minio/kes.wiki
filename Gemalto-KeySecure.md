@@ -1,5 +1,3 @@
-***Note: This guide refers to the Gemalto KeySecure support added by [#63](https://github.com/minio/kes/pull/63). This feature has not been released, yet***
-
 This guide shows how to setup a KES server that uses a [Gemalto KeySecure](https://cpl.thalesgroup.com/encryption/enterprise-key-management) instance as a persistent and secure key store:
  1. [**KeySecure Setup**](#keysecure-setup)
  2. [**KES Server Setup**](#kes-server-setup)
