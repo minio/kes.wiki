@@ -119,7 +119,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    > `-k` is required because we use self-signed certificates  
    
    Now, if you [go to the GCP SecretManager](https://console.cloud.google.com/security/secret-manager) you should see
-   a secret key inside the named `app-key`.
+   a secret key named `app-key`.
 
 7. Finally, we can derive and decrypt data keys from the previously created `app-key`:
    ```sh
