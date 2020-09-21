@@ -132,8 +132,6 @@ For a production setup we highly recommend to use a certificate signed by CA
    kes key create app-key -k
    ```
    > `-k` is required because we use self-signed certificates  
-   
-   Now, you should see a secret key inside the `./keys` directory.
 
 7. Finally, we can derive and decrypt data keys from the previously created `app-key`:
    ```sh
