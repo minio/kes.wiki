@@ -1,7 +1,7 @@
 ***Please note: Support for GCP SecretManager has been add by PR [#79](https://github.com/minio/kes/pull/79) but is not released, yet.***
 
 This guide shows how to setup a KES server that uses GCP SecretManager as a persistent key store:
- 1. [**GCP SecretManager Configuration**](#gcp-secretmanager-configuration)
+ 1. [**GCP SecretManager**](#gcp-secretmanager)
  2. [**KES Server setup**](#kes-server-setup)
 
 ```
