@@ -32,6 +32,7 @@ kes tool identity new root --key=root.key --cert=root.cert
 | [`/v1/identity/forget`](#Forget-Identity) | Forget an assigned identity.                             |
 | [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                 |
 | [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                 |
+| [`/v1/metrics`](#Get-Metrics)             | Get server metrics in the Prometheus exposition format.  |
 
 ## Version
 
@@ -438,4 +439,54 @@ $ curl \
 {"message":"2020/03/24 14:46:17 aws: the CMK 'ff8e2c25-b259-4f74-a001-c7b62d17e0a4' does not exist"}
 {"message":"2020/03/24 14:46:25 aws: the CMK '8fc17745-9647-4797-b170-afd8b52ed7c0' cannot be used for decryption"}
 ...
+```
+
+***
+
+## Metrics API
+
+### Get Metrics
+
+The **Metrics** endpoint exposes server metrics - like the total number of requests.
+The metrics are exposed in the [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/).
+
+| Method   | Path                     |
+|:--------:|:------------------------:|
+| GET      | /v1/metrics              |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/metrics' -k
+```
+
+#### Sample Response
+```
+# HELP kes_http_request_error Number of request that failed due to some error. (HTTP 4xx status code)
+# TYPE kes_http_request_error counter
+kes_http_request_error 1
+# HELP kes_http_request_failure Number of request that failed due to some internal failure. (HTTP 5xx status code)
+# TYPE kes_http_request_failure counter
+kes_http_request_failure 0
+# HELP kes_http_request_success Number of requests that have been served successfully.
+# TYPE kes_http_request_success counter
+kes_http_request_success 5
+# HELP kes_http_response_time Histogram of request response times spawning from 10ms to 10s.
+# TYPE kes_http_response_time histogram
+kes_http_response_time_bucket{le="0.01"} 6
+kes_http_response_time_bucket{le="0.05"} 6
+kes_http_response_time_bucket{le="0.1"} 6
+kes_http_response_time_bucket{le="0.25"} 6
+kes_http_response_time_bucket{le="0.5"} 6
+kes_http_response_time_bucket{le="1"} 6
+kes_http_response_time_bucket{le="1.5"} 6
+kes_http_response_time_bucket{le="3"} 6
+kes_http_response_time_bucket{le="5"} 6
+kes_http_response_time_bucket{le="10"} 6
+kes_http_response_time_bucket{le="+Inf"} 6
+kes_http_response_time_sum 0.000371124
+kes_http_response_time_count 6
 ```
