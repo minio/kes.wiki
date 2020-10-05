@@ -17,22 +17,27 @@ kes tool identity new root --key=root.key --cert=root.cert
 | API                                       | Description                                              |
 |:------------------------------------------|:---------------------------------------------------------|
 | [`/version`](#Version)                    | Get version information.                                 |
+| [`/v1/metrics`](#Get-Metrics)             | Get server metrics in the Prometheus exposition format.  |
+|                                           |                                                          |
 | [`/v1/key/create`](#Create-Key)           | Create a new named key.                                  |
 | [`/v1/key/import`](#Import-Key)           | Import a named key.                                      |
 | [`/v1/key/delete`](#Delete-Key)           | Delete a named key.                                      |
 | [`/v1/key/generate`](#Generate-Key)       | Generate a new data key and encrypt it with a named key. |
 | [`/v1/key/encrypt`](#Encrypt-Key)         | Encrypt a (small) plaintext with a named key.            |
 | [`/v1/key/decrypt`](#Decrypt-Key)         | Decrypt a ciphertext produced by a named key.            |
+|                                           |                                                          |
 | [`/v1/policy/write`](#Write-Policy)       | Create a named policy.                                   |
 | [`/v1/policy/read`](#Read-Policy)         | Show a named policy.                                     |
 | [`/v1/policy/list`](#List-Policy)         | List named policies.                                     |
 | [`/v1/policy/delete`](#List-Policy)       | Delete a named policies.                                 |
+|                                           |                                                          |
 | [`/v1/identity/assign`](#Assign-Identity) | Assign an identity to a named policy.                    |
 | [`/v1/identity/list`](#List-Identity)     | List assigned identities.                                |
 | [`/v1/identity/forget`](#Forget-Identity) | Forget an assigned identity.                             |
+|                                           |                                                          |
 | [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                 |
 | [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                 |
-| [`/v1/metrics`](#Get-Metrics)             | Get server metrics in the Prometheus exposition format.  |
+
 
 ## Version
 
