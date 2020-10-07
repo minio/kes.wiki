@@ -104,7 +104,7 @@ policy:
   identities:
   - df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258
 ```
-> Please use the identity of your `prometheus.crt`
+> Please use the identity of your `prometheus.crt` instead of `df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258`.
 
 As the last step we have to configure Prometheus to use the TLS client certificate when scraping the KES metrics.
 Therefore, we use the following Prometheus scrape config:
