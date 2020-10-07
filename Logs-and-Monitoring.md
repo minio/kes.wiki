@@ -77,3 +77,52 @@ export KES_CLIENT_CERT=$HOME/root.key
 kes log trace
 ```
 ![kes log trace](https://raw.githubusercontent.com/wiki/minio/kes/images/KES-audit-log-trace.png)
+
+### Prometheus
+
+***Note that Prometheus v2.21.0 and newer have disabled HTTP/2 temporarily. Therefore, only Prometheus v2.20.1 and older can be used at the moment.*** 
+
+A KES server provides a [`metrics`](https://github.com/minio/kes/wiki/Server-API#metrics) API endpoint that
+exposes various server statistics - like how many client requests succeeded - in the [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/). Therefore, one or multiple KES servers can be monitored by a Prometheus server.
+
+To scrape the KES server metrics the Prometheus server has to have a client TLS certificate and the policy permission to access to [`metrics`](https://github.com/minio/kes/wiki/Server-API#metrics) API.
+The following command will create a new (self-signed) client TLS certificate for a Prometheus server:
+```sh
+kes tool identity new --key prometheus.key --cert prometheus.crt Prometheus
+```
+
+The identity of this client certificate can be displayed via:
+```sh
+kes tool identity of prometheus.crt
+```
+
+Now, we have to add a policy to the KES server config file that grants Prometheus access to the metrics API endpoint:
+```yaml
+policy:
+  paths:
+  - /v1/metrics
+  identities:
+  - df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258
+```
+> Please use the identity of your `prometheus.crt`
+
+As the last step we have to configure Prometheus to use the TLS client certificate when scraping the KES metrics.
+Therefore, we use the following Prometheus scrape config:
+```yaml
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: KES
+    scheme: https
+    tls_config:
+      cert_file: prometheus.crt
+      key_file:  prometheus.key
+      # ca_file:   ""           # The CA that issued the KES server certificate or the KES server certificate itself - e.g. server.cert
+    metrics_path: /v1/metrics
+    static_configs:
+      - targets: ['localhost:7373']
+```
+
+Once the KES server and the Prometheus server has been started, Prometheus should detect and display a new KES target.
