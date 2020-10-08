@@ -1,19 +1,18 @@
-This guide shows how to setup a KES server that uses a [Gemalto KeySecure](https://cpl.thalesgroup.com/encryption/enterprise-key-management) instance as a persistent and secure key store:
- 1. [**KeySecure Setup**](#keysecure-setup)
+This guide shows how to setup a KES server that uses a [Thales CipherTrust Manager](https://cpl.thalesgroup.com/encryption/ciphertrust-manager) instance (formerly known as Gemalto KeySecure) as a persistent and secure key store:
+ 1. [**CipherTrust Manager Setup**](#ciphertrust-manager-setup)
  2. [**KES Server Setup**](#kes-server-setup)
 
 ```
-                         ╔══════════════════════════════════════════════╗
-┌────────────┐           ║  ┌────────────┐             ┌─────────────┐  ║
-│ KES Client ├───────────╫──┤ KES Server ├─────────────┤  KeySecure  │  ║
-└────────────┘           ║  └────────────┘             └─────────────┘  ║
-                         ╚══════════════════════════════════════════════╝
+                         ╔══════════════════════════════════════════════════════╗
+┌────────────┐           ║  ┌────────────┐             ┌─────────────────────┐  ║
+│ KES Client ├───────────╫──┤ KES Server ├─────────────┤ CipherTrust Manager │  ║
+└────────────┘           ║  └────────────┘             └─────────────────────┘  ║
+                         ╚══════════════════════════════════════════════════════╝
 ```
 
-### KeySecure Setup
+### CipherTrust Manager Setup
 
-This guide assumes that you have a running KeySecure instance. It has been tested with KeySecure `k170v` version `1.9.1`.
-To connect to your KeySecure instance via the `ksctl` CLI you need a `config.yaml` file similar to:
+This guide assumes that you have a running CipherTrust Manager instance. It has been tested with CipherTrust Manager `k170v` version `2.0.0` and Gemalto KeySecure `k170v` version `1.9.1` and `1.10.0`. To connect to your CipherTrust Manager instance via the `ksctl` CLI you need a `config.yaml` file similar to:
 ```yaml
 KSCTL_URL: <your-keysecure-endpoint>
 KSCTL_USERNAME: <your-user/admin-name>
@@ -24,7 +23,7 @@ KSCTL_NOSSLVERIFY: true
 KSCTL_TIMEOUT: 30
 ```
 > Please make sure to use correct values for `KSCTL_URL`, `KSCTL_USERNAME` and `KSCTL_PASSWORD`
-> If your KeySecure instance has been configured with a TLS certificate trusted by your machine
+> If your CipherTrust Manager instance has been configured with a TLS certificate trusted by your machine
 > then you can also set `KSCTL_NOSSLVERIFY: false`.
 
 1. First, we create a new group for KES:
@@ -167,9 +166,9 @@ For a production setup we highly recommend to use a certificate signed by CA
    > `--auth=off` is required since our root.cert and app.cert certificates are self-signed.  
    > If starting the server fails with an error message similar to:
    > `x509: certificate is not valid for any names, but wanted to match <your-endpoint>` then
-   > your KeySecure instance serves a TLS certificate with neither a common name (subject) nor
+   > your CipherTrust Manager instance serves a TLS certificate with neither a common name (subject) nor
    > a subject alternative name (SAN). Such a certificate is invalid. Please update the TLS certificate
-   > of your KeySecure instance. You can analyze a certificate with: `openssl x509 -text -noout <certificate>`
+   > of your CipherTrust Manager instance. You can analyze a certificate with: `openssl x509 -text -noout <certificate>`
 
 6. In the previous window/tab we now can connect to the server by:
    ```sh
