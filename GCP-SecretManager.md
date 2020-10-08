@@ -1,4 +1,4 @@
-This guide shows how to setup a KES server that uses GCP SecretManager as a persistent key store:
+This guide shows how to setup a KES server that uses GCP SecretManager as a persistent key store. 
  1. [**GCP SecretManager**](#gcp-secretmanager)
  2. [**KES Server setup**](#kes-server-setup)
 
