@@ -126,3 +126,12 @@ scrape_configs:
 ```
 
 Once the KES server and the Prometheus server has been started, Prometheus should detect and display a new KES target.
+
+#### Prometheus Metrics
+
+| Metric                     | Type      | Description                                                              |
+|----------------------------|-----------|--------------------------------------------------------------------------|
+| `kes_http_request_success` | Counter   | Total number of requests that succeeded with the 200 OK HTTP status code |
+| `kes_http_request_error`   | Counter   | Total number of requests that failed with an 4xx HTTP status code        |
+| `kes_http_request_failure` | Counter   | Total number of requests that failed with an 5xx HTTP status code        |
+| `kes_http_response_time`   | Histogram | Histogram of the request-response latency in seconds                     |
