@@ -90,7 +90,7 @@ kes key decrypt -k my-key <base64-ciphertext>
 
 ***
 
-For more CLI commands see:
+For more CLI commands see: `kes --help`
 ```
 Usage:
     kes [options] <command>
