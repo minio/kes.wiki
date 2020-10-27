@@ -103,6 +103,7 @@ Commands:
     identity                 Assign policies to identities.
     tool                     Run specific key and identity management tools.
 
+Options:
     -v, --version            Print version information
     -h, --help               Show this list of command line options.
 ```
