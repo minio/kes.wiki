@@ -129,18 +129,18 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```sh
    export KES_CLIENT_CERT=app.cert
    export KES_CLIENT_KEY=app.key
-   kes key create my-app-key -k
+   kes key create -k my-app-key
    ```
    > `-k` is required because we use self-signed certificates  
 
 7. Finally, we can derive and decrypt data keys from the previously created `my-app-key`:
    ```sh
-   kes key derive my-app-key -k
+   kes key derive -k my-app-key
    {
      plaintext : ...
      ciphertext: ...
    }
    ```
    ```sh
-   kes key decrypt my-app-key -k <base64-ciphertext>
+   kes key decrypt -k my-app-key <base64-ciphertext>
    ```
