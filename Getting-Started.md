@@ -64,13 +64,13 @@ export KES_CLIENT_CERT=root.cert
 
 #### 3.2 Create a new secret key
 ``` 
-kes key create my-key -k
+kes key create -k my-key
 ```
 > We have to specify `-k` since we use self-signed certificates.
 
 #### 3.3 Derive a new data key plaintext/ciphertext pair
 ```
-kes key derive my-key -k
+kes key derive -k my-key
 ```
 
 You will see some output similar to:
@@ -85,24 +85,24 @@ The ciphertext is the plaintext key encrypted with `my-key` at the server.
 
 #### 3.4 Decrypt the ciphertext and get back the original plaintext key:  
 ```
-kes key decrypt my-key -k <base64-ciphertext>
+kes key decrypt -k my-key <base64-ciphertext>
 ```
 
 ***
 
 For more CLI commands see:
 ```
-usage: kes <command>
+Usage:
+    kes [options] <command>
 
-    server               Start a kes server.
+Commands:
+    server                   Starts a KES server.
+    key                      Manage secret keys.
+    log                      Work with server logs.
+    policy                   Manage the kes server policies.
+    identity                 Assign policies to identities.
+    tool                     Run specific key and identity management tools.
 
-    key                  Manage secret keys.
-    log                  Work with server logs.
-    policy               Manage the kes server policies.
-    identity             Assign policies to identities.
-
-    tool                 Run specific key and identity management tools.
-
-  -v, --version          Print version information
-  -h, --help             Show this list of command line options.
+    -v, --version            Print version information
+    -h, --help               Show this list of command line options.
 ```
