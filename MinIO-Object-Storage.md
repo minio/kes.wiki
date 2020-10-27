@@ -81,7 +81,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```sh
    export KES_CLIENT_CERT=minio.cert
    export KES_CLIENT_KEY=minio.key
-   kes key create my-minio-key -k
+   kes key create -k my-minio-key
    ```
    > `-k` is required because we use self-signed certificates  
    
