@@ -37,7 +37,8 @@ To create, retrieve and delete secrets at/from the AWS SecretsManager you need a
       "Action": [
         "secretsmanager:CreateSecret",
         "secretsmanager:DeleteSecret",
-        "secretsmanager:GetSecretValue"
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:ListSecrets"
       ],
       "Effect": "Allow",
       "Resource": "*"
@@ -47,7 +48,7 @@ To create, retrieve and delete secrets at/from the AWS SecretsManager you need a
       "Action": [
         "kms:Decrypt",
         "kms:DescribeKey",
-        "kms:Encrypt",
+        "kms:Encrypt"
       ],
       "Effect": "Allow",
       "Resource": "*"
