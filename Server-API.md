@@ -14,29 +14,30 @@ kes tool identity new root --key=root.key --cert=root.cert
 
 ## API Overview
 
-| API                                       | Description                                              |
-|:------------------------------------------|:---------------------------------------------------------|
-| [`/version`](#Version)                    | Get version information.                                 |
-| [`/v1/metrics`](#Metrics)                 | Get server metrics in the Prometheus exposition format.  |
-|                                           |                                                          |
-| [`/v1/key/create`](#Create-Key)           | Create a new named key.                                  |
-| [`/v1/key/import`](#Import-Key)           | Import a named key.                                      |
-| [`/v1/key/delete`](#Delete-Key)           | Delete a named key.                                      |
-| [`/v1/key/generate`](#Generate-Key)       | Generate a new data key and encrypt it with a named key. |
-| [`/v1/key/encrypt`](#Encrypt-Key)         | Encrypt a (small) plaintext with a named key.            |
-| [`/v1/key/decrypt`](#Decrypt-Key)         | Decrypt a ciphertext produced by a named key.            |
-|                                           |                                                          |
-| [`/v1/policy/write`](#Write-Policy)       | Create a named policy.                                   |
-| [`/v1/policy/read`](#Read-Policy)         | Show a named policy.                                     |
-| [`/v1/policy/list`](#List-Policy)         | List named policies.                                     |
-| [`/v1/policy/delete`](#List-Policy)       | Delete a named policies.                                 |
-|                                           |                                                          |
-| [`/v1/identity/assign`](#Assign-Identity) | Assign an identity to a named policy.                    |
-| [`/v1/identity/list`](#List-Identity)     | List assigned identities.                                |
-| [`/v1/identity/forget`](#Forget-Identity) | Forget an assigned identity.                             |
-|                                           |                                                          |
-| [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                 |
-| [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                 |
+| API                                       | Description                                                 |
+|:------------------------------------------|:------------------------------------------------------------|
+| [`/version`](#Version)                    | Get version information.                                    |
+| [`/v1/metrics`](#Metrics)                 | Get server metrics in the Prometheus exposition format.     |
+|                                           |                                                             |
+| [`/v1/key/create`](#Create-Key)           | Create a new cryptographic key.                             |
+| [`/v1/key/import`](#Import-Key)           | Import a cryptographic key.                                 |
+| [`/v1/key/delete`](#Delete-Key)           | Delete a cryptographic key.                                 |
+| [`/v1/key/list`](#List-Keys)              | List cryptographic keys.                                    |
+| [`/v1/key/generate`](#Generate-Key)       | Generate a new plain/encrypted data encryption key pair.    |
+| [`/v1/key/encrypt`](#Encrypt-Key)         | Encrypt a (small) plaintext with a key.                     |
+| [`/v1/key/decrypt`](#Decrypt-Key)         | Decrypt a (small) ciphertext with a key.                    |
+|                                           |                                                             |
+| [`/v1/policy/write`](#Write-Policy)       | Create or overwrite a policy.                               |
+| [`/v1/policy/read`](#Read-Policy)         | Fetch a policy.                                             |
+| [`/v1/policy/list`](#List-Policy)         | List policies.                                              |
+| [`/v1/policy/delete`](#List-Policy)       | Delete a policy.                                            |
+|                                           |                                                             |
+| [`/v1/identity/assign`](#Assign-Identity) | Assign a policy to an identity.                             |   
+| [`/v1/identity/list`](#List-Identity)     | List identities and their assigned policy.                  |
+| [`/v1/identity/forget`](#Forget-Identity) | Forget an identity.                                         |
+|                                           |                                                             |
+| [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                    |
+| [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                    |
 
 
 ## Version
@@ -169,6 +170,41 @@ $ curl \
     --request POST \
     'https://127.0.0.1:7373/v1/key/delete/my-key' -k
 ```
+
+***
+
+### List Keys
+
+The **List Keys** endpoint list all key names that match the specified glob *pattern*.
+In particular, the pattern `*` lists all keys.
+
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| GET      | /v1/key/list/*:pattern*      |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    'https://127.0.0.1:7373/v1/key/list/my-key*' -k
+```
+
+#### Sample Response
+```json
+{
+  "name": "my-key"
+}
+{
+  "name": "my-key1"
+}
+{
+  "name": "my-key2"
+}
+```
+> The response is a [nd-json](https://en.wikipedia.org/wiki/NDJSON#Line-delimited_JSON) stream.
 
 ***
 
