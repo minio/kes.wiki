@@ -188,7 +188,7 @@ In particular, the pattern `*` lists all keys.
 $ curl \
     --key root.key \
     --cert root.cert \
-    --request POST \
+    --request GET \
     'https://127.0.0.1:7373/v1/key/list/my-key*' -k
 ```
 
