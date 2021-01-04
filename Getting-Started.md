@@ -51,6 +51,8 @@ kes server \
 ```
 > `--auth=off` is required since our root.cert certificates is self-signed
 
+![Server startup](https://raw.githubusercontent.com/wiki/minio/kes/images/KES-server-startup.png)
+
 ### 3. Use the client CLI
 Now, we try to connect to the KES server, create a new secret key, derive a new data key
 and then decrypt the data key ciphertext.
