@@ -73,7 +73,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```sh
    export MINIO_IDENTITY=$(kes tool identity of minio.cert)
 
-   kes server --config=server-config.yaml --auth=off
+   kes server --config=server-config.yml --auth=off
    ```
    > `--auth=off` is required since our root.cert and minio.cert certificates are self-signed
 
