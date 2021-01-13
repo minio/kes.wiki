@@ -31,3 +31,4 @@ works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
  - **[MinIO Object Storage](https://github.com/minio/kes/wiki/MinIO-Object-Storage)**
  - **[TLS Proxies](https://github.com/minio/kes/wiki/TLS-Proxy)**
  - **[Logs & Monitoring](https://github.com/minio/kes/wiki/Logs-and-Monitoring)**
+ - **[Migration](https://github.com/minio/kes/wiki/KMS-Migration)**
