@@ -27,6 +27,13 @@ For a production setup we highly recommend to use a certificate signed by CA
      -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
    ```
 
+NOTE: OpenSSL versions lower than `1.1.1`, please use the alternative way to generate TLS X.509 certificate:
+   ```sh
+   openssl req -new -x509 -days 30 -key server.key -out server.cert \
+     -subj "/C=/ST=/L=/O=/CN=localhost" \
+     -config <(cat /etc/ssl/openssl.cnf <(printf "\n[SAN]\nsubjectAltName = IP:127.0.0.1"))
+   ```
+
 3. Then, create private key and certificate for your application:
    ```sh
    kes tool identity new --key=app.key --cert=app.cert app
