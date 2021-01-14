@@ -55,7 +55,7 @@ performing the migration.
 ```
 
 The `migrate` command supports migrating master keys from an arbitrary KMS instance
-to another arbitrary KMS instance. For instance, it can migrate a Hashicorp Vault instance
+to another arbitrary KMS instance. For example, it can migrate a Hashicorp Vault instance
 to another Hashicorp Vault instance. However, it can also migrate a Hashcorp Vault instance
 to e.g. AWS SecretsManager and vice versa. So, the KMS instances don't need to be of the
 same type.
