@@ -120,6 +120,8 @@ To minimize the risk of errors during the migration process the following best p
      ```
      > For example: `kes tool migrate --from source.yml --target target.yml my-master-key`
 
+*** 
+
 By default, the `migrate` command will not overwrite any existing key at the target KMS and will 
 report an error if it cannot migrate a key from the source to the target. However, you can overwrite
 existing keys as part of the migration using the `--force` flag. Note that overwriting a master key
