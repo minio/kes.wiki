@@ -68,7 +68,7 @@ For a production setup we highly recommend to use a certificate signed by CA
      fs:
        path: ./keys # Choose a location for your secret keys
    ```
-   > Please use your own root and minio identity.
+   > Please use your own root and MinIO identity.
 #### 5. Finally we can start a KES server in a new window/tab:  
    ```sh
    export MINIO_IDENTITY=$(kes tool identity of minio.cert)
@@ -91,10 +91,11 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 ### MinIO Configuration
 
-  1. Download and install MinIO. You can either download a [static binary](https://min.io/download)
-     or follow the [MinIO Quickstart Guide](https://github.com/minio/minio#minio-quickstart-guide).
+#### 1. Download and install MinIO:
 
-  2. Set the following 5 `MINIO_KMS_KES` environment variables:
+You can either download a [static binary](https://min.io/download) or follow the [MinIO Quickstart Guide](https://github.com/minio/minio#minio-quickstart-guide).
+
+#### 2. Set the following 5 `MINIO_KMS_KES` environment variables:
      ```sh
      export MINIO_KMS_KES_ENDPOINT=https://127.0.0.1:7373
      export MINIO_KMS_KES_CERT_FILE=minio.cert
@@ -108,7 +109,7 @@ For a production setup we highly recommend to use a certificate signed by CA
      > If you use certificates issued by an internal CA you may want to set `MINIO_KMS_KES_CA_PATH`
      > to the root certificate of your internal CA instead.
 
-  3. Start the MinIO server - for example:
+#### 3. Start the MinIO server - for example:
      ```sh
      export MINIO_ACCESS_KEY=minio
      export MINIO_SECRET_KEY=minio123
