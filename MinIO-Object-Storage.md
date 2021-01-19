@@ -112,5 +112,5 @@ For a production setup we highly recommend to use a certificate signed by CA
      ```sh
      export MINIO_ACCESS_KEY=minio
      export MINIO_SECRET_KEY=minio123
-     minio server /tmp/1
+     minio server /data
      ```
