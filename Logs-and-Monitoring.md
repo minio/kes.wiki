@@ -72,7 +72,7 @@ For example, you can subscribe to the audit log of a KES server via the KES CLI:
 ```sh
 export KES_SERVER=https://play.min.io:7373
 export KES_CLIENT_KEY=$HOME/root.key
-export KES_CLIENT_CERT=$HOME/root.key
+export KES_CLIENT_CERT=$HOME/root.cert
 
 kes log trace
 ```
