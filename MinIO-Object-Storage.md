@@ -24,20 +24,23 @@ A KES server can only be run with TLS - since [secure-by-default](https://en.wik
 For a production setup we highly recommend to use a certificate signed by CA
 (e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
 
-#### 1. First, create the TLS private key:
+#### 1. Generate a TLS private key and certificate for the KES server.  
+   The following command will generate a new TLS private key `server.key` and
+   a X.509 certificate `server.cert` that is self-signed and issued for the IP `127.0.0.1`
+   and DNS name `localhost` (as SAN). You may want to customize the command to match your
+   setup.
    ```sh
-   openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
+   kes tool identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
    ```
-#### 2. Then, create the corresponding TLS X.509 certificate:
-   ```sh
-   openssl req -new -x509 -days 30 -key server.key -out server.cert \
-     -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
-   ```
-   > You can ignore output messages like: `req: No value provided for Subject Attribute C, skipped`.
-   > OpenSSL just tells you that you haven't specified a country, state, a.s.o for the certificate
-   > subject. Since we generate a self-signed certificate we don't have to worry about this.
+   > Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
+   > ```
+   > $ openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
+   >
+   > $ openssl req -new -x509 -days 30 -key server.key -out server.cert \
+   >    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
+   > ```
 
-#### 3. Then, create private key and certificate for MinIO:
+#### 2. Then, create private key and certificate for MinIO:
    ```sh
    kes tool identity new --key=minio.key --cert=minio.cert MinIO
    ```
@@ -45,7 +48,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```sh
    kes tool identity of minio.cert
    ```
-#### 4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
+#### 3. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
    config file `server-config.yml`:
    ```yaml
    address: 0.0.0.0:7373
@@ -69,7 +72,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        path: ./keys # Choose a location for your secret keys
    ```
    > Please use your own root and MinIO identity.
-#### 5. Finally we can start a KES server in a new window/tab:  
+#### 4. Finally we can start a KES server in a new window/tab:  
    ```sh
    export MINIO_IDENTITY=$(kes tool identity of minio.cert)
 
@@ -77,7 +80,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```
    > `--auth=off` is required since our root.cert and minio.cert certificates are self-signed
 
-#### 6. In the previous window/tab we now can connect to the server by:
+#### 5. In the previous window/tab we now can connect to the server by:
    ```sh
    export KES_CLIENT_CERT=minio.cert
    export KES_CLIENT_KEY=minio.key
