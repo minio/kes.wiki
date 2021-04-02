@@ -17,21 +17,20 @@ A KES server can only be run with TLS - since [secure-by-default](https://en.wik
 For a production setup we highly recommend to use a certificate signed by CA
 (e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
 
-1. First, create the TLS private key:
+1. Generate a TLS private key and certificate for the KES server.  
+   The following command will generate a new TLS private key `server.key` and
+   a X.509 certificate `server.cert` that is self-signed and issued for the IP `127.0.0.1`
+   and DNS name `localhost` (as SAN). You may want to customize the command to match your
+   setup.
    ```sh
-   openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
+   kes tool identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
    ```
-2. Then, create the corresponding TLS X.509 certificate:
-   ```sh
-   openssl req -new -x509 -days 30 -key server.key -out server.cert \
-     -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
-   ```
-   > For OpenSSL versions lower than `1.1.1`, please use the alternative way to generate
-   > the TLS X.509 certificate:
-   > ```sh
-   > openssl req -new -x509 -days 30 -key server.key -out server.cert \
-   >             -subj "/C=/ST=/L=/O=/CN=localhost" \
-   >             -config <(cat /etc/ssl/openssl.cnf <(printf "\n[SAN]\nsubjectAltName = IP:127.0.0.1"))
+   > Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
+   > ```
+   > $ openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
+   >
+   > $ openssl req -new -x509 -days 30 -key server.key -out server.cert \
+   >    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
    > ```
 
 3. Then, create private key and certificate for your application:
