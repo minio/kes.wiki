@@ -33,7 +33,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    >    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
    > ```
 
-3. Then, create private key and certificate for your application:
+2. Then, create private key and certificate for your application:
    ```sh
    kes tool identity new --key=app.key --cert=app.cert app
    ```
@@ -41,7 +41,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```sh
    kes tool identity of app.cert
    ```
-4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
+3. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
    config file `server-config.yml`:
    ```yml
    address: 0.0.0.0:7373
@@ -65,7 +65,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        path: ./keys # Choose a directory for the secret keys
    ```
 
-5. Finally we can start a KES server in a new window/tab:  
+4. Finally we can start a KES server in a new window/tab:  
    ```sh
    export APP_IDENTITY=$(kes tool identity of app.cert)
    
@@ -73,7 +73,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```
    > `--auth=off` is required since our root.cert and app.cert certificates are self-signed
 
-6. In the previous window/tab we now can connect to the server by:
+5. In the previous window/tab we now can connect to the server by:
    ```sh
    export KES_CLIENT_CERT=app.cert
    export KES_CLIENT_KEY=app.key
@@ -83,7 +83,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    
    Now, you should see a secret key inside the `./keys` directory.
 
-7. Finally, we can derive and decrypt data keys from the previously created `app-key`:
+6. Finally, we can derive and decrypt data keys from the previously created `app-key`:
    ```sh
    kes key derive -k app-key
    {
