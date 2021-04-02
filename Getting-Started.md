@@ -19,19 +19,21 @@ If you haven't installed KES yet, [install](https://github.com/minio/kes#install
 ### 2. Setup the server
 A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
 
-#### 2.1 Generate a TLS private key and certificate
-First, create the TLS private key:
-```sh
-openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
+#### 2.1 Generate a TLS private key and certificate for the KES server.
+The following command will generate a new TLS private key `server.key` and
+a X.509 certificate `server.cert` that is self-signed and issued for the IP `127.0.0.1`
+and DNS name `localhost` (as SAN). You may want to customize the command to match your
+setup.
+ ```sh
+kes tool identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
 ```
-Then, create the corresponding TLS X.509 certificate:
-```sh
-openssl req -new -x509 -days 30 -key server.key -out server.cert \
-  -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
-```
-> You can ignore output messages like: `req: No value provided for Subject Attribute C, skipped`.
-> OpenSSL just tells you that you haven't specified a country, state, a.s.o for the certificate
-> subject. Since we generate a self-signed certificate we don't have to worry about this.
+> Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
+> ```
+> $ openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
+>
+> $ openssl req -new -x509 -days 30 -key server.key -out server.cert \
+>    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
+> ```
 
 #### 2.2 Create the root identity
 As the root identity we can perform any operation without having to worry about policies for now.
