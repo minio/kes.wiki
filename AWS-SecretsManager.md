@@ -109,7 +109,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        identities:
        - ${APP_IDENTITY}
    
-   keys:
+   keystore:
      aws:
        secretsmanager:
          endpoint: secretsmanager.us-east-2.amazonaws.com  # Use the SecretsManager in your region.
