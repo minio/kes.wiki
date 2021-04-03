@@ -147,7 +147,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        identities:
        - ${APP_IDENTITY}
 
-   keys:
+   keystore:
      gemalto:
        keysecure:
          endpoint: ""  # The REST API endpoint of your KeySecure instance - e.g. https://127.0.0.1
