@@ -67,7 +67,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        identities:
        - ${MINIO_IDENTITY}
    
-   keys:
+   keystore:
      fs:
        path: ./keys # Choose a location for your secret keys
    ```
