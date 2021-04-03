@@ -10,6 +10,7 @@ helps you finding the right knob to tweak for your use case.
        - [**Cache**](#cache-configuration)
        - [**Logging**](#logging-configuration)
        - [**Policy**](#policy-configuration)
+       - [**Keys**](#key-configuration)
        - [**KMS**](#kms-configuration)
 
 ## KES Client
@@ -252,6 +253,22 @@ policy:
 Note that the server will not fail if an environment variable is not present
 or not a "valid" identity. It's your responsibility to ensure that all env.
 variables are set to the expected values before starting the server.
+
+#### Key Configuration
+
+In the key configuration section you can declare cryptographic keys that should
+exist *before* the KES server starts accepting requests. It allows to create keys
+in a declarative way:
+
+```yaml
+keys:
+  - name: "my-key"
+  - name: "my-key-2"
+```
+
+When starting a KES server, it will make sure that the specified keys exists. The KES
+server will try to create any non-existing key *before* it accepts client requests and
+will exit if it fails to create a key.
 
 #### KMS Configuration
 
