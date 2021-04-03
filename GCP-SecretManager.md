@@ -91,7 +91,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        identities:
        - ${APP_IDENTITY}
    
-   keys:
+   keystore:
      gcp:
        secretmanager:
          project_id: "<your-project-id>"                  # Use your GCP project ID
