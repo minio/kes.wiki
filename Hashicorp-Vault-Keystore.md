@@ -224,7 +224,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        identities:
        - ${APP_IDENTITY}
 
-   keys:
+   keystore:
      vault:
        endpoint: https://127.0.0.1:8200
        approle:
