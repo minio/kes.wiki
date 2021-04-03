@@ -80,8 +80,6 @@ kes log trace
 
 ### Prometheus
 
-***Note that Prometheus v2.21.0 and newer have disabled HTTP/2 temporarily. Therefore, only Prometheus v2.20.1 and older can be used at the moment.*** 
-
 A KES server provides a [`metrics`](https://github.com/minio/kes/wiki/Server-API#metrics) API endpoint that
 exposes various server statistics - like how many client requests succeeded - in the [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/). Therefore, one or multiple KES servers can be monitored by a Prometheus server.
 
@@ -134,4 +132,6 @@ Once the KES server and the Prometheus server has been started, Prometheus shoul
 | `kes_http_request_success` | Counter   | Total number of requests that succeeded with the 200 OK HTTP status code |
 | `kes_http_request_error`   | Counter   | Total number of requests that failed with an 4xx HTTP status code        |
 | `kes_http_request_failure` | Counter   | Total number of requests that failed with an 5xx HTTP status code        |
+| `kes_http_request_active`  | Gauge     | Number of currently active requests that aren't finished, yet            |
 | `kes_http_response_time`   | Histogram | Histogram of the request-response latency in seconds                     |
+| `kes_system_up_time`       | Counter   | Time the KES server has been up and running in seconds                   |
