@@ -60,7 +60,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        identities:
        - ${APP_IDENTITY}
    
-   keys:
+   keystore:
      fs:
        path: ./keys # Choose a directory for the secret keys
    ```
