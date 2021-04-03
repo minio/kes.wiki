@@ -267,7 +267,7 @@ because all master keys will be gone once you restart the server.
 To create a persistent testing or development setup , specify a filesystem key store
 in the config file: 
 ```yaml
-keys:
+keystore:
   fs:
     path: ./keys # The key store directory. Keys will be created inside ./keys/
 ```
