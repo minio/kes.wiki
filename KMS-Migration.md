@@ -131,7 +131,7 @@ Instead of overwriting existing keys at the target KMS, you can also merge the s
 target using `--merge` flag. Note that `--merge` only migrates master keys that don't exist at the
 target KMS. However, if two keys (one at the source and one at the target KMS) have the same name
 but different values then `--merge` will **not** migrate the key. Therefore, `--merge` should only
-be used when repeating a migration attempt or when the doing the migration in batches using glob
+be used when repeating a migration attempt or when doing the migration in batches using glob
 patterns.
 
 If you are not sure how to do a migration or whether your migration plan is sound you can either
