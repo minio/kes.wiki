@@ -38,6 +38,8 @@ kes tool identity new root --key=root.key --cert=root.cert
 |                                           |                                                             |
 | [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                    |
 | [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                    |
+|                                           |                                                             |
+| [`/v1/metrics`](#Metrics)                 | Download a Prometheus metrics snapshot.                     |
 
 
 ## Version
@@ -526,4 +528,57 @@ $ curl \
 {"message":"2020/03/24 14:46:17 aws: the CMK 'ff8e2c25-b259-4f74-a001-c7b62d17e0a4' does not exist"}
 {"message":"2020/03/24 14:46:25 aws: the CMK '8fc17745-9647-4797-b170-afd8b52ed7c0' cannot be used for decryption"}
 ...
+```
+
+### Metrics 
+
+The **Metrics** endpoint returns a Prometheus metrics snapshot. It contains
+various server metrics - like number of currently active requests, total
+number of requests that succeeded resp. failed and a latency histogram. 
+
+| Method   | Path                         |
+|:--------:|:----------------------------:|
+| GET      | /v1/metrics                  |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/metrics' -k
+```
+
+#### Sample Response
+```
+# HELP kes_http_request_active Number of active requests that are not finished, yet.
+# TYPE kes_http_request_active gauge
+kes_http_request_active 0
+# HELP kes_http_request_error Number of request that failed due to some error. (HTTP 4xx status code)
+# TYPE kes_http_request_error counter
+kes_http_request_error 1046
+# HELP kes_http_request_failure Number of request that failed due to some internal failure. (HTTP 5xx status code)
+# TYPE kes_http_request_failure counter
+kes_http_request_failure 4
+# HELP kes_http_request_success Number of requests that have been served successfully.
+# TYPE kes_http_request_success counter
+kes_http_request_success 4.164792e+06
+# HELP kes_http_response_time Histogram of request response times spawning from 10ms to 10s.
+# TYPE kes_http_response_time histogram
+kes_http_response_time_bucket{le="0.01"} 4.126197e+06
+kes_http_response_time_bucket{le="0.05"} 4.153817e+06
+kes_http_response_time_bucket{le="0.1"} 4.15878e+06
+kes_http_response_time_bucket{le="0.25"} 4.164702e+06
+kes_http_response_time_bucket{le="0.5"} 4.165608e+06
+kes_http_response_time_bucket{le="1"} 4.165801e+06
+kes_http_response_time_bucket{le="1.5"} 4.165824e+06
+kes_http_response_time_bucket{le="3"} 4.165842e+06
+kes_http_response_time_bucket{le="5"} 4.165842e+06
+kes_http_response_time_bucket{le="10"} 4.165842e+06
+kes_http_response_time_bucket{le="+Inf"} 4.165842e+06
+kes_http_response_time_sum 5045.541408717845
+kes_http_response_time_count 4.165842e+06
+# HELP kes_system_up_time The time the server has been up and running in seconds.
+# TYPE kes_system_up_time gauge
+kes_system_up_time 668579.52
 ```
