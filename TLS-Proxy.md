@@ -95,30 +95,35 @@ server {
         
     location / {
        # The KES server endpoint.
-       grpc_pass             grpcs://localhost:7373;
+       proxy_pass            https://localhost:7373;
+       
+       # Disable response buffering. Nginx will forward any
+       # response sent by the KES server directly to the client
+       # instead of writing it into its cache first. 
+       proxy_buffering off;
 
        # This requires that the KES server presents a certificate
        # signed by a (public or internal) CA that is trusted by nginx.
        # For testing/development purposes you may set this to "grpc_ssl_verify off". 
-       grpc_ssl_verify       on;
+       proxy_ssl_verify       on;
 
        # KES requires TLSv1.3.
-       grpc_ssl_protocols    TLSv1.3;
+       proxy_ssl_protocols    TLSv1.3;
 
        # The nginx client certificate used to authenticate nginx
        # to the KES server. The identity of this certificate must be
        # included in the list of TLS proxies. See KES config file.
-       grpc_ssl_certificate       /path/to/the/nginx-client.cert;
+       proxy_ssl_certificate       /path/to/the/nginx-client.cert;
        # The nginx client private key used to authenticate nginx
        # to the KES server.
-       grpc_ssl_certificate_key   /path/to/the/nginx-client.key;
+       proxy_ssl_certificate_key   /path/to/the/nginx-client.key;
 
        # The header containing the forwarded certificate of the 
        # actual KES client. This value must match the corresponding
        # entry in the kes config file.
        # Nginx will replace $ssl_client_escaped_cert with the certificate
        # presented by the KES client.
-       grpc_set_header X-Tls-Client-Cert $ssl_client_escaped_cert;
+       proxy_set_header X-Tls-Client-Cert $ssl_client_escaped_cert;
     }
 }
 ```
