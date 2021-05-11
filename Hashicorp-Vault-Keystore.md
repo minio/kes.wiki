@@ -120,7 +120,7 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
 4. #### Enable Vault's K/V backend
    KES will store the secret keys at the Vault K/V backend.
    ```sh
-   vault secrets enable kv
+   vault secrets enable -version=1 kv
    ```
 5. #### Enable AppRole authentication
    KES supports Vault's AppRole authentication mechanism.
