@@ -207,7 +207,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    kes tool identity of app.cert
    ```
 4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
-   config file `server-config.yml`:
+   config file `server-config.yaml`:
    ```yaml
    address: 0.0.0.0:7373
    root:    disabled  # We disable the root identity since we don't need it in this guide 
@@ -235,7 +235,7 @@ For a production setup we highly recommend to use a certificate signed by CA
        status:
          ping: 10s
        tls:
-         ca: vault-tls.crt # Since we use self-signed certificates
+         ca: vault-tls.cert # Since we use self-signed certificates
    ```
    > Please use your AppRole credentials.
 
@@ -243,7 +243,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```sh
    export APP_IDENTITY=$(kes tool identity of app.cert)
    
-   kes server --mlock --config=server-config.yml --auth=off
+   kes server --mlock --config=server-config.yaml --auth=off
    ```
    > `--auth=off` is required since our root.cert and app.cert certificates are self-signed.  
    > The `--mlock` option is currently only available on Linux.
