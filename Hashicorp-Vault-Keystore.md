@@ -250,6 +250,7 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 6. In the previous window/tab we now can connect to the server by:
    ```sh
+   export KES_SERVER=https://127.0.0.1:7373
    export KES_CLIENT_CERT=app.cert
    export KES_CLIENT_KEY=app.key
    kes key create -k my-app-key
