@@ -48,8 +48,8 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```sh
    kes tool identity of minio.cert
    ```
-#### 3. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
-   config file `server-config.yml`:
+#### 3. Now we have defined all entities in our demo setup. 
+   Let's wire everything together by creating the config file `server-config.yml`:
    ```yaml
    address: 0.0.0.0:7373
    root:    disabled  # We disable the root identity since we don't need it in this guide 
