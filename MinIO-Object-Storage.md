@@ -109,8 +109,8 @@ export MINIO_KMS_KES_KEY_NAME=my-minio-key
 
 > The MinIO server uses `MINIO_KMS_KES_CERT_FILE` and `MINIO_KMS_KES_KEY_FILE` to
 > authenticate to KES - similar to the KES CLI above.
-> Further, we have to set `MINIO_KMS_KES_CA_PATH` since we use self-signed certificates.
-> If you use certificates issued by an internal CA you may want to set `MINIO_KMS_KES_CA_PATH`
+> Further, we have to set `MINIO_KMS_KES_CAPATH` since we use self-signed certificates.
+> If you use certificates issued by an internal CA you may want to set `MINIO_KMS_KES_CAPATH`
 > to the root certificate of your internal CA instead.
 
 #### 3. Start the MinIO server - for example:
