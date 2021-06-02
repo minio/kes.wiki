@@ -103,7 +103,7 @@ You can either download a [static binary](https://min.io/download) or follow the
 export MINIO_KMS_KES_ENDPOINT=https://127.0.0.1:7373
 export MINIO_KMS_KES_CERT_FILE=minio.cert
 export MINIO_KMS_KES_KEY_FILE=minio.key
-export MINIO_KMS_KES_CA_PATH=server.cert
+export MINIO_KMS_KES_CAPATH=server.cert
 export MINIO_KMS_KES_KEY_NAME=my-minio-key
 ```
 
