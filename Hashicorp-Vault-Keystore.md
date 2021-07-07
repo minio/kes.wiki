@@ -118,18 +118,24 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
    Once you have submitted enough valid key shares Vault will become unsealed and able to process requests.
 
 4. #### Enable Vault's K/V backend
-   KES will store the secret keys at the Vault K/V backend.
+   KES will store the secret keys at the Vault K/V backend. Vault provides two [different K/V engines](https://www.vaultproject.io/docs/secrets/kv): `v1` and `v2`.  
+   We recommend to use the K/V engine `v1`:
    ```sh
    vault secrets enable -version=1 kv
    ```
-   > Please note that the versioned K/V backend (v2) is not supported.
+   Since `v0.15.0`, KES also supports the K/V engine `v2`. It should only be used when the `v1` engine is not available.
+   ```sh
+   vault secrets enable -version=2 kv
+   ```
+   > Note that the Vault policy for KES depends on the chosen K/V engine version. The `v2` engine requires slightly different
+   > policy rules compared to the `v1` engine. For more information about `v1` vs. `v2` see: [Upgrading from v1](https://www.vaultproject.io/docs/secrets/kv/kv-v2#upgrading-from-version-1)
 5. #### Enable AppRole authentication
    KES supports Vault's AppRole authentication mechanism.
    ```sh
    vault auth enable approle
    ```
 6. #### Create an access policy for the K/V engine
-   KES will use an AppRole ID that has the following policy permissions.
+   KES will use an AppRole ID that has the following policy permissions for K/V engine `v1`:
    ```hcl
    cat > kes-policy.hcl <<EOF
    path "kv/*" {
@@ -140,6 +146,21 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
    > If you don't want to create or delete keys using the KES server but want
    > to manage them directly using e.g. the Vault CLI (`vault kv --help`) you 
    > may use `capabilities = [ "read" ]` instead.
+
+   If you're using the K/V engine `v2` instead of `v1` the following policy permissions are required:
+   ```hcl
+   cat > kes-policy.hcl <<EOF
+   path "kv/data/*" {
+        capabilities = [ "create", "read" ]
+   }
+   path "kv/metadata/*" {
+        capabilities = [ "list", "delete" ]       
+   }
+   EOF
+   ```
+   > If you don't want to create or delete keys using the KES server but want
+   > to manage them directly using e.g. the Vault CLI (`vault kv --help`) you 
+   > may use `capabilities = [ "read" ]` and `capabilities = [ "list" ]` instead.
 
    Then we upload the policy to Vault:
    ```sh
