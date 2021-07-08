@@ -168,17 +168,17 @@ name - e.g. `my-policy`.
 ```yaml
 policy:
   my-policy:
-    paths:
+    allow:
     - /v1/key/create/my-key
     - /v1/key/generate/my-key
     - /v1/key/decrypt/my-key
   admin-policy:
-    paths:
+    allow:
     - /v1/log/audit/trace
     - /v1/key/delete/my-key
     - /v1/policy/read/my-policy
 ```
-A policy explicitly allows API operations via its API paths. Each path is a
+A policy explicitly allows API operations via its API allow / deny rules. Each rule is a
 [`glob`](https://en.wikipedia.org/wiki/Glob_(programming)) pattern and a
 client request has to match at least one pattern. Otherwise, the server will
 reject the request.
@@ -200,7 +200,7 @@ adjust the `my-policy` policy as following:
 ```yaml
 policy:
   my-policy:
-    paths:
+    allow:
     - /v1/key/create/my-key*
     - /v1/key/generate/my-key*
     - /v1/key/decrypt/my-key*
@@ -241,7 +241,7 @@ the referenced environment variable on startup.
 ```yaml
 policy:
   my-policy:
-    paths:
+    allow:
     - /v1/key/create/my-key
     - /v1/key/generate/my-key
     - /v1/key/decrypt/my-key
