@@ -97,7 +97,7 @@ kes tool identity of prometheus.crt
 Now, we have to add a policy to the KES server config file that grants Prometheus access to the metrics API endpoint:
 ```yaml
 policy:
-  paths:
+  allow:
   - /v1/metrics
   identities:
   - df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258
