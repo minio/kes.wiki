@@ -53,7 +53,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    
    policy:
      my-app: 
-       paths:
+       allow:
        - /v1/key/create/app-key*
        - /v1/key/generate/app-key*
        - /v1/key/decrypt/app-key*
