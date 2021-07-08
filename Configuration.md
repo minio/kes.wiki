@@ -225,6 +225,29 @@ Note that a glob wildcard (`*` or `?`) only applies to the current path segment.
 key names - which is not really useful. The later will allow arbitrary key API operations for arbitrary
 keys.
 
+In addition to `allow` rules, a policy can also specify explicit `deny` rules.
+```yaml
+policy:
+  my-policy:
+    allow:
+    - /v1/key/create/my-key*
+    - /v1/key/generate/my-key*
+    - /v1/key/decrypt/my-key*
+    - /v1/key/delete/my-key
+    deny:
+    - /v1/key/create/my-key-internal*
+    - /v1/key/generate/my-key-internal*
+    - /v1/key/decrypt/my-key-internal*
+```
+
+`Deny` rules take precedence over `allow` rules. So, the KES server will evaluate all `deny` rules first.
+If any `deny` rule matches the request then the request will be rejected. Otherwise, if any `allow` rule
+matches the request then the request will be accepted. If no `allow` matches the received request then
+the request will be rejected.
+
+So, explicit `deny` rules are only necessary if you want to specify fine-grain access control rules. For example
+a client should be able to use various keys - except one particular key that you want to exclude.
+
 You can find a comprehensive list of server APIs [here](https://github.com/minio/kes/wiki/Server-API).
 
 ***
