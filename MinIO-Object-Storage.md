@@ -60,7 +60,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    
    policy:
      my-app:
-       paths:
+       allow:
        - /v1/key/create/my-minio-key
        - /v1/key/generate/my-minio-key
        - /v1/key/decrypt/my-minio-key
