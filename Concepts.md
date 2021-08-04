@@ -171,8 +171,8 @@ Further, `my-policy` contains a deny rule that prevents any key API operation (`
 with a name prefix `my-key-internal`. So, for example `/v1/key/create/my-key-internal`, `/v1/key/generate/my-key-internal`
 and `/v1/key/generate/my-key-internal2` would all be rejected.
 
-For more information about policies and more examples refer to: https://github.com/minio/kes/wiki/Configuration#policy-configuration
-For a comprehensive overview over the KES server APIs refer to: https://github.com/minio/kes/wiki/Server-API#api-overview
+For more information about policies and more examples refer to: [Policy Configuration](https://github.com/minio/kes/wiki/Configuration#policy-configuration)  
+For a comprehensive overview over the KES server APIs refer to: [Server API](https://github.com/minio/kes/wiki/Server-API#api-overview)
 
 #### Policy-Identity Relation
 
