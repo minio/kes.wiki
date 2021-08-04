@@ -164,7 +164,7 @@ A client (with sufficient permissions) can subscribe to the audit or error log a
 
 In the policy configuration section you define policies and identity-based access control rules.
 The policy section can contain arbitrary many policy definitions. Each policy must have an unique
-name - e.g. `my-policy`.
+name - e.g. `my-policy`. Let's take a look at an example policy:
 ```yaml
 policy:
   my-policy:
@@ -172,20 +172,29 @@ policy:
     - /v1/key/create/my-key
     - /v1/key/generate/my-key
     - /v1/key/decrypt/my-key
-  admin-policy:
-    allow:
-    - /v1/log/audit/trace
-    - /v1/key/delete/my-key
-    - /v1/policy/read/my-policy
+    deny:
+    - /v1/key/*/my-key-internal
 ```
-A policy explicitly allows API operations via its API allow / deny rules. Each rule is a
-[`glob`](https://en.wikipedia.org/wiki/Glob_(programming)) pattern and a
-client request has to match at least one pattern. Otherwise, the server will
-reject the request.
 
-For example, the `my-policy` policy grants access to the `/v1/key` API. In particular, it allows three
-operations: `create`, `generate` and `decrypt`. However, only the key `my-key` can be used. Therefore,
-the `my-policy` policy has the following semantics:
+A policy explicitly allows API operations via its API allow / deny rules. Each rule is a
+[`glob`](https://en.wikipedia.org/wiki/Glob_(programming)) pattern and a client request
+has to match **at least one** allow and **no** deny pattern. Otherwise, the server will
+reject the request. 
+
+A KES server will evaluate a policy as following:
+ 1. Evaluate all deny patterns. If any deny pattern matches then reject the request with
+    a `prohibited by policy` error. 
+ 2. Evaluate all allow patterns. If at least one allow pattern matches then KES will accept
+    the request.
+ 3. Reject the request with the same `prohibited by policy` error since no allow rule matches.
+
+So, it's not necessary to deny specific API operations in general. Instead, deny rules should
+only be used for fine-grain access control. Any API operation that is not explicitly allowed
+will be denied by default. Further, notice that deny rules take precedence over allow rules. 
+
+Looking at the `my-policy` policy again, it grants access to the `/v1/key` API. In particular,
+it allows three operations: `create`, `generate` and `decrypt`. However, only the key `my-key`
+can be used. Therefore, the `my-policy` policy has the following semantics:
 |         Request              |  Response  |                          Reason                            |
 |:-----------------------------|:----------:|:-----------------------------------------------------------|
 | `/v1/key/create/my-key`      |      ✓     | Request path matches 1st policy path                       |
@@ -205,48 +214,31 @@ policy:
     - /v1/key/generate/my-key*
     - /v1/key/decrypt/my-key*
     - /v1/key/delete/my-key
+    deny:
+    - /v1/key/*/my-key-internal
 ```
 Now, the `my-policy` policy would have the following semantics:
-|         Request              |  Response  |                          Reason                            |
-|:-----------------------------|:----------:|:-----------------------------------------------------------|
-| `/v1/key/create/my-key`      |      ✓     | Request path matches 1st policy path                       |
-| `/v1/key/generate/my-key`    |      ✓     | Request path matches 2nd policy path                       |
-| `/v1/key/create/my-key2`     |      ✓     | Request path matches 1st policy path                       |
-| `/v1/key/delete/my-key`      |      ✓     | Request path matches 4th policy path                       |
-| `/v1/key/delete/my-key2`     |      ✗     | `delete/my-key2` does not match `delete/my-key` (No `*`)   |
+|         Request                   |  Response  |                          Reason                                |
+|:----------------------------------|:----------:|:---------------------------------------------------------------|
+| `/v1/key/create/my-key`           |      ✓     | Request path matches 1st policy path                           |
+| `/v1/key/generate/my-key`         |      ✓     | Request path matches 2nd policy path                           |
+| `/v1/key/create/my-key2`          |      ✓     | Request path matches 1st policy path                           |
+| `/v1/key/delete/my-key`           |      ✓     | Request path matches 4th policy path                           |
+| `/v1/key/delete/my-key2`          |      ✗     | `delete/my-key2` does not match `delete/my-key` (No `*`)       |
+| `/v1/key/decrypt/my-key-internal` |      ✗     | `decrypt/my-key-internal` is explicitly denied via a deny rule |
 
 By using glob patterns the policy is quite flexible but still easy to read for humans. For example:
  - `/v1/key/create/*`: Allow creating keys with arbitrary names.
  - `/v1/key/*/my-key`: Allow all key API operations (`create`, `generate`, ...) for the key `my-key`.
  - `/v1/key/*/*`: Allow all key API operations for arbitrary keys.
 
+For example, observe that the deny rule `/v1/key/*/my-key-internal` denies any API operation on the key
+`my-key-internal`.
+
 Note that a glob wildcard (`*` or `?`) only applies to the current path segment. So `/v1/key/*` and
-`/v1/key/*/*` are not the same. The first will allow arbitrary key API operations but only for empty
+`/v1/key/*/*` are not identical. The first will allow arbitrary key API operations but only for empty
 key names - which is not really useful. The later will allow arbitrary key API operations for arbitrary
 keys.
-
-In addition to `allow` rules, a policy can also specify explicit `deny` rules.
-```yaml
-policy:
-  my-policy:
-    allow:
-    - /v1/key/create/my-key*
-    - /v1/key/generate/my-key*
-    - /v1/key/decrypt/my-key*
-    - /v1/key/delete/my-key
-    deny:
-    - /v1/key/create/my-key-internal*
-    - /v1/key/generate/my-key-internal*
-    - /v1/key/decrypt/my-key-internal*
-```
-
-`Deny` rules take precedence over `allow` rules. So, the KES server will evaluate all `deny` rules first.
-If any `deny` rule matches the request then the request will be rejected. Otherwise, if any `allow` rule
-matches the request then the request will be accepted. If no `allow` matches the received request then
-the request will be rejected.
-
-So, explicit `deny` rules are only necessary if you want to specify fine-grain access control rules. For example
-a client should be able to use various keys - except one particular key that you want to exclude.
 
 You can find a comprehensive list of server APIs [here](https://github.com/minio/kes/wiki/Server-API).
 
