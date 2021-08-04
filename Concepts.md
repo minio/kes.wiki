@@ -125,45 +125,54 @@ rejects the request.
 
 ### Policies
 
-The KES server policies define whether a client request is allowed to perform a specific operation - e.g.
-creating a secret key. Overall, KES uses policy definitions that are designed to be human-readable and easy
+The KES server policies define whether a client request is allowed. A policy contains a set
+of allow and deny rules defining which API operations on which resources are allowed resp. explicitly
+denied. Overall, KES uses policy definitions that are designed to be human-readable and easy
 to reason about rather then providing the most flexibility.
 
-A policy consists of a set of [glob](https://en.wikipedia.org/wiki/Glob_(programming)) patterns.
+In general, policy patterns have the following format:
+```
+/<API-version>/<API>/<operation>/[<argument0>/<argument1>/...]>
+```
 For example:
-```toml
-my-policy = [
-  # You can create the "my-app-key" and generate & decrypt data-encryption keys using the "my-app-key" key.
-  "/v1/key/create/my-app-key",
-  "/v1/key/generate/my-app-key",
-  "/v1/key/decrypt/my-app-key",
-
-  # You can decrypt data encrypted with any key name that matches "shared-keys-*" - for example:
-  # "shared-key-1" or "shared-key-user-XY".
-  "/v1/key/decrypt/shared-key-*",
-
-  # You can generate & decrypt data-encryption keys encrypted with any key name that matches
-  # "shared-key-" and one (single-digit) number, for example: "user-key-5" but not "user-key-12".
-  "/v1/key/generate/user-key-[0-9]",
-  "/v1/key/decrypt/user-key-[0-9]",
-]
+```
+/v1/key/create/my-key
+ │   │     │      │
+ └─┐ └───┐ └────┐ └──────┐
+   │     │      │        │
+Version API Operation Argument
 ```
 
-In general, a policy pattern has the following form:
-```
-<API-version>/<API>/<operation>/[<argument0>/<argument1>/...]>
+Each allow/deny rule is specified as [glob](https://en.wikipedia.org/wiki/Glob_(programming)) pattern.
+So, a single rule can match an entire class of requests. Let's take a look at an example policy:
+```yaml
+policy:
+  my-policy:
+    allow:
+    - /v1/metrics
+    - /v1/key/create/my-key
+    - /v1/key/generate/my-key*
+    - /v1/key/decrypt/my-key*
+    deny:
+    - /v1/key/*/my-key-internal*
 ```
 
-However, a glob wildcard can not only be part of the argument(s) but can appear in any path segment. For example:
-```toml
-my-policy = [ 
-  # This pattern allows any v1 Key-API operation - e.g. create, delete, decrypt, ... - for the
-  # "my-app-key" key. 
-  "/v1/key/*/my-app-key" 
-]
-```
-> Please note that non-argument wildcards may implicitly grant access to future functionality e.g. new APIs.
-> Therefore, it requires careful evaluation whether such wildcards are appropriate in your scenario.
+The `my-policy` contains four allow rules and one deny rule. A KES server will evaluate a policy as following:
+ 1. Evaluate all deny patterns. If any deny pattern matches then reject the request with a `prohibited by policy` error.
+ 2. Evaluate all allow patterns. If at least one allow pattern matches then KES will accept the request.
+ 3. Reject the request with the same `prohibited by policy` error since no allow rule matches.
+
+In case of the `my-policy`, KES will allow creating a key named `my-key` but trying to create a key named `my-key2`
+will fail since no allow rule matches `/v1/key/create/my-key2`. However, generating new data encryption keys (DEKs)
+as well as decrypting encrypted (DEKs) using any key with a name prefix `my-key` is allowed. For example, both,
+`/v1/key/generate/my-key` and `/v1/key/generate/my-key2` would be allowed.
+
+Further, `my-policy` contains a deny rule that prevents any key API operation (`key/*/`) for all resources (i.e. keys)
+with a name prefix `my-key-internal`. So, for example `/v1/key/create/my-key-internal`, `/v1/key/generate/my-key-internal`
+and `/v1/key/generate/my-key-internal2` would all be rejected.
+
+For more information about policies and more examples refer to: https://github.com/minio/kes/wiki/Configuration#policy-configuration
+For a comprehensive overview over the KES server APIs refer to: https://github.com/minio/kes/wiki/Server-API#api-overview
 
 #### Policy-Identity Relation
 
