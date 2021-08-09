@@ -3,7 +3,7 @@
 This guide shows how to setup a KES server that uses Azure KeyVault as a persistent key store:
 
 1. [**Azure KeyVault Configuration**](#azure-keyvault)
-2. [**KES Server Setup**](kes-server-setup)
+2. [**KES Server Setup**](#kes-server-setup)
 
 ```
                          ╔══════════════════════════════════════════════╗
