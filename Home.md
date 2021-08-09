@@ -19,6 +19,7 @@ works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
  - **[Thales CipherTrust Manager / Gemalto KeySecure](https://github.com/minio/kes/wiki/Gemalto-KeySecure)**
  - **[AWS SecretsManager](https://github.com/minio/kes/wiki/AWS-SecretsManager)**
  - **[GCP SecretManager](https://github.com/minio/kes/wiki/GCP-SecretManager)**
+ - **[Azure KeyVault](https://github.com/minio/kes/wiki/Azure-KeyVault)**
  - **[Filesystem](https://github.com/minio/kes/wiki/Filesystem-Keystore)**
 
 ## API Documentation
