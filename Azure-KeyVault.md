@@ -69,6 +69,9 @@ At this point you should have the following information about your Azure applica
 ***
 
 Now, we have to configure Azure KeyVault to configure which KeyVault API operations our external application, i.e. KES, can perform.
+
+#### 4. Add a new KeyVault policy
+
 First, navigate to the `Access policies` tab of your KeyVault instance and add a new access policy:
 
 ![Step 7](https://raw.githubusercontent.com/wiki/minio/kes/images/azure-keyvault-step7.png)
