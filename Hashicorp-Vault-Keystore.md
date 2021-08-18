@@ -333,7 +333,7 @@ following policy snippet in the policy section of your config:
 ```yaml
 policy:    
   my-app: 
-    paths:
+    allow:
     - /v1/key/create/my-app*
     - /v1/key/delete/my-app*
 ```
@@ -341,7 +341,7 @@ Similarly, you can e.g. only allow creating **but not** deleting secret keys tha
 ```yaml
 policy:    
   my-app: 
-    paths:
+    allow:
     - /v1/key/create/my-app*
 ```
 
