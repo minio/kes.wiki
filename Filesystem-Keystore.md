@@ -1,4 +1,6 @@
 This guide shows how to setup a KES server that uses the filesystem as persistent key store.
+A plain filesystem does not provide any protection for the stored keys. It should only be used
+for testing purposes.
 
 ```
                          ╔══════════════════════════════════════════╗
