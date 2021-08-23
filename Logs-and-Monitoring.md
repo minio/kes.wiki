@@ -134,4 +134,6 @@ Once the KES server and the Prometheus server has been started, Prometheus shoul
 | `kes_http_request_failure` | Counter   | Total number of requests that failed with an 5xx HTTP status code        |
 | `kes_http_request_active`  | Gauge     | Number of currently active requests that aren't finished, yet            |
 | `kes_http_response_time`   | Histogram | Histogram of the request-response latency in seconds                     |
+| `kes_log_audit_events`     | Counter   | Number of the audit log events since the last restart                    |
+| `kes_log_error_events`     | Counter   | Number of the error log events since the last restart                    |
 | `kes_system_up_time`       | Counter   | Time the KES server has been up and running in seconds                   |
