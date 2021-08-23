@@ -84,30 +84,42 @@ $ curl \
 
 #### Sample Response
 ```
+# HELP kes_http_request_active Number of active requests that are not finished, yet.
+# TYPE kes_http_request_active gauge
+kes_http_request_active 0
 # HELP kes_http_request_error Number of request that failed due to some error. (HTTP 4xx status code)
 # TYPE kes_http_request_error counter
-kes_http_request_error 1
+kes_http_request_error 22462
 # HELP kes_http_request_failure Number of request that failed due to some internal failure. (HTTP 5xx status code)
 # TYPE kes_http_request_failure counter
 kes_http_request_failure 0
 # HELP kes_http_request_success Number of requests that have been served successfully.
 # TYPE kes_http_request_success counter
-kes_http_request_success 5
+kes_http_request_success 2.277925e+06
 # HELP kes_http_response_time Histogram of request response times spawning from 10ms to 10s.
 # TYPE kes_http_response_time histogram
-kes_http_response_time_bucket{le="0.01"} 6
-kes_http_response_time_bucket{le="0.05"} 6
-kes_http_response_time_bucket{le="0.1"} 6
-kes_http_response_time_bucket{le="0.25"} 6
-kes_http_response_time_bucket{le="0.5"} 6
-kes_http_response_time_bucket{le="1"} 6
-kes_http_response_time_bucket{le="1.5"} 6
-kes_http_response_time_bucket{le="3"} 6
-kes_http_response_time_bucket{le="5"} 6
-kes_http_response_time_bucket{le="10"} 6
-kes_http_response_time_bucket{le="+Inf"} 6
-kes_http_response_time_sum 0.000371124
-kes_http_response_time_count 6
+kes_http_response_time_bucket{le="0.01"} 2.279745e+06
+kes_http_response_time_bucket{le="0.05"} 2.291429e+06
+kes_http_response_time_bucket{le="0.1"} 2.29555e+06
+kes_http_response_time_bucket{le="0.25"} 2.299088e+06
+kes_http_response_time_bucket{le="0.5"} 2.299715e+06
+kes_http_response_time_bucket{le="1"} 2.300182e+06
+kes_http_response_time_bucket{le="1.5"} 2.300256e+06
+kes_http_response_time_bucket{le="3"} 2.300329e+06
+kes_http_response_time_bucket{le="5"} 2.300364e+06
+kes_http_response_time_bucket{le="10"} 2.300383e+06
+kes_http_response_time_bucket{le="+Inf"} 2.300387e+06
+kes_http_response_time_sum 3503.8908393496145
+kes_http_response_time_count 2.300387e+06
+# HELP kes_log_audit_events Number of audit log events written to the audit log targets.
+# TYPE kes_log_audit_events counter
+kes_log_audit_events 2.300387e+06
+# HELP kes_log_error_events Number of error log events written to the error log targets.
+# TYPE kes_log_error_events counter
+kes_log_error_events 59
+# HELP kes_system_up_time The time the server has been up and running in seconds.
+# TYPE kes_system_up_time gauge
+kes_system_up_time 837876.75
 ```
 
 ## Status
