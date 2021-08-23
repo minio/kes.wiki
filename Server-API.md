@@ -18,6 +18,7 @@ kes tool identity new root --key=root.key --cert=root.cert
 |:------------------------------------------|:------------------------------------------------------------|
 | [`/version`](#Version)                    | Get version information.                                    |
 | [`/v1/metrics`](#Metrics)                 | Get server metrics in the Prometheus exposition format.     |
+| [`/v1/status`](#Status)                   | Get server status information                               |
 |                                           |                                                             |
 | [`/v1/key/create`](#Create-Key)           | Create a new cryptographic key.                             |
 | [`/v1/key/import`](#Import-Key)           | Import a cryptographic key.                                 |
