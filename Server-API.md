@@ -109,6 +109,41 @@ kes_http_response_time_sum 0.000371124
 kes_http_response_time_count 6
 ```
 
+## Status
+
+The **Status** endpoint returns the current status of the KES server. It returns 200 OK and a JSON document
+that describes status-related server information, like its uptime, if the KES server is up and ready to serve
+requests.
+
+| Method   | Path                     |
+|:--------:|:------------------------:|
+| GET      | /v1/status               |
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/status' -k
+```
+#### Sample Response
+```json
+{
+  "version": "0.16.1",
+  "uptime": 27000000000,
+  "certificate": {
+    "expiry": 2591930000000000,
+    "dns": [
+      "localhost"
+    ],
+    "ip": [
+      "127.0.0.1"
+    ]
+  }
+}
+```
+
 ## Key API
 
 ### Create Key
