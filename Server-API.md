@@ -167,7 +167,7 @@ anymore, and therefore, is lost.*
 $ curl \
     --key root.key \
     --cert root.cert \
-    --request POST \
+    --request DELETE \
     'https://127.0.0.1:7373/v1/key/delete/my-key' -k
 ```
 
