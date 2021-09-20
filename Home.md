@@ -33,3 +33,4 @@ works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
  - **[TLS Proxies](https://github.com/minio/kes/wiki/TLS-Proxy)**
  - **[Logs & Monitoring](https://github.com/minio/kes/wiki/Logs-and-Monitoring)**
  - **[Migration](https://github.com/minio/kes/wiki/KMS-Migration)**
+ - **[Systemd](https://github.com/minio/kes/wiki/Systemd)**
