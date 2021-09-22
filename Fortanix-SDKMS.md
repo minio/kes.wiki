@@ -2,7 +2,7 @@
 
 This guide shows how to setup a KES server that uses Fortanix SDKMS as a persistent and secure key store:
 
-1. [**Fortanix SDKMS Configuration**]#fortanix-sdkms)
+1. [**Fortanix SDKMS Configuration**](#fortanix-sdkms)
 2. [**KES Server Setup**](#kes-server-setup)
 
 ```
