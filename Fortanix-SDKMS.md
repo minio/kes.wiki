@@ -15,23 +15,23 @@ This guide shows how to setup a KES server that uses Fortanix SDKMS as a persist
 First, register a new application that can authenticate and communicate to the Fortanix SDKMS instance.
 Therefore, go to the ` Apps` section in the Fortanix SDKMS UI.
 
-![Step 1]()
+![Step 1](https://raw.githubusercontent.com/wiki/minio/kes/images/fortanix-sdkms-step1.png)
 
 Now, give the application a descriptive name - e.g. `KES`, select `REST` as integration and choose `API Key` as authentication method.
 
-![Step 2]()
+![Step 2](https://raw.githubusercontent.com/wiki/minio/kes/images/fortanix-sdkms-step2.png)
 
 #### 2. Assign Group
 
 Next, assign the application a group. This group will be the default group of the application. Newly created keys will belong to this
 group unless an explicit group ID is specified in the KES configuration file.
 
-![Step 3]()
+![Step 3](https://raw.githubusercontent.com/wiki/minio/kes/images/fortanix-sdkms-step3.png)
 
 Finally, create the application and copy the applications API key. This key is the access credential to talk to Fortanix SDKMS as the
 application.
 
-![Step 4]()
+![Step 4](https://raw.githubusercontent.com/wiki/minio/kes/images/fortanix-sdkms-step4.png)
 
 ***
 
