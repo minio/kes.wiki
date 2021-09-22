@@ -40,14 +40,14 @@ application.
 
 ***
 
-### KES Server setup
+### 2 KES Server setup
 
 First, we need to generate a TLS private key and certificate for our KES server.
 A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
 For a production setup we highly recommend to use a certificate signed by CA
 (e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
 
-#### 1. Generate a TLS private key and certificate for the KES server.  
+#### 2.1 Generate a TLS private key and certificate for the KES server.  
 The following command will generate a new TLS private key `server.key` and
 a X.509 certificate `server.cert` that is self-signed and issued for the IP `127.0.0.1`
 and DNS name `localhost` (as SAN). You may want to customize the command to match your
@@ -63,7 +63,7 @@ setup.
 >    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
 > ```
 
-#### 2. Then, create private key and certificate for your application:
+#### 2.2 Then, create private key and certificate for your application:
 ```sh
 kes tool identity new --key=app.key --cert=app.cert app
 ```
@@ -71,7 +71,7 @@ You can compute the `app` identity via:
 ```sh
 kes tool identity of app.cert
 ```
-#### 3. Create Configuration file
+#### 2.3 Create Configuration file
 Now, we have defined all entities in our demo setup. Let's wire everything together by creating the
 config file `server-config.yml`:
 ```yaml
@@ -99,7 +99,7 @@ policy:
          key: "<your-api-key>" # Insert the application's API key      
    ```
 
-#### 4. Finally we can start a KES server in a new window/tab:  
+#### 2.4 Finally we can start a KES server in a new window/tab:  
 ```sh
 export APP_IDENTITY=$(kes tool identity of app.cert)
 
@@ -107,7 +107,7 @@ kes server --config=server-config.yml --auth=off
 ```
 > `--auth=off` is required since our root.cert and app.cert certificates are self-signed
 
-#### 5. In the previous window/tab we now can connect to the server by:
+#### 2.5 In the previous window/tab we now can connect to the server by:
 ```sh
 export KES_CLIENT_CERT=app.cert
 export KES_CLIENT_KEY=app.key
@@ -115,7 +115,7 @@ kes key create -k my-app-key
  ```
 > `-k` is required because we use self-signed certificates  
 
-#### 6. Finally, we can derive and decrypt data keys from the previously created `my-app-key`:
+#### 2.6 Finally, we can derive and decrypt data keys from the previously created `my-app-key`:
 ```sh
 kes key derive -k my-app-key
 {
