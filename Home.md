@@ -16,6 +16,7 @@ works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
 ## Guides
  - **[Configuration](https://github.com/minio/kes/wiki/Configuration)**
  - **[Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault-Keystore)**
+ - **[Fortanix SDKMS](https://github.com/minio/kes/wiki/Fortanix-SDKMS)**
  - **[Thales CipherTrust Manager / Gemalto KeySecure](https://github.com/minio/kes/wiki/Gemalto-KeySecure)**
  - **[AWS SecretsManager](https://github.com/minio/kes/wiki/AWS-SecretsManager)**
  - **[GCP SecretManager](https://github.com/minio/kes/wiki/GCP-SecretManager)**
