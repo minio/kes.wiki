@@ -1,5 +1,3 @@
-**Note that the Fortanix SDKMS support has not been released, yet. Support for Fortanix SDKMS will be available on the next release.**
-
 This guide shows how to setup a KES server that uses Fortanix SDKMS as a persistent and secure key store:
 
 1. [**Fortanix SDKMS Configuration**](#fortanix-sdkms)
