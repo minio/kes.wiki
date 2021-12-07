@@ -143,16 +143,11 @@ $ curl \
 #### Sample Response
 ```json
 {
-  "version": "0.16.1",
-  "uptime": 27000000000,
-  "certificate": {
-    "expiry": 2591930000000000,
-    "dns": [
-      "localhost"
-    ],
-    "ip": [
-      "127.0.0.1"
-    ]
+  "version": "0.17.1",
+  "uptime": 3000000000,
+  "kms": {
+    "state": "reachable",
+    "latency": 148000000
   }
 }
 ```
