@@ -43,7 +43,7 @@ kes tool identity new --key=root.key --cert=root.crt root
 ```
 The identity of the new `root.crt` can be displayed via:
 ```sh
-kes tool identity of root.key
+kes tool identity of root.crt
 
 Identity:  3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22
 ```
