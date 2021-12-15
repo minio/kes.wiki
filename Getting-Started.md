@@ -25,13 +25,13 @@ a X.509 certificate `server.cert` that is self-signed and issued for the IP `127
 and DNS name `localhost` (as SAN). You may want to customize the command to match your
 setup.
  ```sh
-kes tool identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
+kes tool identity new --server --key server.key --cert server.crt --ip "127.0.0.1" --dns localhost
 ```
 > Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
 > ```
 > $ openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
 >
-> $ openssl req -new -x509 -days 30 -key server.key -out server.cert \
+> $ openssl req -new -x509 -days 30 -key server.key -out server.crt \
 >    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
 > ```
 
@@ -39,19 +39,38 @@ kes tool identity new --server --key server.key --cert server.cert --ip "127.0.0
 As the root identity we can perform any operation without having to worry about policies for now.
 A new identity can be created via:
 ```sh
-kes tool identity new --key=root.key --cert=root.cert root
+kes tool identity new --key=root.key --cert=root.crt root
+```
+The identity of the new `root.crt` can be displayed via:
+```sh
+kes tool identity of root.key
+
+Identity:  3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22
 ```
 
-#### 2.3 Start the KES server
+#### 2.3 Server configuration
+ 
+Here we use a minimal KES server configuration - `config.yml`- with an in-memory key store
+which will *not* persist keys:
+
+```yaml
+address: 0.0.0.0:7373
+
+admin:
+  # Insert the identity of your 'root.crt' here.
+  identity: 3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22
+
+tls:
+  key:  server.key
+  cert: server.crt
+```
+
+#### 2.4 Start the KES server
 Now, switch to a new terminal window and start the KES server:
 ```sh
-kes server \
-    --key=server.key \
-    --cert=server.cert \
-    --root=$(kes tool identity of root.cert) \
-    --auth=off
+kes server --config config.yml --auth off
 ```
-> `--auth=off` is required since our root.cert certificates is self-signed
+> `--auth=off` is required since our `root.crt` certificates is self-signed
 
 ![Server startup](https://raw.githubusercontent.com/wiki/minio/kes/images/KES-server-startup.png)
 
@@ -63,7 +82,7 @@ and then decrypt the data key ciphertext.
 Switch back to the previous terminal window to set the following environment variables:
 ```
 export KES_CLIENT_KEY=root.key
-export KES_CLIENT_CERT=root.cert
+export KES_CLIENT_CERT=root.crt
 ```
 
 #### 3.2 Create a new secret key
@@ -107,7 +126,7 @@ Commands:
     identity                 Assign policies to identities.
     tool                     Run specific key and identity management tools.
 
-Options:
-    -v, --version            Print version information
+    -v, --version            Print version information.
+    -u, --update             Update kes to latest release.
     -h, --help               Show this list of command line options.
 ```
