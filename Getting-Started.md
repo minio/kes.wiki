@@ -21,7 +21,7 @@ A KES server can only be run with TLS - since [secure-by-default](https://en.wik
 
 #### 2.1 Generate a TLS private key and certificate for the KES server.
 The following command will generate a new TLS private key `server.key` and
-a X.509 certificate `server.cert` that is self-signed and issued for the IP `127.0.0.1`
+a X.509 certificate `server.crt` that is self-signed and issued for the IP `127.0.0.1`
 and DNS name `localhost` (as SAN). You may want to customize the command to match your
 setup.
  ```sh
