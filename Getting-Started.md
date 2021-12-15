@@ -51,7 +51,7 @@ Identity:  3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22
 #### 2.3 Server configuration
  
 Here we use a minimal KES server configuration - `config.yml`- with an in-memory key store
-which will *not* persist keys:
+which will **not** persist keys:
 
 ```yaml
 address: 0.0.0.0:7373
