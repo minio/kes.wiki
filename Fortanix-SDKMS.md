@@ -74,11 +74,13 @@ Now, we have defined all entities in our demo setup. Let's wire everything toget
 config file `server-config.yml`:
 ```yaml
 address: 0.0.0.0:7373
-root:    disabled  # We disable the root identity since we don't need it in this guide 
+
+admin:
+  identity: disabled  # We disable the admin identity since we don't need it in this guide 
    
 tls:
-key : server.key
-cert: server.cert
+  key : server.key
+  cert: server.cert
    
 policy:
   my-app:
@@ -92,7 +94,7 @@ policy:
  keystore:
    fortanix:
      sdkms:
-       endpoint: "<your-fortanix-sdkms-endpoint"    # Use your Fortanix instance endpoint.
+       endpoint: "<your-fortanix-sdkms-endpoint>"    # Use your Fortanix instance endpoint.
        credentials:
          key: "<your-api-key>" # Insert the application's API key      
    ```
