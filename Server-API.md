@@ -305,10 +305,10 @@ In particular, the pattern `*` lists all keys.
 
 ```
 {
-   "name"         string
-   "created_at"   string    // optional, time (RFC 3339) with sub-second precision
-   "created_by"   string    // optional, KES identity
-   "error"        string    // optional
+   "name"      : string
+   "created_at": string    // optional, time (RFC 3339) with sub-second precision
+   "created_by": string    // optional, KES identity
+   "error"     : string    // optional
 }
 ```
 </details>
@@ -358,7 +358,7 @@ remember the ciphertext DEK and which key (`<name>`) was used.
 
 ```
 {
-   "context"  string    // optional, base64-encoded byte-string
+   "context": string    // optional, base64-encoded byte-string
 }
 ```
 </details>
@@ -367,8 +367,8 @@ remember the ciphertext DEK and which key (`<name>`) was used.
 
 ```
 {
-   "plaintext"   string    // base64-encoded byte-string
-   "ciphertext"  string    // base64-encoded byte-string
+   "plaintext" : string    // base64-encoded byte-string
+   "ciphertext": string    // base64-encoded byte-string
 }
 ```
 </details>
@@ -408,8 +408,8 @@ used for wrapping small data. For example another cryptographic key.
 
 ```
 {
-   "plaintext"  string    // base64-encoded byte string
-   "context"    string    // optional, base64-encoded byte-string
+   "plaintext": string    // base64-encoded byte string
+   "context"  : string    // optional, base64-encoded byte-string
 }
 ```
 </details>
@@ -418,7 +418,7 @@ used for wrapping small data. For example another cryptographic key.
 
 ```
 {
-   "ciphertext"  string    // base64-encoded byte-string
+   "ciphertext": string    // base64-encoded byte-string
 }
 ```
 </details>
@@ -456,8 +456,8 @@ plaintext if and only if the ciphertext is authentic and has been produced by th
 
 ```
 {
-   "ciphertext"  string    // base64-encoded byte string
-   "context"     string    // optional, base64-encoded byte-string
+   "ciphertext": string    // base64-encoded byte string
+   "context"   : string    // optional, base64-encoded byte-string
 }
 ```
 </details>
@@ -466,7 +466,7 @@ plaintext if and only if the ciphertext is authentic and has been produced by th
 
 ```
 {
-   "plaintext"  string    // base64-encoded byte-string
+   "plaintext": string    // base64-encoded byte-string
 }
 ```
 </details>
@@ -512,7 +512,7 @@ an identity cannot assign a policy to itself.
 
 ```
 {
-   "identity"  string    // KES identity
+   "identity": string    // KES identity
 }
 ```
 </details>
@@ -544,8 +544,8 @@ Create or update a policy at the KES server.
 
 ```
 {
-   "allow"  array:string    // optional
-   "deny"   array:string    // optional
+   "allow": [string]   // optional
+   "deny" : [string]   // optional
 }
 ```
 </details>
@@ -575,8 +575,8 @@ Get a policy from the KES server.
 
 ```
 {
-   "allow"   array:string  // optional
-   "deny"    array:string  // optional
+   "allow": [string]   // optional
+   "deny" : [string]   // optional
 }
 ```
 </details>
@@ -617,14 +617,13 @@ In particular, the pattern `*` lists all policy metadata.
 
 ```
 {
-   "name"         string
-   "created_at"   string    // optional, time (RFC 3339) with sub-second precision
-   "created_by"   string    // optional, KES identity
-   "error"        string    // optional
+   "name"      : string
+   "created_at": string    // optional, time (RFC 3339) with sub-second precision
+   "created_by": string    // optional, KES identity
+   "error"     : string    // optional
 }
 ```
 </details>
-
 
 <details><summary>Example</summary>
 
@@ -687,6 +686,19 @@ $ curl \
 List all identity metadata hat match the specified pattern.
 In particular, the pattern `*` lists all identity metadata.
 
+<details><summary>Response Type</summary>
+
+```
+{
+   "identity"  : string    // KES identity
+   "policy"    : string
+   "created_at": string    // optional, time (RFC 3339) with sub-second precision
+   "created_by": string    // optional, KES identity
+   "error"     : string    // optional
+}
+```
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -747,6 +759,24 @@ $ curl \
 
 Connect to the KES server audit log such that all new audit events are streamed to the client.
 
+<details><summary>Response Type</summary>
+
+```
+{
+    "time"    : string
+    "request" : {
+        "path"    : string
+        "identity": string   // optional, KES identity
+        "ip"      : string   // optional, IPv4 or IPv6 address
+    }
+    "response": {
+        "code": number
+        "time": string
+    }
+}
+```
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -774,6 +804,15 @@ $ curl \
 
 
 Connect to the KES server error log such that all new error events are streamed to the client.
+
+<details><summary>Response Type</summary>
+
+```
+{
+    "message": string
+}
+```
+</details>
 
 <details><summary>Example</summary>
 
