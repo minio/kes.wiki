@@ -508,6 +508,16 @@ The assigned policy defines which API calls this identity can perform.
 It's not possible to assign a policy to the admin identity. Further,
 an identity cannot assign a policy to itself.
 
+<details><summary>Request Type</summary>
+
+```
+{
+   "identity"  string    // KES identity
+}
+```
+</details>
+
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -530,6 +540,16 @@ $ curl \
 
 Create or update a policy at the KES server.
 
+<details><summary>Request Type</summary>
+
+```
+{
+   "allow"  array:string    // optional
+   "deny"   array:string    // optional
+}
+```
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -550,6 +570,17 @@ $ curl \
 | `GET`    | `/v1/policy/read/<policy>`  |
 
 Get a policy from the KES server.
+
+<details><summary>Response Type</summary>
+
+```
+{
+   "allow"   array:string  // optional
+   "deny"    array:string  // optional
+}
+```
+</details>
+
 
 <details><summary>Example</summary>
 
@@ -581,6 +612,19 @@ $ curl \
 
 List all policy metadata that match the specified pattern.
 In particular, the pattern `*` lists all policy metadata.
+
+<details><summary>Response Type</summary>
+
+```
+{
+   "name"         string
+   "created_at"   string    // optional, time (RFC 3339) with sub-second precision
+   "created_by"   string    // optional, KES identity
+   "error"        string    // optional
+}
+```
+</details>
+
 
 <details><summary>Example</summary>
 
