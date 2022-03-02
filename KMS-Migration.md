@@ -27,7 +27,7 @@ it may be possible to do that manually with KMS-specific tooling we don't recomm
 migration by hand.
 
 Migrating the master keys is a very critical operation. Migrating individual keys by hand increases
-the risk of exposing or loosing a master key. Therefore, the KES CLI provides a migration tool:
+the risk of exposing or loosing a master key. Therefore, the KES CLI provides a migration command:
 ```
 $ kes migrate --help
 Usage:
