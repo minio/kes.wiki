@@ -29,30 +29,25 @@ migration by hand.
 Migrating the master keys is a very critical operation. Migrating individual keys by hand increases
 the risk of exposing or loosing a master key. Therefore, the KES CLI provides a migration tool:
 ```
-$ kes tool migrate --help
+$ kes migrate --help
 Usage:
-    kes tool migrate [options] [<pattern>]
+    kes migrate [options] [<pattern>]
 
 Options:
-    --from <PATH>          Path to the configuration file of the server that
-                           should be migrated
-    --to   <PATH>          Path to the configuration file of the server that
-                           is the migration target
+    --from <PATH>            Path to the KES config file of the migration source.
+    --to   <PATH>            Path to the KES config file of the migration target.
 
-    -f, --force            Migrate keys even if a key with the same name exists
-                           at the target. The existing keys will be deleted
+    -f, --force              Migrate keys even if a key with the same name exists
+                             at the target. The existing keys will be deleted.
 
-    --merge                Merge the source into the target by only migrating
-                           those keys that do not exist at the target
+    --merge                  Merge the source into the target by only migrating
+                             those keys that do not exist at the target.
 
-    -q, --quiet            Don't print migration progress and statistics.
-    -h, --help             Show list of command-line options
+    -q, --quiet              Do not print progress information.
+    -h, --help               Print command line options.
 
-Migrate keys from one KMS to another KMS. The KMS access credentials are
-taken from the KES config files specified via the --from and --to flags.
-
-Both, the source and target KMS, must be reachable from the machine 
-performing the migration.
+Examples:
+    $ kes migrate --from vault-config.yml --to aws-config.yml
 ```
 
 The `migrate` command supports migrating master keys from an arbitrary KMS instance
@@ -105,18 +100,18 @@ To minimize the risk of errors during the migration process the following best p
    migrate all keys, a subset of keys or just a single key. 
    - For migrating all master keys run the following command:
      ```
-     kes tool migrate --from <source.yml> --target <target.yml>
+     kes migrate --from <source.yml> --target <target.yml>
      ```
    - If you want to just migrate a subset of all master keys you can specify a [glob pattern](https://en.wikipedia.org/wiki/Glob_%28programming%29).
      Only master keys that match the pattern will be migrated:
      ```
-     kes tool migrate --from <source.yml> --target <target.yml> <pattern>
+     kes migrate --from <source.yml> --target <target.yml> <pattern>
      ```
      > For example: `kes tool migrate --from source.yml --target target.yml my-key*`
    
    - You can also migrate just a single master key by specifying the exact key name:
      ```
-     kes tool migrate --from <source.yml> --target <target.yml> <key-name>
+     kes migrate --from <source.yml> --target <target.yml> <key-name>
      ```
      > For example: `kes tool migrate --from source.yml --target target.yml my-master-key`
 
