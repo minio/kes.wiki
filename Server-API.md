@@ -13,16 +13,16 @@
 | [`/v1/key/generate`](#Generate-Key)       | Generate a new plain/encrypted data encryption key pair.    |
 | [`/v1/key/encrypt`](#Encrypt-Key)         | Encrypt a (small) plaintext with a key.                     |
 | [`/v1/key/decrypt`](#Decrypt-Key)         | Decrypt a (small) ciphertext with a key.                    |
-| [**Policy API**](#Assign-Policy)          |                                                             |
+| [**Policy API**](#Policy-API)             |                                                             |
 | [`/v1/policy/assign`](#Assign-Policy)     | Assign a policy to an identity.                             |
 | [`/v1/policy/write`](#Write-Policy)       | Create or overwrite a policy.                               |
 | [`/v1/policy/read`](#Read-Policy)         | Fetch a policy.                                             |
 | [`/v1/policy/list`](#List-Policy)         | List policies.                                              |
 | [`/v1/policy/delete`](#List-Policy)       | Delete a policy.                                            |
-| [**Identity API**](#List-Identity)        |                                                             |
+| [**Identity API**](#Identity-API)         |                                                             |
 | [`/v1/identity/list`](#List-Identity)     | List identities.                                            |
 | [`/v1/identity/delete`](#Delete-Identity) | Delete an identity.                                         |
-| [**Log API**](#Audit-Log)                 |                                                             |
+| [**Log API**](#Log-API)                   |                                                             |
 | [`/v1/log/audit`](#Audit-Log)             | Subscribe to the audit log.                                 |
 | [`/v1/log/error`](#Error-Log)             | Subscribe to the error log.                                 |
 
@@ -133,7 +133,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/status' -k
+    'https://play.min.io:7373/v1/status'
 ```
 #### Sample Response
 ```json
@@ -351,13 +351,20 @@ $ curl \
 
 ## Policy API
 
-### Write Policy
+### Assign Policy
 
-The **Write Policy** endpoint uploads a named policy to the KES server.
+| Method   | Path                                      |
+|:--------:|:-----------------------------------------:|
+| `POST`   | `/v1/policy/assign/<policy>`            |
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| POST     | /v1/policy/write/*:name*    |
+Assign a policy to an identity. An identity can have at most one policy
+while the same policy can be assigned to multiple identities.
+
+The assigned policy defines which API calls this identity can perform.
+It's not possible to assign a policy to the admin identity. Further,
+an identity cannot assign a policy to itself.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -365,19 +372,42 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request POST \
-    --data '{"paths":["/v1/key/generate/my-key","/v1/key/decrypt/my-key"]}' \
-    'https://127.0.0.1:7373/v1/policy/write/my-policy' -k
+    --data '{"identity":"a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f"}' \
+    'https://play.min.io:7373/v1/identity/assign/my-policy'
 ```
 
-***
+</details>
 
-### Read Policy
-
-The **Read Policy** endpoint downloads a named policy from the KES server.
+### Write Policy
 
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| GET      | /v1/policy/read/*:name*     |
+| `POST`   | `/v1/policy/write/<policy>` |
+
+Create or update a policy at the KES server.
+
+<details><summary>Example</summary>
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    --data '{"allow":["/v1/key/generate/my-key","/v1/key/decrypt/my-key"]}' \
+    'https://play.min.io:7373/v1/policy/write/my-policy'
+```
+</details>
+
+### Read Policy
+
+| Method   | Path                        |
+|:--------:|:---------------------------:|
+| `GET`    | `/v1/policy/read/<policy>`  |
+
+Get a policy from the KES server.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -385,29 +415,30 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/policy/read/my-policy' -k
+    'https://play.min.io:7373/v1/policy/read/my-policy'
 ```
 
 ### Sample Response
 ```json
 {
-  "paths": [
+  "allow": [
     "/v1/key/generate/my-key",
     "/v1/key/decrypt/my-key"
   ]
 }
 ```
-
-***
+</details>
 
 ### List Policy
 
-The **List Policy** endpoint lists all policy names that match the specified glob *pattern*.
-In particular, the pattern `*` lists all policies.
-
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| GET      | /v1/policy/list/*:pattern*     |
+| `GET`    | `/v1/policy/list/<pattern>` |
+
+List all policy metadata that match the specified pattern.
+In particular, the pattern `*` lists all policy metadata.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -415,27 +446,35 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/policy/list/*' -k
+    'https://play.min.io:7373/v1/policy/list/*'
 ```
 
 ### Sample Response
 ```json
-[
-  "my-policy"
-]
+{
+  "name": "my-policy",
+  "created_at": "2022-03-02T12:11:06.840267Z",
+  "created_by": "3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22"
+}
+{
+  "name": "my-policy2",
+  "created_at": "2022-03-02T12:12:10.181179Z",
+  "created_by": "3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22"
+}
 ```
-
-***
+</details>
 
 ### Delete Policy
 
-The **Delete Policy** endpoint deletes a named policy from KES server.
-All identities that have been assigned to this policy will lose all
-authorization privileges.  
+| Method   | Path                         |
+|:--------:|:----------------------------:|
+| `DELETE` | `/v1/policy/delete/<policy>` |
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| DELETE   | /v1/policy/delete/*:name*   |
+Delete a policy from KES server.
+
+All identities that have been assigned to this policy will lose all authorization privileges.  
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -443,36 +482,13 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request DELETE \
-    'https://127.0.0.1:7373/v1/policy/delete/my-policy' -k
+    'https://play.min.io:7373/v1/policy/delete/my-policy'
 ```
+</details>
 
 ***
 
 ## Identity API
-
-### Assign Identity
-
-The **Assign Identity** endpoint assigns a policy to an identity.
-An identity can have at most one policy but one policy can have
-arbitrary many identities.
-
-The policy assigned to an identity defines which API calls this identity can perform.
-However, an identity cannot assign a policy to itself.
-
-| Method   | Path                                      |
-|:--------:|:-----------------------------------------:|
-| POST     | /v1/identity/assign/*:policy*/*:identity* |
-
-#### Sample Request
-```bash
-$ curl \
-    --key root.key \
-    --cert root.cert \
-    --request POST \
-    'https://127.0.0.1:7373/v1/identity/assign/my-policy/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f' -k
-```
-
-***
 
 ### List Identity
 
