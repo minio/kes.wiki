@@ -29,9 +29,9 @@
 
 ## Version
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `GET`    | `/version`                  |
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `GET`    | `/version`                  | `application/json` |
 
 Get the KES server version information.
 
@@ -167,9 +167,9 @@ kes_system_up_time 837876.75
 
 ## Status
 
-| Method   | Path                     |
-|:--------:|:------------------------:|
-| `GET`    | `/v1/status`             |
+| Method   | Path                     | Content-Type       |
+|:--------:|:------------------------:|:------------------:|
+| `GET`    | `/v1/status`             | `application/json` |
 
 Get the current status of the KES server. It returns 200 OK and a JSON document that describes
 status-related server information, like its uptime, if the KES server is up and ready to serve
@@ -218,9 +218,9 @@ $ curl \
 
 ### Create Key
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `POST`   | `/v1/key/create/<name>`     |
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `POST`   | `/v1/key/create/<name>`     | `application/json` |
 
 Create a new cryptographic key.
 
@@ -240,9 +240,9 @@ $ curl \
 
 ### Import Key
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `POST`   | `/v1/key/import/<name>`     |
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `POST`   | `/v1/key/import/<name>`     | `application/json` |
 
 Import a cryptographic key into the KES server.
 
@@ -270,9 +270,9 @@ $ curl \
 
 ### Delete Key
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `DELETE` | `/v1/key/delete/<name>`     |
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `DELETE` | `/v1/key/delete/<name>`     | `application/json` |
 
 Delete a new cryptographic key.
 
@@ -294,9 +294,9 @@ $ curl \
 
 ### List Keys
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `GET`    | `/v1/key/list/<pattern>`    |
+| Method   | Path                        | Content-Type           |
+|:--------:|:---------------------------:|:----------------------:|
+| `GET`    | `/v1/key/list/<pattern>`    | `application/x-ndjson` |
 
 List all key names that match the specified pattern.
 In particular, the pattern `*` lists all keys.
@@ -340,9 +340,9 @@ $ curl \
 
 ### Generate Key
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `POST`   | `/v1/key/generate/<name>`   |
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `POST`   | `/v1/key/generate/<name>`   | `application/json` |
 
 Generate a new data encryption key (DEK). The DEK is a plaintext-ciphertext pair.
 The plaintext is randomly generated key that can be used for cryptographic operations.
@@ -396,9 +396,9 @@ $ curl \
 
 ### Encrypt Key
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `POST`   | `/v1/key/encrypt/<name>`    |
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `POST`   | `/v1/key/encrypt/<name>`    | `application/json` |
 
 Decrypts and authenticates a (small) plaintext with the cryptographic key.
 The plaintext must not exceed 1 MB. The **Encrypt Key** endpoint is mainly
@@ -445,9 +445,9 @@ $ curl \
 
 ### Decrypt Key
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `POST`   | `/v1/key/decrypt/<name>`    |
+| Method   | Path                        | Content-Type
+|:--------:|:---------------------------:|:------------------:|
+| `POST`   | `/v1/key/decrypt/<name>`    | `application/json` |
 
 Decrypt a ciphertext with the cryptographic key. It returns the corresponding
 plaintext if and only if the ciphertext is authentic and has been produced by the named key.
@@ -497,9 +497,9 @@ $ curl \
 
 ### Assign Policy
 
-| Method   | Path                                      |
-|:--------:|:-----------------------------------------:|
-| `POST`   | `/v1/policy/assign/<policy>`            |
+| Method   | Path                            | Content-Type       |
+|:--------:|:-------------------------------:|:------------------:|
+| `POST`   | `/v1/policy/assign/<policy>`    | `application/json` |
 
 Assign a policy to an identity. An identity can have at most one policy
 while the same policy can be assigned to multiple identities.
@@ -534,9 +534,9 @@ $ curl \
 
 ### Write Policy
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `POST`   | `/v1/policy/write/<policy>` |
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `POST`   | `/v1/policy/write/<policy>` | `application/json` |
 
 Create or update a policy at the KES server.
 
@@ -565,9 +565,9 @@ $ curl \
 
 ### Read Policy
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `GET`    | `/v1/policy/read/<policy>`  |
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `GET`    | `/v1/policy/read/<policy>`  | `application/json` |
 
 Get a policy from the KES server.
 
@@ -606,9 +606,9 @@ $ curl \
 
 ### List Policy
 
-| Method   | Path                        |
-|:--------:|:---------------------------:|
-| `GET`    | `/v1/policy/list/<pattern>` |
+| Method   | Path                        | Content-Type           |
+|:--------:|:---------------------------:|:----------------------:|
+| `GET`    | `/v1/policy/list/<pattern>` | `application/x-ndjson` |
 
 List all policy metadata that match the specified pattern.
 In particular, the pattern `*` lists all policy metadata.
@@ -653,9 +653,9 @@ $ curl \
 
 ### Delete Policy
 
-| Method   | Path                         |
-|:--------:|:----------------------------:|
-| `DELETE` | `/v1/policy/delete/<policy>` |
+| Method   | Path                         | Content-Type       |
+|:--------:|:----------------------------:|:------------------:|
+| `DELETE` | `/v1/policy/delete/<policy>` | `application/json` |
 
 Delete a policy from KES server.
 
@@ -679,9 +679,9 @@ $ curl \
 
 ### List Identity
 
-| Method   | Path                          |
-|:--------:|:-----------------------------:|
-| `GET`    | `/v1/identity/list/<pattern>` |
+| Method   | Path                          | Content-Type           |
+|:--------:|:-----------------------------:|:----------------------:|
+| `GET`    | `/v1/identity/list/<pattern>` | `application/x-ndjson` |
 
 List all identity metadata hat match the specified pattern.
 In particular, the pattern `*` lists all identity metadata.
@@ -727,9 +727,9 @@ $ curl \
 
 ### Delete Identity
 
-| Method   | Path                             |
-|:--------:|:--------------------------------:|
-| `DELETE` | `/v1/identity/delete/<identity>` |
+| Method   | Path                             | Content-Type       |
+|:--------:|:--------------------------------:|:------------------:|
+| `DELETE` | `/v1/identity/delete/<identity>` | `application/json` |
 
 Deletes an identity from the KES server.
 
@@ -753,9 +753,9 @@ $ curl \
 
 ### Audit Log
 
-| Method   | Path                         |
-|:--------:|:----------------------------:|
-| `GET`    | `/v1/log/audit`              |
+| Method   | Path                         | Content-Type           |
+|:--------:|:----------------------------:|:----------------------:|
+| `GET`    | `/v1/log/audit`              | `application/x-ndjson` |
 
 Connect to the KES server audit log such that all new audit events are streamed to the client.
 
@@ -798,9 +798,9 @@ $ curl \
 
 ### Error Log
 
-| Method   | Path                         |
-|:--------:|:----------------------------:|
-| `GET`    | `/v1/log/error`              |
+| Method   | Path                         | Content-Type           |
+|:--------:|:----------------------------:|:----------------------:|
+| `GET`    | `/v1/log/error`              | `application/x-ndjson` |
 
 
 Connect to the KES server error log such that all new error events are streamed to the client.
