@@ -1,25 +1,11 @@
-This API documentation assumes that there is a X.509 certificate `root.cert` (and the corresponding private key
-`root.key`) in your working directory. Further, it assumes that the KES server root identity matches:
-```bash
-kes tool identity of root.cert
-```
-
-If there is no such identity in your working directory you can create it via:
-```bash
-kes tool identity new root --key=root.key --cert=root.cert
-```
-> Remember that you have to restart the KES server with the correct root identity.
-
-***
-
 ## API Overview
 
-| API                                       | Description                                                 |
+| [API](#Version)                   |                                                             |
 |:------------------------------------------|:------------------------------------------------------------|
 | [`/version`](#Version)                    | Get version information.                                    |
 | [`/v1/metrics`](#Metrics)                 | Get server metrics in the Prometheus exposition format.     |
 | [`/v1/status`](#Status)                   | Get server status information                               |
-|                                           |                                                             |
+| [**Key API**](#Create-Key)                |                                                             |
 | [`/v1/key/create`](#Create-Key)           | Create a new cryptographic key.                             |
 | [`/v1/key/import`](#Import-Key)           | Import a cryptographic key.                                 |
 | [`/v1/key/delete`](#Delete-Key)           | Delete a cryptographic key.                                 |
@@ -27,26 +13,29 @@ kes tool identity new root --key=root.key --cert=root.cert
 | [`/v1/key/generate`](#Generate-Key)       | Generate a new plain/encrypted data encryption key pair.    |
 | [`/v1/key/encrypt`](#Encrypt-Key)         | Encrypt a (small) plaintext with a key.                     |
 | [`/v1/key/decrypt`](#Decrypt-Key)         | Decrypt a (small) ciphertext with a key.                    |
-|                                           |                                                             |
+| [**Policy API**](#Assign-Policy)          |                                                             |
+| [`/v1/policy/assign`](#Assign-Policy)     | Assign a policy to an identity.                             |
 | [`/v1/policy/write`](#Write-Policy)       | Create or overwrite a policy.                               |
 | [`/v1/policy/read`](#Read-Policy)         | Fetch a policy.                                             |
 | [`/v1/policy/list`](#List-Policy)         | List policies.                                              |
 | [`/v1/policy/delete`](#List-Policy)       | Delete a policy.                                            |
-|                                           |                                                             |
-| [`/v1/identity/assign`](#Assign-Identity) | Assign a policy to an identity.                             |   
-| [`/v1/identity/list`](#List-Identity)     | List identities and their assigned policy.                  |
-| [`/v1/identity/forget`](#Forget-Identity) | Forget an identity.                                         |
-|                                           |                                                             |
-| [`/v1/log/audit/trace`](#Trace-Audit-Log) | Subscribe to the audit log event stream.                    |
-| [`/v1/log/error/trace`](#Trace-Error-Log) | Subscribe to the error log event stream.                    |
+| [**Identity API**](#List-Identity)        |                                                             |
+| [`/v1/identity/list`](#List-Identity)     | List identities.                                            |
+| [`/v1/identity/delete`](#Delete-Identity) | Delete an identity.                                         |
+| [**Log API**](#Audit-Log)                 |                                                             |
+| [`/v1/log/audit`](#Audit-Log)             | Subscribe to the audit log.                                 |
+| [`/v1/log/error`](#Error-Log)             | Subscribe to the error log.                                 |
 
 
 ## Version
 
-The **Version** endpoint returns version information about the KES server.
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| GET      | /version                    |
+| `GET`    | `/version`                  |
+
+The **Version** endpoint returns version information about the KES server.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -54,24 +43,27 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/version' -k
+    'https://play.min.io:7373/version'
 ```
 
 #### Sample Response
 ```json
 { 
-  "version": "0.7.2"
+  "version": "0.18.0"
 }
 ```
+</details>
 
 ## Metrics
 
-The **Metrics** endpoint exposes server metrics - like the total number of requests.
-The metrics are exposed in the [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/).
-
 | Method   | Path                     |
 |:--------:|:------------------------:|
-| GET      | /v1/metrics              |
+| `GET`    | `/v1/metrics`            |
+
+The **Metrics** endpoint exposes server metrics. For example, the total number of requests.
+The metrics are exposed in the [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/).
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -79,7 +71,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/metrics' -k
+    'https://play.min.io:7373/v1/metrics'
 ```
 
 #### Sample Response
@@ -121,16 +113,19 @@ kes_log_error_events 59
 # TYPE kes_system_up_time gauge
 kes_system_up_time 837876.75
 ```
+</details>
 
 ## Status
+
+| Method   | Path                     |
+|:--------:|:------------------------:|
+| `GET`    | `/v1/status`             |
 
 The **Status** endpoint returns the current status of the KES server. It returns 200 OK and a JSON document
 that describes status-related server information, like its uptime, if the KES server is up and ready to serve
 requests.
 
-| Method   | Path                     |
-|:--------:|:------------------------:|
-| GET      | /v1/status               |
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -151,6 +146,7 @@ $ curl \
   }
 }
 ```
+</details>
 
 ## Key API
 
