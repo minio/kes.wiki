@@ -6,7 +6,8 @@ First, [download](https://github.com/minio/kes/releases/latest) the binary for y
 For example on `linux/amd64` you can run:
 ```sh
 curl -X GET 'https://github.com/minio/kes/releases/latest/download/kes-linux-amd64' --output kes-linux-amd64
-
+```
+```sh
 sudo install kes-linux-amd64  /usr/local/bin/kes
 ```
 
@@ -31,11 +32,12 @@ If you haven't created your KES server configuration file you can refer to:
 The following example is the configuration file from our [FileSystem Guide](https://github.com/minio/kes/wiki/Filesystem-Keystore):
 ```yml
 address: 0.0.0.0:7373
-root:   disabled  # We disable the root identity since we don't need it in this guide 
+admin:
+   identity: disabled  # We disable the admin identity since we don't need it in this guide 
 
 tls:
-  key:  server.key
-  cert: server.cert
+  key:  private.key
+  cert: public.crt
 
 policy:
   my-app: 
