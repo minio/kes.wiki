@@ -5,7 +5,7 @@
 | [`/version`](#Version)                    | Get version information.                                    |
 | [`/v1/metrics`](#Metrics)                 | Get server metrics in the Prometheus exposition format.     |
 | [`/v1/status`](#Status)                   | Get server status information                               |
-| [**Key API**](#Create-Key)                |                                                             |
+| [**Key API**](#Key-API)                   |                                                             |
 | [`/v1/key/create`](#Create-Key)           | Create a new cryptographic key.                             |
 | [`/v1/key/import`](#Import-Key)           | Import a cryptographic key.                                 |
 | [`/v1/key/delete`](#Delete-Key)           | Delete a cryptographic key.                                 |
@@ -33,7 +33,7 @@
 |:--------:|:---------------------------:|
 | `GET`    | `/version`                  |
 
-The **Version** endpoint returns version information about the KES server.
+Get the KES server version information.
 
 <details><summary>Example</summary>
 
@@ -60,7 +60,7 @@ $ curl \
 |:--------:|:------------------------:|
 | `GET`    | `/v1/metrics`            |
 
-The **Metrics** endpoint exposes server metrics. For example, the total number of requests.
+Get server metrics. For example, the total number of requests.
 The metrics are exposed in the [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/).
 
 <details><summary>Example</summary>
@@ -121,8 +121,8 @@ kes_system_up_time 837876.75
 |:--------:|:------------------------:|
 | `GET`    | `/v1/status`             |
 
-The **Status** endpoint returns the current status of the KES server. It returns 200 OK and a JSON document
-that describes status-related server information, like its uptime, if the KES server is up and ready to serve
+Get the current status of the KES server. It returns 200 OK and a JSON document that describes
+status-related server information, like its uptime, if the KES server is up and ready to serve
 requests.
 
 <details><summary>Example</summary>
@@ -148,15 +148,19 @@ $ curl \
 ```
 </details>
 
+***
+
 ## Key API
 
 ### Create Key
 
-The **Create Key** endpoint creates a new named cryptographic key.
-
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| POST     | /v1/key/create/*:name*      |
+| `POST`   | `/v1/key/create/<name>`     |
+
+Create a new cryptographic key.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -164,18 +168,19 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request POST \
-    'https://127.0.0.1:7373/v1/key/create/my-key' -k
+    'https://play.min.io:7373/v1/key/create/my-key'
 ```
-
-***
+</details>
 
 ### Import Key
 
-The **Import Key** endpoint imports a cryptographic key into the KES server.
-
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| POST     | /v1/key/import/*:name*      |
+| `POST`   | `/v1/key/import/<name>`     |
+
+Import a cryptographic key into the KES server.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -184,22 +189,23 @@ $ curl \
     --cert root.cert \
     --request POST \
     --data '{"bytes":"uNta318uv2GvEmMs5U4HiIWE/GtrpADR0cYZg+nhrkI="}' \
-    'https://127.0.0.1:7373/v1/key/import/my-key' -k
+    'https://play.min.io:7373/v1/key/import/my-key'
 ```
-
-***
+</details>
 
 ### Delete Key
 
-The **Delete Key** endpoint deletes a new named cryptographic key.
-
-*Please note that is a dangerous operations. Once a named key has been
-deleted all data that has been encrypted with it cannot be decrypted
-anymore, and therefore, is lost.*
-
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| DELETE   | /v1/key/delete/*:name*      |
+| `DELETE` | `/v1/key/delete/<name>`     |
+
+Delete a new cryptographic key.
+
+Please note that is a dangerous operations. Once a key has been deleted all
+data that has been encrypted with it cannot be decrypted anymore, and therefore,
+is lost.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -207,20 +213,20 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request DELETE \
-    'https://127.0.0.1:7373/v1/key/delete/my-key' -k
+    'https://play.min.io:7373/v1/key/delete/my-key'
 ```
-
-***
+</details>
 
 ### List Keys
 
-The **List Keys** endpoint list all key names that match the specified glob *pattern*.
-In particular, the pattern `*` lists all keys.
-
-
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| GET      | /v1/key/list/*:pattern*      |
+| `GET`    | `/v1/key/list/<pattern>`    |
+
+List all key names that match the specified pattern.
+In particular, the pattern `*` lists all keys.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -228,7 +234,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/key/list/my-key*' -k
+    'https://play.min.io:7373/v1/key/list/my-key*'
 ```
 
 #### Sample Response
@@ -243,21 +249,25 @@ $ curl \
   "name": "my-key2"
 }
 ```
-> The response is a [nd-json](https://en.wikipedia.org/wiki/NDJSON#Line-delimited_JSON) stream.
-
-***
+</details>
 
 ### Generate Key
 
-The **Generate Key** endpoint generates a new data encryption key (DEK) protected
-by the named cryptographic key. It returns the DEK as plaintext and encrypted with
-the named key. An application should use the plaintext DEK to e.g. encrypt some
-application data and must remember the encrypted DEK (ciphertext) to decrypt the
-application data in the future. 
-
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| POST     | /v1/key/generate/*:name*    |
+| `POST`   | `/v1/key/generate/<name>`   |
+
+Generate a new data encryption key (DEK). The DEK is a plaintext-ciphertext pair.
+The plaintext is randomly generated key that can be used for cryptographic operations.
+For example, encrypting some data.
+The ciphertext is the plaintext encrypted with the key (`<name>`) at the KES server.
+Since this key never leaves the KES server, only the KES server can decrypt the
+generated ciphertext.
+
+An application should use the plaintext DEK for a cryptographic operation and should
+remember the ciphertext DEK and which key (`<name>`) was used. 
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -266,7 +276,7 @@ $ curl \
     --cert root.cert \
     --request POST \
     --data '{}' \
-    'https://127.0.0.1:7373/v1/key/generate/my-key' -k
+    'https://play.min.io:7373/v1/key/generate/my-key'
 ```
 
 #### Sample Response
@@ -276,18 +286,19 @@ $ curl \
   "ciphertext": "eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"
 }
 ```
-
-***
+</details>
 
 ### Encrypt Key
 
-The **Encrypt Key** endpoint encrypts and authenticates a (small) plaintext with the named
-cryptographic key. The plaintext cannot be a large stream of data. A typical scenario where
-the **Encrypt Key** endpoint may be useful is wrapping another cryptographic key.
-
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| POST     | /v1/key/encrypt/*:name*     |
+| `POST`   | `/v1/key/encrypt/<name>`    |
+
+Decrypts and authenticates a (small) plaintext with the cryptographic key.
+The plaintext must not exceed 1 MB. The **Encrypt Key** endpoint is mainly
+used for wrapping small data. For example another cryptographic key.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -296,7 +307,7 @@ $ curl \
     --cert root.cert \
     --request POST \
     --data '{"plaintext":"SGVsbG8gV29ybGQhCg=="}' \
-    'https://127.0.0.1:7373/v1/key/encrypt/my-key' -k
+    'https://play.min.io:7373/v1/key/encrypt/my-key'
 ```
 
 #### Sample Response
@@ -305,18 +316,18 @@ $ curl \
   "ciphertext": "eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaXYiOiIwUXJ0alUvWDJtUEtUK3A1R3JwdktRPT0iLCJub25jZSI6ImpxOGliYXVxKzY0dEZBM0kiLCJieXRlcyI6Im1MQ21hdzVxQW9acXpwOTJoMjZuRTJWR01BVkdCTTlJalNtT05SYz0ifQ=="
 }
 ```
-
-***
+</details>
 
 ### Decrypt Key
 
-The **Decrypt Key** endpoint decrypts an encrypted plaintext (ciphertext) with the
-named cryptographic key. It returns the plaintext if and only if the ciphertext is
-authentic and has been produced by the named key.
-
 | Method   | Path                        |
 |:--------:|:---------------------------:|
-| POST     | /v1/key/decrypt/*:name*     |
+| `POST`   | `/v1/key/decrypt/<name>`    |
+
+Decrypt a ciphertext with the cryptographic key. It returns the corresponding
+plaintext if and only if the ciphertext is authentic and has been produced by the named key.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -325,7 +336,7 @@ $ curl \
     --cert root.cert \
     --request POST \
     --data '{"ciphertext":"eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"}' \
-    'https://127.0.0.1:7373/v1/key/decrypt/my-key' -k
+    'https://play.min.io:7373/v1/key/decrypt/my-key'
 ```
 
 #### Sample Response
@@ -334,6 +345,7 @@ $ curl \
   "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo="
 }
 ```
+</details>
 
 ***
 
