@@ -35,6 +35,15 @@
 
 Get the KES server version information.
 
+<details><summary>Response Type</summary>
+
+```
+{
+    "version": string
+}
+```
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -62,6 +71,47 @@ $ curl \
 
 Get server metrics. For example, the total number of requests.
 The metrics are exposed in the [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/).
+
+<details><summary>Response Type</summary>
+
+```
+# TYPE kes_http_request_active gauge
+kes_http_request_active 0
+
+# TYPE kes_http_request_error counter
+kes_http_request_error 0
+
+# TYPE kes_http_request_failure counter
+kes_http_request_failure 0
+
+# TYPE kes_http_request_success counter
+kes_http_request_success 0
+
+# TYPE kes_http_response_time histogram
+kes_http_response_time_bucket{le="0.01"} 0
+kes_http_response_time_bucket{le="0.05"} 0
+kes_http_response_time_bucket{le="0.1"} 0
+kes_http_response_time_bucket{le="0.25"} 0
+kes_http_response_time_bucket{le="0.5"} 0
+kes_http_response_time_bucket{le="1"} 0
+kes_http_response_time_bucket{le="1.5"} 0
+kes_http_response_time_bucket{le="3"} 0
+kes_http_response_time_bucket{le="5"} 0
+kes_http_response_time_bucket{le="10"} 0
+kes_http_response_time_bucket{le="+Inf"} 0
+kes_http_response_time_sum 0
+kes_http_response_time_count 0
+
+# TYPE kes_log_audit_events counter
+kes_log_audit_events 0
+
+# TYPE kes_log_error_events counter
+kes_log_error_events 0
+
+# TYPE kes_system_up_time gauge
+kes_system_up_time 0
+```
+</details>
 
 <details><summary>Example</summary>
 
@@ -125,6 +175,20 @@ Get the current status of the KES server. It returns 200 OK and a JSON document 
 status-related server information, like its uptime, if the KES server is up and ready to serve
 requests.
 
+<details><summary>Response Type</summary>
+
+```
+{
+    "version": string
+    "uptime" : number       // in seconds
+    "kms"    : {
+        "state"  : string   // optional
+        "latency": number   // optional, in milliseconds
+    }
+}
+```
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -160,6 +224,8 @@ $ curl \
 
 Create a new cryptographic key.
 
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -179,6 +245,15 @@ $ curl \
 | `POST`   | `/v1/key/import/<name>`     |
 
 Import a cryptographic key into the KES server.
+
+<details><summary>Request Type</summary>
+
+```
+{
+   "bytes": string   // base64-encoded byte-string
+}
+```
+</details>
 
 <details><summary>Example</summary>
 
@@ -226,6 +301,18 @@ $ curl \
 List all key names that match the specified pattern.
 In particular, the pattern `*` lists all keys.
 
+<details><summary>Response Type</summary>
+
+```
+{
+   "name"         string
+   "created_at"   string    // optional, time (RFC 3339) with sub-second precision
+   "created_by"   string    // optional, KES identity
+   "error"        string    // optional
+}
+```
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -267,6 +354,25 @@ generated ciphertext.
 An application should use the plaintext DEK for a cryptographic operation and should
 remember the ciphertext DEK and which key (`<name>`) was used. 
 
+<details><summary>Request Type</summary>
+
+```
+{
+   "context"  string    // optional, base64-encoded byte-string
+}
+```
+</details>
+
+<details><summary>Response Type</summary>
+
+```
+{
+   "plaintext"   string    // base64-encoded byte-string
+   "ciphertext"  string    // base64-encoded byte-string
+}
+```
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -298,6 +404,25 @@ Decrypts and authenticates a (small) plaintext with the cryptographic key.
 The plaintext must not exceed 1 MB. The **Encrypt Key** endpoint is mainly
 used for wrapping small data. For example another cryptographic key.
 
+<details><summary>Request Type</summary>
+
+```
+{
+   "plaintext"  string    // base64-encoded byte string
+   "context"    string    // optional, base64-encoded byte-string
+}
+```
+</details>
+
+<details><summary>Response Type</summary>
+
+```
+{
+   "ciphertext"  string    // base64-encoded byte-string
+}
+```
+</details>
+
 <details><summary>Example</summary>
 
 #### Sample Request
@@ -326,6 +451,25 @@ $ curl \
 
 Decrypt a ciphertext with the cryptographic key. It returns the corresponding
 plaintext if and only if the ciphertext is authentic and has been produced by the named key.
+
+<details><summary>Request Type</summary>
+
+```
+{
+   "ciphertext"  string    // base64-encoded byte string
+   "context"     string    // optional, base64-encoded byte-string
+}
+```
+</details>
+
+<details><summary>Response Type</summary>
+
+```
+{
+   "plaintext"  string    // base64-encoded byte-string
+}
+```
+</details>
 
 <details><summary>Example</summary>
 
