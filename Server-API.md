@@ -492,13 +492,14 @@ $ curl \
 
 ### List Identity
 
-The **List Identity** endpoint list all identities and the policy
-assigned to it that match the specified glob *pattern*.
-In particular, the pattern `*` lists all identities.
+| Method   | Path                          |
+|:--------:|:-----------------------------:|
+| `GET`    | `/v1/identity/list/<pattern>` |
 
-| Method   | Path                         |
-|:--------:|:----------------------------:|
-| GET      | /v1/identity/list/*:pattern* |
+List all identity metadata hat match the specified pattern.
+In particular, the pattern `*` lists all identity metadata.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -506,27 +507,37 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/identity/list/*' -k
+    'https://play.min.io:7373/v1/identity/list/*'
 ```
 
 #### Sample Response
 ```json
 {
-  "a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f": "my-policy"
+  "identity": "413c35cb06a9e1aa142ccebf829c96cbfd16162131a92f5ec8c9006f6fc5c9dc",
+  "policy": "my-policy",
+  "created_at": "2022-03-02T12:25:36.938167Z",
+}
+{
+  "identity": "1d7562ffd775ed4da949e4b08fe1085fba4991cadba4a96142a578c30106ba23",
+  "policy": "my-policy2",
+  "created_at": "2022-03-02T12:27:47.554596Z",
 }
 ```
+</details>
 
-***
+### Delete Identity
 
-### Forget Identity
+| Method   | Path                             |
+|:--------:|:--------------------------------:|
+| `DELETE` | `/v1/identity/delete/<identity>` |
 
-The **Forget Identity** endpoint removes the identity-policy assignment. Since an
-identity can have at most one policy assigned to it, it is no longer authorized
-to perform any API operations.
+Deletes an identity from the KES server.
 
-| Method   | Path                            |
-|:--------:|:-------------------------------:|
-| Delete   | /v1/identity/forget/*:identity* |
+The client certificate that corresponds to the identity
+is no longer authorized to perform any API operations.
+The admin identity cannot be deleted.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -534,8 +545,9 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request DELETE \
-    'https://127.0.0.1:7373/v1/identity/forget/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f' -k
+    'https://play.min.io:7373/v1/identity/delete/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f'
 ```
+</details>
 
 ## Log API
 
