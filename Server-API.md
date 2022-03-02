@@ -551,15 +551,15 @@ $ curl \
 
 ## Log API
 
-### Trace Audit Log
-
-The **Trace Audit Log** endpoint connects the client to the audit log such that 
-all audit events are streamed to the client. The event stream is formatted
-as newline-delimited JSON.
+### Audit Log
 
 | Method   | Path                         |
 |:--------:|:----------------------------:|
-| GET      | /v1/log/audit/trace          |
+| `GET`    | `/v1/log/audit`              |
+
+Connect to the KES server audit log such that all new audit events are streamed to the client.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -567,7 +567,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/log/audit/trace' -k
+    'https://play.min.io:7373/v1/log/audit'
 ```
 
 #### Sample Response
@@ -575,20 +575,19 @@ $ curl \
 {"time":"2020-02-06T16:51:55Z","request":{"path":"/v1/log/audit/trace","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":12056}}
 {"time":"2020-02-06T16:52:18Z","request":{"path":"/v1/policy/list/*","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":28088}}
 {"time":"2020-02-06T16:52:25Z","request":{"path":"/v1/identity/list/*","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":16476}}
-...
 ```
+</details>
 
-***
-
-### Trace Error Log
-
-The **Trace Error Log** endpoint connects the client to the error log such that 
-all error events are streamed to the client. The event stream is formatted
-as newline-delimited JSON.
+### Error Log
 
 | Method   | Path                         |
 |:--------:|:----------------------------:|
-| GET      | /v1/log/error/trace          |
+| `GET`    | `/v1/log/error`              |
+
+
+Connect to the KES server error log such that all new error events are streamed to the client.
+
+<details><summary>Example</summary>
 
 #### Sample Request
 ```bash
@@ -596,7 +595,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/log/error/trace' -k
+    'https://play.min.io:7373/v1/log/error/'
 ```
 
 #### Sample Response
@@ -604,5 +603,5 @@ $ curl \
 {"message":"2020/03/24 14:46:10 aws: secret was not encrypted with '4f9147d9-a676-47cd-ad3f-3485abf9123d'"}
 {"message":"2020/03/24 14:46:17 aws: the CMK 'ff8e2c25-b259-4f74-a001-c7b62d17e0a4' does not exist"}
 {"message":"2020/03/24 14:46:25 aws: the CMK '8fc17745-9647-4797-b170-afd8b52ed7c0' cannot be used for decryption"}
-...
 ```
+</details>
