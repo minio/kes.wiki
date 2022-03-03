@@ -21,7 +21,7 @@ This guide explains some concepts and best practices about migrating keys stored
 
 In general, a KES server is connected to a KMS which acts as persistent and secure key store.
 The KES server stores all master keys at the KMS. However, sometimes it is necessary to move
-from one KMS instance to another one - for instance when moving from a cloud service to a on-prem
+from one KMS instance to another one - for example when moving from a cloud service to a on-prem
 solution. In such a case, some or all master keys must be migrated to the new KMS instance. While
 it may be possible to do that manually with KMS-specific tooling we don't recommend doing such a
 migration by hand.
@@ -94,7 +94,6 @@ To minimize the risk of errors during the migration process the following best p
    ```
    > You can also list the keys at the target KMS by specifying the env. variables for the KES
    > server that is connected to the target KMS. You may already have keys there.
-   > ProTip: To get a deterministic listing output use: `kes key list | jq -r .name | sort`
 4. Once your ready you can then start the migration process. Therefore, you need the KES config
    files for the source and target KMS instances. Now, you have to decide whether you want to
    migrate all keys, a subset of keys or just a single key. 
@@ -102,18 +101,18 @@ To minimize the risk of errors during the migration process the following best p
      ```
      kes migrate --from <source.yml> --target <target.yml>
      ```
-   - If you want to just migrate a subset of all master keys you can specify a [glob pattern](https://en.wikipedia.org/wiki/Glob_%28programming%29).
+   - If you want to just migrate a subset of all master keys you can specify a pattern.
      Only master keys that match the pattern will be migrated:
      ```
      kes migrate --from <source.yml> --target <target.yml> <pattern>
      ```
-     > For example: `kes tool migrate --from source.yml --target target.yml my-key*`
+     > For example: `kes migrate --from source.yml --target target.yml my-key*`
    
    - You can also migrate just a single master key by specifying the exact key name:
      ```
      kes migrate --from <source.yml> --target <target.yml> <key-name>
      ```
-     > For example: `kes tool migrate --from source.yml --target target.yml my-master-key`
+     > For example: `kes migrate --from source.yml --target target.yml my-master-key`
 
 *** 
 
@@ -126,8 +125,7 @@ Instead of overwriting existing keys at the target KMS, you can also merge the s
 target using `--merge` flag. Note that `--merge` only migrates master keys that don't exist at the
 target KMS. However, if two keys (one at the source and one at the target KMS) have the same name
 but different values then `--merge` will **not** migrate the key. Therefore, `--merge` should only
-be used when repeating a migration attempt or when doing the migration in batches using glob
-patterns.
+be used when repeating a migration attempt or when doing the migration in batches using patterns.
 
 If you are not sure how to do a migration or whether your migration plan is sound you can either
 practice first using two local [KES + FS deployments](https://github.com/minio/kes/wiki/Filesystem-Keystore)
