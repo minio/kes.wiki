@@ -48,7 +48,7 @@ For a production setup we highly recommend to use a certificate signed by CA
      Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
    ```
    > The `identity new` command will print the identity of your `client.crt`.  
-   > You can re-compute the identity anytime via: `kes identity of client.crt`.
+   > You can re-compute the identity anytime via: `$ kes identity of client.crt`.
    
 3. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
    config file `server-config.yml`:
