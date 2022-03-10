@@ -114,7 +114,7 @@ $ export KES_SERVER=https://127.0.0.1:7373
 
 <details><summary><a id=""><b>2. Use client credentials</b></a></summary>
 
-Further, KES CLI needs some access credentials to talk to a KES server:
+Further, the KES CLI needs some access credentials to talk to a KES server:
 ```sh
 $ export KES_CLIENT_CERT=client.crt
 ```
