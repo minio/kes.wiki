@@ -35,3 +35,7 @@ works at our [Concepts](https://github.com/minio/kes/wiki/Concepts) page.
  - **[Logs & Monitoring](https://github.com/minio/kes/wiki/Logs-and-Monitoring)**
  - **[Migration](https://github.com/minio/kes/wiki/KMS-Migration)**
  - **[Systemd](https://github.com/minio/kes/wiki/Systemd)**
+
+## Blog Posts
+
+ - **[Introducing KES - Key Management at Scale](https://blog.min.io/introducing-kes/)**
