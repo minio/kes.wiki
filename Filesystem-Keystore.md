@@ -99,6 +99,18 @@ Now, we can start a KES server instance:
 $ kes server --config config.yml --auth off
 ```
 
+> On linux, KES can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall
+> to prevent the OS from writing in-memory data to disk (swapping). This prevents leaking senstive
+> data accidentality. The following command allows KES to use the mlock syscall without running
+> with root privileges:
+> ```sh
+> $ sudo setcap cap_ipc_lock=+ep $(readlink -f $(which kes))
+> ```
+> Then, we can start a KES server instance with memory protection:
+> ```
+> $ kes server --config config.yml --auth off --mlock
+> ```
+
 </details>
 
 ### KES CLI Access
