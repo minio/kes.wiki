@@ -336,6 +336,7 @@ policy:
 keystore:
    vault:
      endpoint: https://127.0.0.1:8200
+     version:  v1 # The K/V engine version - either "v1" or "v2".
      approle:
        id:     "" # Your AppRole ID
        secret: "" # Your AppRole Secret
@@ -413,105 +414,105 @@ $ kes key dek my-key-1
 
 </details>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ***
 
-### Recommendations
+### Advanced Configuration
 
 Here we show some additional configuration steps that can solve specific problems.
 
-#### 1. Control who can create secret keys.
-In general, the KES server as well as Vault can create and delete secret keys.
-The KES server exposes the `/v1/key/create` and `v1/key/decrypt` REST API. Vault's
-K/V store exposes an API for [creating](https://www.vaultproject.io/api/secret/kv/kv-v1.html#create-update-secret) and [deleting](https://www.vaultproject.io/api/secret/kv/kv-v1.html#delete-secret) secrets.
+<details><summary><b>1. Multi-Tenancy with K/V prefixes</b></summary>
 
-Now, you can control which one can create (or delete) secret keys using the `kes-policy.hcl`.
-If you want to e.g. grant the KES server the permission to create **and** delete keys from Vault's
-K/V store then use the following policy:
+With some small changes, Vault can serve as backend for multiple isolated KES tenants.
+Each KES tenant can consist of `N` replicas and there can be `M` KES tenants connected
+to the same Vault server/cluster. So there are `NxM` KES server instances connected to
+a single Vault.
+
+Therefore, each KES tenant has a separate prefix at the K/V secret engine. For each
+KES tenant there has to be a corresponding Vault policy.
+
+For K/V version `v1`:
 ```hcl
-path "kv/*" {
+path "kv/<tenant-name>/*" {
    capabilities = [ "create", "read", "delete" ]
 }
 ```
-However, you can also grant only the permission to create **but not** to delete keys using:
+
+For K/V version `v2`:
 ```hcl
-path "kv/*" {
+path "kv/data/<tenant-name>/*" {
    capabilities = [ "create", "read" ]
 }
+path "kv/metadata/<tenant-name>/*" {
+   capabilities = [ "list", "delete" ]       
+}
 ```
-You should **not** grant the KES server the permission to `"update"` secret keys. It's not a
-security issue if you do but it's a) not necessary and b) it can lead to data corruption in
-distributed systems.
 
-This policy **only** specifies whether the KES server, **in general**, can create or delete
-K/V entries. However, without a policy that explicitly grants access to the `/v1/key/create`
-or `/v1/key/delete` API, only the root identity can perform those operations.
-If a KES client should be able to create and delete keys that match `my-app*`you can use the
-following policy snippet in the policy section of your config:
+Each KES tenant has slightly different configuration file that contains Vault K/V prefix which
+should be used:
 ```yaml
-policy:    
-  my-app: 
-    allow:
-    - /v1/key/create/my-app*
-    - /v1/key/delete/my-app*
-```
-Similarly, you can e.g. only allow creating **but not** deleting secret keys that match `my-app*`:
-```yaml
-policy:    
-  my-app: 
-    allow:
-    - /v1/key/create/my-app*
+keystore:
+   vault:
+     endpoint: https://127.0.0.1:8200
+     prefix: <tenant-name>
+     approle:
+       id:     "" # Your AppRole ID
+       secret: "" # Your AppRole Secret
+       retry:  15s
+     status:
+       ping: 10s
+     tls:
+       ca: vault.crt # Manually trust the vault certificate since we use self-signed certificates
 ```
 
-#### 2. Isolate Domains
-Depending on your setup you may have multiple domains - e.g. `customer-A` and `customer-B`. Now, you may want
-to use one central Vault instance managed by your security team as secure key store. For each `customer` you
-set up a new KES server that fetches the secret keys from Vault. However, you want to make sure that the
-KES server of `customer-A` can **never** get access to the key material of `customer-B` and vice versa.
+</details>
 
-You can achieve this by assigning each KES server an unique K/V prefix (e.g. `customer-A`) and grant that KES
-server only access to to its prefix using Vault's policy system:
+<details><summary><b>1. Multi-Tenancy with Vault Namespaces</b></summary>
+
+With some small changes, Vault can serve as backend for multiple isolated KES tenants.
+Each KES tenant can consist of `N` replicas and there can be `M` KES tenants connected
+to the same Vault server/cluster. So there are `NxM` KES server instances connected to
+a single Vault.
+
+Therefore, each KES tenant has a separate prefix at the K/V secret engine. For each
+KES tenant there has to be a corresponding Vault policy.
+
+For K/V version `v1`:
 ```hcl
-path "kv/customer-A/*" {
+path "kv/<tenant-name>/*" {
    capabilities = [ "create", "read", "delete" ]
 }
 ```
-> Observe the `customer-A` prefix. You will need a separate policy and AppRole id/secret pair per domain.
-> So each AppRole role ID must be assigned to the corresponding `kv/customer-...` policy.
- 
-Then you have to tell the KES server to look for secret keys under a prefix. Therefore, you have to adjust
-the `vault` section of KES server `A`'s config file:
-```yaml
-keys:
-  vault:
-    endpoint: https://127.0.0.1:8200
-    prefix:   customer-A
-    approle:
-      id:     "" # Your AppRole ID
-      secret: "" # Your AppRole Secret ID
-      retry:  15s
-    status:
-      ping: 10s
+
+For K/V version `v2`:
+```hcl
+path "kv/data/<tenant-name>/*" {
+   capabilities = [ "create", "read" ]
+}
+path "kv/metadata/<tenant-name>/*" {
+   capabilities = [ "list", "delete" ]       
+}
 ```
-This isolation is separate and independent of [Vault Namespaces](https://www.vaultproject.io/docs/enterprise/namespaces/index.html) and can be used on top or instead of namespaces.
+
+Each KES tenant has slightly different configuration file that contains Vault K/V prefix which
+should be used:
+```yaml
+keystore:
+   vault:
+     endpoint: https://127.0.0.1:8200
+     prefix: <tenant-name>
+     approle:
+       id:     "" # Your AppRole ID
+       secret: "" # Your AppRole Secret
+       retry:  15s
+     status:
+       ping: 10s
+     tls:
+       ca: vault.crt # Manually trust the vault certificate since we use self-signed certificates
+```
+
+</details>
+
+### References
+
+ - [**Server API Doc**](https://github.com/minio/kes/wiki/Server-API)
+ - [**Go SDK Doc**](https://pkg.go.dev/github.com/minio/kes)
