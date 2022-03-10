@@ -1,6 +1,4 @@
 This guide shows how to setup a KES server that uses the filesystem as persistent key store.
-A plain filesystem does not provide any protection for the stored keys. It should only be used
-for testing purposes.
 
 ```
                          ╔══════════════════════════════════════════╗
@@ -10,97 +8,142 @@ for testing purposes.
                          ╚══════════════════════════════════════════╝
 ```
 
+***A plain filesystem does not provide any protection for the stored keys. It should only be used for testing purposes.***
+
 ***
 
-### KES Server setup
+### KES Server Setup
+
+<details open="true"><summary><a id=""><b>1. Generate private key & certificate for KES server</b></a></summary>
 
 First, we need to generate a TLS private key and certificate for our KES server.
-A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
-For a production setup we highly recommend to use a certificate signed by CA
-(e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
+A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default).
+Here we use self-signed certificates for simplicity.
 
-1. Generate a TLS private key and certificate for the KES server.  
-   The following command will generate a new TLS private key `server.key` and
-   a X.509 certificate `server.cert` that is self-signed and issued for the IP `127.0.0.1`
-   and DNS name `localhost` (as SAN). You may want to customize the command to match your
-   setup.
-   ```sh
-   $ kes identity new --ip "127.0.0.1" localhost
+The following command generates a new TLS private key (`private.key`) and
+a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1`
+and DNS name `localhost`: 
 
-     Private key:  private.key
-     Certificate:  public.crt
-     Identity:     2e897f99a779cf5dd147e58de0fe55a494f546f4dcae8bc9e5426d2b5cd35680
-   ```
-   > Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
-   > ```
-   > $ openssl ecparam -genkey -name prime256v1 | openssl ec -out private.key
-   >
-   > $ openssl req -new -x509 -days 30 -key private.key -out public.crt \
-   >    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
-   > ```
+```sh
+$ kes identity new --ip "127.0.0.1" localhost
 
-2. Then, create a private key and certificate for your application:
-   ```sh
-   $ kes identity new --key=client.key --cert=client.crt MyApp
+  Private key:  private.key
+  Certificate:  public.crt
+  Identity:     2e897f99a779cf5dd147e58de0fe55a494f546f4dcae8bc9e5426d2b5cd35680
+```
 
-     Private key:  client.key
-     Certificate:  client.crt
-     Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
-   ```
-   > The `identity new` command will print the identity of your `client.crt`.  
-   > You can re-compute the identity anytime via: `$ kes identity of client.crt`.
+> If you already have a TLS private key & certificate - e.g. from a WebPKI or internal
+> CA - you can use them instead. Remember to adjust the `tls` config section later on.
+ 
+</details>
+
+<details><summary><a id=""><b>2. Generate client access credentials</b></a></summary>
+
+The client application needs some credentials to access the KES server. The following
+command generates a new TLS private/public key pair:
+```sh
+$ kes identity new --key=client.key --cert=client.crt MyApp
+
+  Private key:  client.key
+  Certificate:  client.crt
+  Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+```
+
+The identity `02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b`
+is an unique fingerprint of the public key in `client.crt` and you can re-compute
+it anytime:
+```sh
+$ kes identity of client.crt
+
+  Identity:  02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+```
+
+</details>
+
+<details><summary><a id=""><b>3. Configure KES server</b></a></summary>
+
+Next, we can create the KES server configuration file: `config.yml`.
+Please, make sure that the identity in the policy section matches
+your `client.crt` identity.
+
+```yaml
+address: 0.0.0.0:7373 # Listen on all network interfaces on port 7373
+
+admin:
+  identity: disabled  # We disable the admin identity since we don't need it in this guide 
    
-3. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
-   config file `server-config.yml`:
-   ```yml
-   address: 0.0.0.0:7373
-   admin:
-     identity: disabled  # We disable the admin identity since we don't need it in this guide 
+tls:
+  key: private.key    # The KES server TLS private key
+  cert: public.crt    # The KES server TLS certificate
    
-   tls:
-     key: private.key
-     cert: public.crt
+policy:
+  my-app: 
+    allow:
+    - /v1/key/create/my-key*
+    - /v1/key/generate/my-key*
+    - /v1/key/decrypt/my-key*
+    identities:
+    - 02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b # Use the identity of your client.crt
    
-   policy:
-     my-app: 
-       allow:
-       - /v1/key/create/my-app-key*
-       - /v1/key/generate/my-app-key*
-       - /v1/key/decrypt/my-app-key*
-       identities:
-       - 02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b # Use the identity of your client.crt
-   
-   keystore:
-     fs:
-       path: ./keys # Choose a directory for the secret keys
-   ```
+keystore:
+  fs:
+    path: ./keys # Choose a directory for the secret keys
+```
 
-4. Finally we can start a KES server in a new window/tab:  
-   ```sh
-   $ kes server --config=server-config.yml --auth=off
-   ```
-   > `--auth=off` is required since our client.crt certificate is self-signed
+</details>
 
-5. In the previous window/tab we now can connect to the server by:
-   ```sh
-   export KES_CLIENT_CERT=client.crt
-   export KES_CLIENT_KEY=client.key
-   kes key create my-app-key -k
-   ```
-   > `-k` is required because we use self-signed certificates  
-   
-   Now, you should see a secret key inside the `./keys` directory.
+<details><summary><a id=""><b>4. Start KES server</b></a></summary>
 
-6. Finally, we can derive and decrypt data keys from the previously created `my-app-key`:
-   ```sh
-   $ kes key derive my-app-key -k
-   {
-     plaintext : ...
-     ciphertext: ...
-   }
-   ```
-   ```sh
-   $ kes key decrypt my-app-key <base64-ciphertext> -k
+Now, we can start a KES server instance:
+```
+$ kes server --config config.yml --auth off
+```
 
-     plaintext : ...
-   ```
+</details>
+
+### KES CLI Access
+
+<details><summary><a id=""><b>1. Set <code>KES_SERVER</code> endpoint</b></a></summary>
+
+The KES CLI needs to know to which server it should talk to:
+```sh
+$ export KES_SERVER=https://127.0.0.1:7373
+```
+
+</details>
+
+<details><summary><a id=""><b>2. Use client credentials</b></a></summary>
+
+Further, KES CLI needs some access credentials to talk to a KES server:
+```sh
+$ export KES_CLIENT_CERT=client.crt
+```
+```sh
+$ export KES_CLIENT_KEY=client.key
+```
+
+</details>
+
+<details><summary><a id=""><b>3. Perform operations</b></a></summary>
+
+Now, we can perform any API operation that is allowed based on the
+policy we assigned above. For example we can create a key:
+```sh
+$ kes key create my-key-1
+```
+
+Then, we can use that key to generate a new data encryption key:
+```sh
+$ kes key dek my-key-1
+{
+  plaintext : UGgcVBgyQYwxKzve7UJNV5x8aTiPJFoR+s828reNjh0=
+  ciphertext: eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaWQiOiIxMTc1ZjJjNDMyMjNjNjNmNjY1MDk5ZDExNmU3Yzc4NCIsIml2IjoiVHBtbHpWTDh5a2t4VVREV1RSTU5Tdz09Iiwibm9uY2UiOiJkeGl0R3A3bFB6S21rTE5HIiwiYnl0ZXMiOiJaaWdobEZrTUFuVVBWSG0wZDhSYUNBY3pnRWRsQzJqWFhCK1YxaWl2MXdnYjhBRytuTWx0Y3BGK0RtV1VoNkZaIn0=
+}
+```
+
+</details>
+
+### References
+
+ - [**Server API Doc**](https://github.com/minio/kes/wiki/Server-API)
+ - [**Go SDK Doc**](https://pkg.go.dev/github.com/minio/kes)
