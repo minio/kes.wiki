@@ -14,7 +14,7 @@ This guide shows how to setup a KES server that uses the filesystem as persisten
 
 ### KES Server Setup
 
-<details open="true"><summary><a id="kes-server-setup-1"><b>1. Generate private key & certificate for KES server</b></a></summary>
+<details open="true"><summary><b>1. Generate KES Server Private Key & Certificate</b></summary>
 
 First, we need to generate a TLS private key and certificate for our KES server.
 A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default).
@@ -37,7 +37,7 @@ $ kes identity new --ip "127.0.0.1" localhost
  
 </details>
 
-<details><summary><a id="kes-server-setup-2"><b>2. Generate client access credentials</b></a></summary>
+<details><summary><b>2. Generate Client Credentials</b></summary>
 
 The client application needs some credentials to access the KES server. The following
 command generates a new TLS private/public key pair:
@@ -60,7 +60,7 @@ $ kes identity of client.crt
 
 </details>
 
-<details><summary><a id="kes-server-setup-3"><b>3. Configure KES server</b></a></summary>
+<details><summary><b>3. Configure KES Server</b></summary>
 
 Next, we can create the KES server configuration file: `config.yml`.
 Please, make sure that the identity in the policy section matches
@@ -92,7 +92,7 @@ keystore:
 
 </details>
 
-<details><summary><a id="kes-server-setup-4"><b>4. Start KES server</b></a></summary>
+<details><summary><b>4. Start KES Server</b></summary>
 
 Now, we can start a KES server instance:
 ```
@@ -103,7 +103,7 @@ $ kes server --config config.yml --auth off
 
 ### KES CLI Access
 
-<details><summary><a id="kes-cli-access-1"><b>1. Set <code>KES_SERVER</code> endpoint</b></a></summary>
+<details><summary><b>1. Set <code>KES_SERVER</code> Endpoint</a></summary>
 
 The KES CLI needs to know to which server it should talk to:
 ```sh
@@ -112,7 +112,7 @@ $ export KES_SERVER=https://127.0.0.1:7373
 
 </details>
 
-<details><summary><a id="kes-cli-access-2"><b>2. Use client credentials</b></a></summary>
+<details><summary><b>2. Use Client Credentials</b></summary>
 
 Further, the KES CLI needs some access credentials to talk to a KES server:
 ```sh
@@ -124,7 +124,7 @@ $ export KES_CLIENT_KEY=client.key
 
 </details>
 
-<details><summary><a id="kes-cli-access-3"><b>3. Perform operations</b></a></summary>
+<details><summary><b>3. Perform Operations</b></summary>
 
 Now, we can perform any API operation that is allowed based on the
 policy we assigned above. For example we can create a key:
