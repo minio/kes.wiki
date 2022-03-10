@@ -1,7 +1,4 @@
 This guide shows how to setup a KES server that uses Vault's K/V engine as a persistent and secure key store:
- 1. [**Vault Server Setup**](#vault-server-setup)
- 2. [**KES Server Setup**](#kes-server-setup)
- 3. [**Recommendations**](#recommendations)
 
 ```
                          ╔═════════════════════════════════════════════╗
@@ -14,287 +11,429 @@ This guide shows how to setup a KES server that uses Vault's K/V engine as a per
 ***
 
 ### Vault Server Setup
-  1. #### Generate a TLS certificate for Vault
-     KES and Vault will exchange sensitive information. In particular, KES will send and receive the
-     secret keys from Vault's HTTP API. Therefore, it is necessary to secure the communication between KES and
-     Vault via TLS. Here, we use self-signed certificates for simplicity. For a production setup we highly
-     recommend certificates signed by CA (e.g. your internal CA or a public CA like
-     [Let's Encrypt](https://letsencrypt.org/)).
-     - To generate a new private key for Vault's certificate run the following openssl command:
-       ```sh
-       openssl ecparam -genkey -name prime256v1 | openssl ec -out vault-tls.key
-       ```
-     - Then generate a new TLS certificate for the private/public key pair via:
-       ```sh
-       openssl req -new -x509 -days 30 -key vault-tls.key -out vault-tls.cert \
-         -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
-       ```
-       > Here, we assume that we will run Vault locally as `https://127.0.0.1:8200`.
-       > If you want to run Vault on a different host you may adjust the `CN` and `SAN`
-       > accordingly.
 
-  2. #### Download and start a Vault Server
-     If you haven't already, download the [Vault binary](https://www.vaultproject.io/downloads/).
-     To avoid running Vault as root we must grant the binary the `ipc_lock` capability such that it
-     can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall:
-     ```
-     sudo setcap cap_ipc_lock=+ep $(readlink -f $(which vault))
-     ```
-     Then you can use the following Vault configuration to start a Vault server on `https://127.0.0.1:8200`: 
-     ```json
-     cat > vault-config.json <<EOF
-     {
-        "api_addr": "https://127.0.0.1:8200",
-        "backend": {
-          "file": {
-            "path": "vault/file"
-          }
-        },
-       "default_lease_ttl": "168h",
-       "max_lease_ttl": "720h",
-       "listener": {
-         "tcp": {
-           "address": "0.0.0.0:8200",
-           "tls_cert_file": "vault-tls.cert",
-           "tls_key_file": "vault-tls.key",
-           "tls_min_version": "tls12"
-         }
-       }
-     }
-     EOF
-     ```
-     > Note that we run Vault with a file backend. For high-availability in a real production environment you may 
-     > want to use [etcd](https://www.vaultproject.io/docs/configuration/storage/etcd.html),
-     > [consul](https://www.vaultproject.io/docs/configuration/storage/consul.html) or Vault with 
-     > [integrated storage](https://learn.hashicorp.com/vault/operations/raft-reference-architectur) instead.
+<details open="true"><summary><b>1. Generate Vault Private Key & Certificate</b></summary>
 
-     Start the Vault server via:
-     ```sh
-     vault server -config vault-config.json
-     ```
+KES and Vault will exchange sensitive information. In particular, KES will send and receive the
+secret keys from Vault's HTTP API. Therefore, it is necessary to secure the communication between
+KES and Vault. Here, we use self-signed certificates for simplicity.
 
-3. #### Initialize and unseal Vault
-   In a separate terminal window set the `VAULT_ADDR` env. variable to your Vault server:
-   ```sh
-   export VAULT_ADDR='https://127.0.0.1:8200'
-   ```
-   Further, you may want to run `export VAULT_SKIP_VERIFY=true` if Vault uses a self-signed TLS certificate. When
-   Vault serves a TLS certificate that has been issued by a CA that is trusted by your machine - e.g. Let's
-   Encrypt - then you don't need to run this command.
-   
-   Then initialize Vault via:
-   ```sh
-   vault operator init
-   ```
-   Vault will print `n` (5 by default) unseal key shares of which at least `m` (3 by default) are required to 
-   regenerate the actual unseal key to unseal Vault. Therefore, make sure to remember them. In particular, keep
-   those unseal key shares at a secure and durable location.
-   
-   You should see some output similar to:
-   ```sh
-      Unseal Key 1: eyW/+8ZtsgT81Cb0e8OVxzJAQP5lY7Dcamnze+JnWEDT
-      Unseal Key 2: 0tZn+7QQCxphpHwTm6/dC3LpP5JGIbYl6PK8Sy79R+P2
-      Unseal Key 3: cmhs+AUMXUuB6Lzsvgcbp3bRT6VDGQjgCBwB2xm0ANeF
-      Unseal Key 4: /fTPpec5fWpGqWHK+uhnnTNMQyAbl5alUi4iq2yNgyqj
-      Unseal Key 5: UPdDVPto+H6ko+20NKmagK40MOskqOBw4y/S51WpgVy/
+The following command generates a new TLS private key (`vault.key`) and
+a self-signed X.509 certificate (`vault.crt`) issued for the IP `127.0.0.1`
+and DNS name `localhost`: 
+
+```sh
+$ kes identity new --key vault.key --cert vault.crt --ip "127.0.0.1" localhost
+
+  Private key:  vault.key
+  Certificate:  vault.crt
+  Identity:     37ced4538faa0c236b9fa80826b50de9afb45cc29acf6575f069a2d10e6125af
+```
+
+> If you already have a TLS private key & certificate - e.g. from a WebPKI or internal
+> CA - you can use them instead. Remember to adjust the `vault-config.json` later on.
+
+</details>
+
+<details><summary><b>2. Configure Vault Server</b></summary>
+
+The following `vault-config.json` starts a single Vault server instance
+on port `8200`: 
+```json
+{
+  "api_addr": "https://127.0.0.1:8200",
+  "backend": {
+    "file": {
+      "path": "vault/file"
+    }
+  },
+
+  "default_lease_ttl": "168h",
+  "max_lease_ttl": "720h",
+
+  "listener": {
+    "tcp": {
+      "address": "0.0.0.0:8200",
+      "tls_cert_file": "vault.crt",
+      "tls_key_file": "vault.key",
+      "tls_min_version": "tls12"
+    }
+  }
+}
+```
+> Note that we run Vault with a file backend. For high-availability you may want to use
+> [etcd](https://www.vaultproject.io/docs/configuration/storage/etcd.html),
+> [consul](https://www.vaultproject.io/docs/configuration/storage/consul.html) or Vault with 
+> [integrated storage](https://learn.hashicorp.com/vault/operations/raft-reference-architectur) instead.
+
+</details>
+
+<details><summary><b>3. Start Vault Server</b></summary>
+
+If you haven't already, download the [Vault binary](https://www.vaultproject.io/downloads/).
+
+> On linux, we can grant the binary the `ipc_lock` capability such that it
+> can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall
+> without root permissions:
+> ```
+> sudo setcap cap_ipc_lock=+ep $(readlink -f $(which vault))
+> ```
+
+Now, we can start the Vault server instance:
+```
+$ vault server -config vault-config.json
+```
+
+</details>
+  
+<details><summary><b>4. Set <code>VAULT_ADDR</code> endpoint</b></summary>
+
+The Vault CLI needs to know the Vault endpoint:
+```sh
+export VAULT_ADDR='https://127.0.0.1:8200'
+```
+
+> When using a self-signed `vault.crt` the Vault CLI also
+> needs to skip TLS certificate verification to talk to
+> the Vault server:
+> ```sh
+> export VAULT_SKIP_VERIFY=true
+> ```
+
+</details> 
+
+<details><summary><b>5. Initialize Vault Server</b></summary>
+
+```sh
+$ vault operator init
+
+Unseal Key 1: eyW/+8ZtsgT81Cb0e8OVxzJAQP5lY7Dcamnze+JnWEDT
+Unseal Key 2: 0tZn+7QQCxphpHwTm6/dC3LpP5JGIbYl6PK8Sy79R+P2
+Unseal Key 3: cmhs+AUMXUuB6Lzsvgcbp3bRT6VDGQjgCBwB2xm0ANeF
+Unseal Key 4: /fTPpec5fWpGqWHK+uhnnTNMQyAbl5alUi4iq2yNgyqj
+Unseal Key 5: UPdDVPto+H6ko+20NKmagK40MOskqOBw4y/S51WpgVy/
  
-      Initial Root Token: s.zaU4Gbcu0Wh46uj2V3VuUde0
+Initial Root Token: s.zaU4Gbcu0Wh46uj2V3VuUde0
 
-      Vault is initialized with 5 key shares and a key threshold of 3. Please securely
-      distribute the key shares printed above. When the Vault is re-sealed,
-      restarted, or stopped, you must supply at least 3 of these keys to unseal it
-      before it can start servicing requests.
-   ```
-   Now, set the env. variable `VAULT_TOKEN` to the root token printed by the command before:
-   ```sh
-   export VAULT_TOKEN=s.zaU4Gbcu0Wh46uj2V3VuUde0
-   ```
-   Then use any of the previously generated key shares to unseal Vault.
-   ```sh
-   vault operator unseal eyW/+8ZtsgT81Cb0e8OVxzJAQP5lY7Dcamnze+JnWEDT
-   vault operator unseal 0tZn+7QQCxphpHwTm6/dC3LpP5JGIbYl6PK8Sy79R+P2
-   vault operator unseal cmhs+AUMXUuB6Lzsvgcbp3bRT6VDGQjgCBwB2xm0ANeF
-   ```
-   Once you have submitted enough valid key shares Vault will become unsealed and able to process requests.
+Vault is initialized with 5 key shares and a key threshold of 3. Please securely
+distribute the key shares printed above. When the Vault is re-sealed,
+restarted, or stopped, you must supply at least 3 of these keys to unseal it
+before it can start servicing requests.
+```
+> Vault will print `N` (5 by default) unseal key shares of which at least `M` (3 by default) are required to 
+> re-generate the actual unseal key to unseal Vault. Therefore, make sure to store them at a secure and durable
+> location.
 
-4. #### Enable Vault's K/V backend
-   KES will store the secret keys at the Vault K/V backend. Vault provides two [different K/V engines](https://www.vaultproject.io/docs/secrets/kv): `v1` and `v2`.  
-   We recommend to use the K/V engine `v1`:
-   ```sh
-   vault secrets enable -version=1 kv
-   ```
-   Since `v0.15.0`, KES also supports the K/V engine `v2`. It should only be used when the `v1` engine is not available.
-   ```sh
-   vault secrets enable -version=2 kv
-   ```
-   > Note that the Vault policy for KES depends on the chosen K/V engine version. The `v2` engine requires slightly different
-   > policy rules compared to the `v1` engine. For more information about `v1` vs. `v2` see: [Upgrading from v1](https://www.vaultproject.io/docs/secrets/kv/kv-v2#upgrading-from-version-1)
-5. #### Enable AppRole authentication
-   KES supports Vault's AppRole authentication mechanism.
-   ```sh
-   vault auth enable approle
-   ```
-6. #### Create an access policy for the K/V engine
-   KES will use an AppRole ID that has the following policy permissions for K/V engine `v1`:
-   ```hcl
-   cat > kes-policy.hcl <<EOF
-   path "kv/*" {
-        capabilities = [ "create", "read", "delete" ]
-   }
-   EOF
-   ```
-   > If you don't want to create or delete keys using the KES server but want
-   > to manage them directly using e.g. the Vault CLI (`vault kv --help`) you 
-   > may use `capabilities = [ "read" ]` instead.
+</details>
 
-   If you're using the K/V engine `v2` instead of `v1` the following policy permissions are required:
-   ```hcl
-   cat > kes-policy.hcl <<EOF
-   path "kv/data/*" {
-        capabilities = [ "create", "read" ]
-   }
-   path "kv/metadata/*" {
-        capabilities = [ "list", "delete" ]       
-   }
-   EOF
-   ```
-   > If you don't want to create or delete keys using the KES server but want
-   > to manage them directly using e.g. the Vault CLI (`vault kv --help`) you 
-   > may use `capabilities = [ "read" ]` and `capabilities = [ "list" ]` instead.
+<details><summary><b>6. Set <code>VAULT_TOKEN</code></b></summary>
 
-   Then we upload the policy to Vault:
-   ```sh
-   vault policy write kes-policy ./kes-policy.hcl
-   ```
-7. #### Create an new AppRole ID and bind it to a policy 
-   Now, we need to create a new AppRole ID with the required permissions. The application (i.e. KES server) will
-   authenticate to Vault via the AppRole role ID and secret ID and is only allowed to perform operations granted 
-   by the `kes-policy.hcl` policy.
-   So, we first create a new role for our KES server:
-   ```sh
-   vault write auth/approle/role/kes-role token_num_uses=0  secret_id_num_uses=0  period=5m
-   ```
-   Then we bind the `kes-policy` policy to the role:
-   ```sh
-   vault write auth/approle/role/kes-role policies=kes-policy
-   ```
-   Finally, we request an AppRole role ID and secret ID from Vault.  
-   First, the role ID:
-   ```sh
-   vault read auth/approle/role/kes-role/role-id 
-   ```
-   Then, the secret ID:
-   ```sh
-   vault write -f auth/approle/role/kes-role/secret-id
-   ```
-   > We are only interested in the `secret_id` - not in the `secret_id_accessor`.
+The Vault CLI needs an authentication token to perform operations.
+The root access token is generated by `vault operator init`.
+
+```sh
+$ export VAULT_TOKEN=s.zaU4Gbcu0Wh46uj2V3VuUde0
+```
+> Adjust the token to your own Vault access token.
+
+</details>
+
+<details><summary><b>7. Unseal Vault Server</b></summary>
+
+Once initialized, Vault has to be unsealed using `M` out of `N`
+unseal key shares:
+
+```sh
+$ vault operator unseal eyW/+8ZtsgT81Cb0e8OVxzJAQP5lY7Dcamnze+JnWEDT
+```
+```sh
+$ vault operator unseal 0tZn+7QQCxphpHwTm6/dC3LpP5JGIbYl6PK8Sy79R+P2
+```
+```sh
+$ vault operator unseal cmhs+AUMXUuB6Lzsvgcbp3bRT6VDGQjgCBwB2xm0ANeF
+```
+
+Once enough valid unseal key shares have been submitted, Vault will
+become unsealed and able to process requests.
+
+</details>
+
+<details><summary><b>8. Enable <code>K/V</code> Backend</b></summary>
+
+KES will store the secret keys at the Vault K/V backend. Vault provides two
+[different K/V engines](https://www.vaultproject.io/docs/secrets/kv): `v1`
+and `v2`.
+
+The following command enables the K/V `v1` secret engine:
+```
+$ vault secrets enable -version=1 kv
+```
+> In general, we recommend the K/V `v1` engine.
+
+The following command enables the K/V `v2` secret engine:
+```
+$ vault secrets enable -version=2 kv
+```
+> Note that the Vault policy for KES depends on the chosen K/V engine version.
+> The `v2` engine requires slightly different policy rules compared to the `v1`
+> engine. For more information about `v1` vs. `v2` see: 
+> [Upgrading from v1](https://www.vaultproject.io/docs/secrets/kv/kv-v2#upgrading-from-version-1)
+
+</details>
+
+<details><summary><b>9. Create Vault Policy</b></summary>
+
+The Vault policy defines the API paths the KES server will be able to access.
+
+The following `kes-policy.hcl` policy should be used for the K/V `v1` backend:
+```hcl
+path "kv/*" {
+   capabilities = [ "create", "read", "delete" ]
+}
+```
+
+The following `kes-policy.hcl` policy should be used for the K/V `v2` backend:
+```hcl
+path "kv/data/*" {
+   capabilities = [ "create", "read" ]
+}
+path "kv/metadata/*" {
+   capabilities = [ "list", "delete" ]       
+}
+```
+
+The following command creates the policy at Vault:
+```sh
+$ vault policy write kes-policy kes-policy.hcl
+```
+
+</details>
+
+<details><summary><b>10. Enable AppRole Authentication</b></summary>
+
+The KES server will later need to authenticate to Vault. Here, we
+use the AppRole authentication method. 
+
+```sh
+$ vault auth enable approle
+```
+
+</details>
+
+<details><summary><b>11. Create KES Role</b></summary>
+
+The following command adds a new role `kes-server` at Vault:
+```sh
+$ vault write auth/approle/role/kes-server token_num_uses=0  secret_id_num_uses=0  period=5m
+```
+
+</details>
+
+<details><summary><b>12. Bind Policy to Role</b></summary>
+
+The following command adds a new role `kes-server` at Vault:
+```sh
+$ vault write auth/approle/role/kes-server policies=kes-policy
+```
+
+</details>
+
+<details><summary><b>13. Generate AppRole ID</b></summary>
+
+Now, we can request an AppRole ID for the KES server:
+```sh
+$ vault read auth/approle/role/kes-server/role-id 
+```
+
+</details>
+
+<details><summary><b>14. Generate AppRole Secret</b></summary>
+
+Further, we can request an AppRole secret for the KES server:
+```sh
+$ vault write -f auth/approle/role/kes-server/secret-id 
+```
+> The AppRole secret is printed as `secret_id`. The `secret_id_accessor`
+> can be ignored. 
+
+</details>
 
 ***
 
-### KES Server setup
+### KES Server Setup
 
-Similar to Vault, KES can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall on linux systems to prevent the OS from writing in-memory data to disk (swapping). Therefore, you should give the KES executable the ability to use the mlock syscall without running the process as root. To do so run:
-```sh
-sudo setcap cap_ipc_lock=+ep $(readlink -f $(which kes))
-```
+<details><summary><b>1. Generate KES Server Private Key & Certificate</b></summary>
 
 First, we need to generate a TLS private key and certificate for our KES server.
-A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
-For a production setup we highly recommend to use a certificate signed by CA
-(e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
+A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default).
+Here we use self-signed certificates for simplicity.
 
-1. Generate a TLS private key and certificate for the KES server.  
-   The following command will generate a new TLS private key `server.key` and
-   a X.509 certificate `server.cert` that is self-signed and issued for the IP `127.0.0.1`
-   and DNS name `localhost` (as SAN). You may want to customize the command to match your
-   setup.
-   ```sh
-   kes tool identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
-   ```
-   > Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
-   > ```
-   > $ openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
-   >
-   > $ openssl req -new -x509 -days 30 -key server.key -out server.cert \
-   >    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
-   > ```
+The following command generates a new TLS private key (`private.key`) and
+a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1`
+and DNS name `localhost`: 
 
-3. Then, create private key and certificate for your application:
-   ```sh
-   kes tool identity new --key=app.key --cert=app.cert app
-   ```
-   You can compute the `app` identity via:
-   ```sh
-   kes tool identity of app.cert
-   ```
-4. Now we have defined all entities in our demo setup. Let's wire everything together by creating the
-   config file `server-config.yaml`:
-   ```yaml
-   address: 0.0.0.0:7373
-   root:    disabled  # We disable the root identity since we don't need it in this guide 
+```sh
+$ kes identity new --ip "127.0.0.1" localhost
 
-   tls:
-     key:  server.key
-     cert: server.cert
+  Private key:  private.key
+  Certificate:  public.crt
+  Identity:     2e897f99a779cf5dd147e58de0fe55a494f546f4dcae8bc9e5426d2b5cd35680
+```
 
-   policy:    
-     my-app: 
-       allow:
-       - /v1/key/create/my-app*
-       - /v1/key/generate/my-app*
-       - /v1/key/decrypt/my-app*
-       identities:
-       - ${APP_IDENTITY}
+> If you already have a TLS private key & certificate - e.g. from a WebPKI or internal
+> CA - you can use them instead. Remember to adjust the `tls` config section later on.
+ 
+</details>
 
-   keystore:
-     vault:
-       endpoint: https://127.0.0.1:8200
-       approle:
-         id:     "" # Your AppRole ID
-         secret: "" # Your AppRole Secret ID
-         retry:  15s
-       status:
-         ping: 10s
-       tls:
-         ca: vault-tls.cert # Since we use self-signed certificates
-   ```
-   > Please use your AppRole credentials.
+<details><summary><b>2. Generate Client Credentials</b></summary>
 
-5. Finally we can start a KES server in a new window/tab:  
-   ```sh
-   export APP_IDENTITY=$(kes tool identity of app.cert)
+The client application needs some credentials to access the KES server. The following
+command generates a new TLS private/public key pair:
+```sh
+$ kes identity new --key=client.key --cert=client.crt MyApp
+
+  Private key:  client.key
+  Certificate:  client.crt
+  Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+```
+
+The identity `02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b`
+is an unique fingerprint of the public key in `client.crt` and you can re-compute
+it anytime:
+```sh
+$ kes identity of client.crt
+
+  Identity:  02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+```
+
+</details>
+
+<details><summary><b>3. Configure KES Server</b></summary>
+
+Next, we can create the KES server configuration file: `config.yml`.
+Please, make sure that the identity in the policy section matches
+your `client.crt` identity.
+
+```yaml
+address: 0.0.0.0:7373 # Listen on all network interfaces on port 7373
+
+admin:
+  identity: disabled  # We disable the admin identity since we don't need it in this guide 
    
-   kes server --mlock --config=server-config.yaml --auth=off
-   ```
-   > `--auth=off` is required since our root.cert and app.cert certificates are self-signed.  
-   > The `--mlock` option is currently only available on Linux.
-
-6. In the previous window/tab we now can connect to the server by:
-   ```sh
-   export KES_SERVER=https://127.0.0.1:7373
-   export KES_CLIENT_CERT=app.cert
-   export KES_CLIENT_KEY=app.key
-   kes key create -k my-app-key
-   ```
-   > `-k` is required because we use self-signed certificates  
+tls:
+  key: private.key    # The KES server TLS private key
+  cert: public.crt    # The KES server TLS certificate
    
-   Now, you should see a secret key at the Vault K/V backend.
-   You can use the Vault CLI to inspect the K/V backend:
-   ```
-   vault kv list kv/
-   ```
+policy:
+  my-app: 
+    allow:
+    - /v1/key/create/my-key*
+    - /v1/key/generate/my-key*
+    - /v1/key/decrypt/my-key*
+    identities:
+    - 02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b # Use the identity of your client.crt
+   
+keystore:
+   vault:
+     endpoint: https://127.0.0.1:8200
+     approle:
+       id:     "" # Your AppRole ID
+       secret: "" # Your AppRole Secret
+       retry:  15s
+     status:
+       ping: 10s
+     tls:
+       ca: vault.crt # Manually trust the vault certificate since we use self-signed certificates
+```
 
-7. Finally, we can derive and decrypt data keys from the previously created `app-key`:
-   ```sh
-   kes key derive -k my-app-key
-   {
-     plaintext : ...
-     ciphertext: ...
-   }
-   ```
-   ```sh
-   kes key decrypt -k my-app-key <base64-ciphertext>
-   ```
+</details>
+
+<details><summary><b>4. Start KES Server</b></summary>
+
+Now, we can start a KES server instance:
+```
+$ kes server --config config.yml --auth off
+```
+
+> On linux, KES can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall
+> to prevent the OS from writing in-memory data to disk (swapping). This prevents leaking senstive
+> data accidentality. The following command allows KES to use the mlock syscall without running
+> with root privileges:
+> ```sh
+> $ sudo setcap cap_ipc_lock=+ep $(readlink -f $(which kes))
+> ```
+> Then, we can start a KES server instance with memory protection:
+> ```
+> $ kes server --config config.yml --auth off --mlock
+> ```
+
+</details>
+
+***
+
+### KES CLI Access
+
+<details><summary><b>1. Set <code>KES_SERVER</code> Endpoint</a></summary>
+
+The KES CLI needs to know to which server it should talk to:
+```sh
+$ export KES_SERVER=https://127.0.0.1:7373
+```
+
+</details>
+
+<details><summary><b>2. Use Client Credentials</b></summary>
+
+Further, the KES CLI needs some access credentials to talk to a KES server:
+```sh
+$ export KES_CLIENT_CERT=client.crt
+```
+```sh
+$ export KES_CLIENT_KEY=client.key
+```
+
+</details>
+
+<details><summary><b>3. Perform Operations</b></summary>
+
+Now, we can perform any API operation that is allowed based on the
+policy we assigned above. For example we can create a key:
+```sh
+$ kes key create my-key-1
+```
+
+Then, we can use that key to generate a new data encryption key:
+```sh
+$ kes key dek my-key-1
+{
+  plaintext : UGgcVBgyQYwxKzve7UJNV5x8aTiPJFoR+s828reNjh0=
+  ciphertext: eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaWQiOiIxMTc1ZjJjNDMyMjNjNjNmNjY1MDk5ZDExNmU3Yzc4NCIsIml2IjoiVHBtbHpWTDh5a2t4VVREV1RSTU5Tdz09Iiwibm9uY2UiOiJkeGl0R3A3bFB6S21rTE5HIiwiYnl0ZXMiOiJaaWdobEZrTUFuVVBWSG0wZDhSYUNBY3pnRWRsQzJqWFhCK1YxaWl2MXdnYjhBRytuTWx0Y3BGK0RtV1VoNkZaIn0=
+}
+```
+
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ***
 
