@@ -27,7 +27,7 @@
 | [`/v1/log/error`](#Error-Log)             | Subscribe to the error log.                                 |
 
 
-## Version
+### Version
 
 | Method   | Path                        | Content-Type       |
 |:--------:|:---------------------------:|:------------------:|
@@ -63,7 +63,7 @@ $ curl \
 ```
 </details>
 
-## Metrics
+### Metrics
 
 | Method   | Path                     |
 |:--------:|:------------------------:|
@@ -165,7 +165,7 @@ kes_system_up_time 837876.75
 ```
 </details>
 
-## Status
+### Status
 
 | Method   | Path                     | Content-Type       |
 |:--------:|:------------------------:|:------------------:|
