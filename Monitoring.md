@@ -1,21 +1,38 @@
-A KES server provides a [`metrics`](https://github.com/minio/kes/wiki/Server-API#metrics) API endpoint that
-exposes various server statistics - like how many client requests succeeded - in the [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/). Therefore, one or multiple KES servers can be monitored by a Prometheus server.
+The KES server provides a [`metrics`](https://github.com/minio/kes/wiki/Server-API#metrics)
+API endpoint that exposes various server metrics in the
+[Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/).
 
-To scrape the KES server metrics the Prometheus server has to have a client TLS certificate and the policy permission to access to [`metrics`](https://github.com/minio/kes/wiki/Server-API#metrics) API.
-The following command will create a new (self-signed) client TLS certificate for a Prometheus server:
+### Prometheus Configuration
+
+<details open="true"><summary><b>1. Generate Prometheus Credentials</b></summary>
+
+The Prometheus server has to authenticate to KES, and therefore, needs access credentials.
 ```sh
-kes identity new --key prometheus.key --cert prometheus.crt Prometheus
+$ kes identity new --key client.key --cert client.crt prometheus
+
+  Private key:  client.key
+  Certificate:  client.crt
+  Identity:     2169daa644eb18b41d85214a20f7272d449e85ef4f1bf3e2609fbe3fa7ca00cd
 ```
 
-Now, we have to add a policy to the KES server config file that grants Prometheus access to the metrics API endpoint:
+</details>
+
+<details><summary><b>2. Create KES Policy</b></summary>
+
+At the KES server, we need to create a policy that allows Prometheus to scrape the metrics.
 ```yaml
 policy:
-  allow:
-  - /v1/metrics
-  identities:
-  - df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258
+  prometheus:
+    allow:
+    - /v1/metrics
+    identities:
+    - 2169daa644eb18b41d85214a20f7272d449e85ef4f1bf3e2609fbe3fa7ca00cd # Use the identity of your client.crt
 ```
-> Please use the identity of your `prometheus.crt` instead of `df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258`.
+> The KES server needs to be restarted after its configuration file has been modified.
+
+</details>
+
+<details><summary><b>3. Create Prometheus Scrape Config</b></summary>
 
 As the last step we have to configure Prometheus to use the TLS client certificate when scraping the KES metrics.
 Therefore, we use the following Prometheus scrape config:
@@ -28,25 +45,19 @@ scrape_configs:
   - job_name: KES
     scheme: https
     tls_config:
-      cert_file: prometheus.crt
-      key_file:  prometheus.key
-      # ca_file:   ""           # The CA that issued the KES server certificate or the KES server certificate itself - e.g. server.cert
+      cert_file: client.crt
+      key_file:  client.key
+      # ca_file: public.crt           # Optionally, specify the KES server CA certificate or the self-signed KES server certificate. 
     metrics_path: /v1/metrics
     static_configs:
-      - targets: ['localhost:7373']
+      - targets: ['localhost:7373']   # Specify KES endpoint.
 ```
 
 Once the KES server and the Prometheus server has been started, Prometheus should detect and display a new KES target.
 
-#### Prometheus Metrics
+</details>
 
-| Metric                     | Type      | Description                                                              |
-|----------------------------|-----------|--------------------------------------------------------------------------|
-| `kes_http_request_success` | Counter   | Total number of requests that succeeded with the 200 OK HTTP status code |
-| `kes_http_request_error`   | Counter   | Total number of requests that failed with an 4xx HTTP status code        |
-| `kes_http_request_failure` | Counter   | Total number of requests that failed with an 5xx HTTP status code        |
-| `kes_http_request_active`  | Gauge     | Number of currently active requests that aren't finished, yet            |
-| `kes_http_response_time`   | Histogram | Histogram of the request-response latency in seconds                     |
-| `kes_log_audit_events`     | Counter   | Number of the audit log events since the last restart                    |
-| `kes_log_error_events`     | Counter   | Number of the error log events since the last restart                    |
-| `kes_system_up_time`       | Counter   | Time the KES server has been up and running in seconds                   |
+### References
+
+ - [**Server API Doc**](https://github.com/minio/kes/wiki/Server-API)
+ - [**Go SDK Doc**](https://pkg.go.dev/github.com/minio/kes)
