@@ -1,12 +1,5 @@
 This guide shows how to setup a KES server and then configure a [MinIO server](https://github.com/minio/minio) as KES client for object encryption.
 
-> Here, we focus on a simple KES server setup. Therefore, we use the local filesystem as key store and omit the
-> KMS integration. However, you can of course choose any supported KMS implementation that meets your
-> requirements.
-
- 1. [**KES Server Setup**](#kes-server-setup)
- 2. [**MinIO Configuration**](#minio-configuration)
-
 ```
 ╔═══════════════════════════════════════╗ 
 ║ ┌───────────┐          ┌────────────┐ ║        ┌─────────┐
@@ -15,109 +8,212 @@ This guide shows how to setup a KES server and then configure a [MinIO server](h
 ╚═══════════════════════════════════════╝
 ```
 
+> Here, we focus on a simple KES server setup. Therefore, we use the local filesystem as key store and omit the
+> KMS integration. However, you can of course choose any supported KMS implementation that meets your
+> requirements.
+
 ***
 
-### KES Server setup
+### KES Server Setup
+
+<details open="true"><summary><b>1. Generate KES Server Private Key & Certificate</b></summary>
 
 First, we need to generate a TLS private key and certificate for our KES server.
-A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
-For a production setup we highly recommend to use a certificate signed by CA
-(e.g. your internal CA or a public CA like [Let's Encrypt](https://letsencrypt.org))
+A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default).
+Here we use self-signed certificates for simplicity.
 
-#### 1. Generate a TLS private key and certificate for the KES server.  
-   The following command will generate a new TLS private key `server.key` and
-   a X.509 certificate `server.cert` that is self-signed and issued for the IP `127.0.0.1`
-   and DNS name `localhost` (as SAN). You may want to customize the command to match your
-   setup.
-   ```sh
-   kes tool identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
-   ```
-   > Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
-   > ```
-   > $ openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
-   >
-   > $ openssl req -new -x509 -days 30 -key server.key -out server.cert \
-   >    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
-   > ```
+The following command generates a new TLS private key (`private.key`) and
+a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1`
+and DNS name `localhost`: 
 
-#### 2. Then, create private key and certificate for MinIO:
-   ```sh
-   kes tool identity new --key=minio.key --cert=minio.cert MinIO
-   ```
-   You can compute the `minio` identity via:
-   ```sh
-   kes tool identity of minio.cert
-   ```
-#### 3. Now we have defined all entities in our demo setup. 
-   Let's wire everything together by creating the config file `server-config.yml`:
-   ```yaml
-   address: 0.0.0.0:7373
+```sh
+$ kes identity new --ip "127.0.0.1" localhost
 
-   admin:
-     identity: disabled  # We disable the root identity since we don't need it in this guide 
+  Private key:  private.key
+  Certificate:  public.crt
+  Identity:     2e897f99a779cf5dd147e58de0fe55a494f546f4dcae8bc9e5426d2b5cd35680
+```
+
+> If you already have a TLS private key & certificate - e.g. from a WebPKI or internal
+> CA - you can use them instead. Remember to adjust the `tls` config section later on.
+ 
+</details>
+
+<details><summary><b>2. Generate MinIO Credentials</b></summary>
+
+MinIO needs some credentials to access the KES server. The following
+command generates a new TLS private/public key pair:
+```sh
+$ kes identity new --key=client.key --cert=client.crt MinIO
+
+  Private key:  client.key
+  Certificate:  client.crt
+  Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+```
+
+The identity `02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b`
+is an unique fingerprint of the public key in `client.crt` and you can re-compute
+it anytime:
+```sh
+$ kes identity of client.crt
+
+  Identity:  02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+```
+
+</details>
+
+<details><summary><b>3. Configure KES Server</b></summary>
+
+Next, we can create the KES server configuration file: `config.yml`.
+Please, make sure that the identity in the policy section matches
+your `client.crt` identity.
+
+```yaml
+address: 0.0.0.0:7373 # Listen on all network interfaces on port 7373
+
+admin:
+  identity: disabled  # We disable the admin identity since we don't need it in this guide 
    
-   tls:
-     key : server.key
-     cert: server.cert
+tls:
+  key: private.key    # The KES server TLS private key
+  cert: public.crt    # The KES server TLS certificate
    
-   policy:
-     my-app:
-       allow:
-       - /v1/key/create/my-minio-key
-       - /v1/key/generate/my-minio-key
-       - /v1/key/decrypt/my-minio-key
-       identities:
-       - ${MINIO_IDENTITY}
+policy:
+  my-app: 
+    allow:
+    - /v1/key/create/minio-*
+    - /v1/key/generate/minio-*
+    - /v1/key/decrypt/minio-*
+    identities:
+    - 02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b # Use the identity of your client.crt
    
-   keystore:
-     fs:
-       path: ./keys # Choose a location for your secret keys
-   ```
-   > Please use your own root and MinIO identity.
-#### 4. Finally we can start a KES server in a new window/tab:  
-   ```sh
-   export MINIO_IDENTITY=$(kes tool identity of minio.cert)
+keystore:
+  fs:
+    path: ./keys # Choose a directory for the secret keys
+```
 
-   kes server --config=server-config.yml --auth=off
-   ```
-   > `--auth=off` is required since our root.cert and minio.cert certificates are self-signed
+</details>
 
-#### 5. In the previous window/tab we now can connect to the server by:
-   ```sh
-   export KES_CLIENT_CERT=minio.cert
-   export KES_CLIENT_KEY=minio.key
-   kes key create -k my-minio-key
-   ```
-   > `-k` is required because we use self-signed certificates  
-   
-   Now, you should see a secret key inside the `./keys` directory.
+<details><summary><b>4. Start KES Server</b></summary>
 
-***
+Now, we can start a KES server instance:
+```
+$ kes server --config config.yml --auth off
+```
 
-### MinIO Configuration
+> On linux, KES can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall
+> to prevent the OS from writing in-memory data to disk (swapping). This prevents leaking senstive
+> data accidentality. The following command allows KES to use the mlock syscall without running
+> with root privileges:
+> ```sh
+> $ sudo setcap cap_ipc_lock=+ep $(readlink -f $(which kes))
+> ```
+> Then, we can start a KES server instance with memory protection:
+> ```
+> $ kes server --config config.yml --auth off --mlock
+> ```
 
-#### 1. Download and install MinIO:
+</details>
+
+### MinIO Server Setup
+
+<details><summary><b>1. Install MinIO</b></summary>
 
 You can either download a [static binary](https://min.io/download) or follow the [MinIO Quickstart Guide](https://github.com/minio/minio#minio-quickstart-guide).
 
-#### 2. Set the following 5 `MINIO_KMS_KES` environment variables:
+</details>
+
+<details><summary><b>2. Set <code>MINIO_KMS_KES_ENDPOINT</code></b></summary>
+
+MinIO needs to know to which KES server it should talk to:
 ```sh
 export MINIO_KMS_KES_ENDPOINT=https://127.0.0.1:7373
-export MINIO_KMS_KES_CERT_FILE=minio.cert
-export MINIO_KMS_KES_KEY_FILE=minio.key
-export MINIO_KMS_KES_CAPATH=server.cert
-export MINIO_KMS_KES_KEY_NAME=my-minio-key
 ```
 
-> The MinIO server uses `MINIO_KMS_KES_CERT_FILE` and `MINIO_KMS_KES_KEY_FILE` to
-> authenticate to KES - similar to the KES CLI above.
-> Further, we have to set `MINIO_KMS_KES_CAPATH` since we use self-signed certificates.
-> If you use certificates issued by an internal CA you may want to set `MINIO_KMS_KES_CAPATH`
-> to the root certificate of your internal CA instead.
+</details>
 
-#### 3. Start the MinIO server - for example:
+<details><summary><b>3. Set MinIO Client Credentials</b></summary>
+
+Further, MinIO needs some access credentials to talk to a KES server:
+```sh
+export MINIO_KMS_KES_CERT_FILE=client.crt
+```
+
+```sh
+export MINIO_KMS_KES_KEY_FILE=client.key
+```
+
+</details>
+
+<details><summary><b>4. Set MinIO Default Key</b></summary>
+
+MinIO needs a default key that it will use if its S3 client does
+not specify an encryption key.
+```sh
+export MINIO_KMS_KES_KEY_NAME=minio-default-key
+```
+> MinIO will create this key automatically if it doesn't exist.
+
+</details>
+
+<details><summary><b>5. Trust the KES Server Certificate</b></summary>
+
+When using self-signed certificates, MinIO cannot verify the the KES
+server certificate. Therefore, we establish the trust relationship
+manually. 
+```sh
+export MINIO_KMS_KES_CAPATH=public.crt
+```
+> Here, `public.crt` is the public certificate of the KES server.  
+> This step is optional if the KES server uses a certificate
+issued by a trusted CA.
+
+</details>
+
+<details><summary><b>6. Start MinIO Server</b></summary>
+
+First, set the MinIO root credentials:
 ```sh
 export MINIO_ROOT_USER=minio
 export MINIO_ROOT_PASSWORD=minio123
+```
+
+Then, start MinIO:
+```sh
 minio server /data
 ```
+
+</details>
+
+### Encrypt Bucket
+
+You can enable server-side encryption on a specific bucket using the
+[`PutBucketEncryption`](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketEncryption.html) S3 API.
+This can be done quite easily with [`mc`](https://github.com/minio/mc/#minio-client-quickstart-guide).
+
+<details><summary><b>1. Create Key</b></summary>
+
+First, create a new key for your bucket. For example:
+```sh
+mc admin kms key create <alias> minio-my-bucket
+```
+> Use your MinIO server alias.
+
+</details>
+
+
+<details><summary><b>2. Configure Bucket</b></summary>
+
+Then, add a server-side encryption configuration to your bucket. For example:
+```sh
+mc encrypt set sse-kms minio-my-bucket <alias>/my-bucket
+```
+> Use your MinIO server alias.
+
+</details>
+
+### References
+
+ - [**MinIO Encryption**](https://docs.min.io/minio/baremetal/security/encryption-overview.html)
+ - [**Server API Doc**](https://github.com/minio/kes/wiki/Server-API)
+ - [**Go SDK Doc**](https://pkg.go.dev/github.com/minio/kes)
