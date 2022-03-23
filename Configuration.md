@@ -1,5 +1,5 @@
 The configuration section provides general information about KES configuration and
-helps you finding the right knob to tweak for your use case.
+helps you find the right knob to tweak for your use case.
 
  - [**KES Client**](#kes-client)
     - [**Command Line**](#command-line)
@@ -244,10 +244,10 @@ You can find a comprehensive list of server APIs [here](https://github.com/minio
 
 ***
 
-In the policy section you can also define which policy applies to which identity. An identity can be computed
+In the policy section, you can also define which policy applies to which identity. An identity can be computed
 from the X.509 certificate - for example:
 ```sh
-kes tool identity of <path-to-certificate-file>
+kes identity of <path-to-certificate-file>
 ```
 You can assign one or multiple identities to a policy in the policy section. In general,
 you can specify an identity *directly* by inserting the identity itself or *indirectly*
@@ -281,22 +281,22 @@ keys:
   - name: "my-key-2"
 ```
 
-When starting a KES server, it will make sure that the specified keys exists. The KES
-server will try to create any non-existing key *before* it accepts client requests and
+When starting a KES server, it will make sure that the specified keys exist. The KES
+the server will try to create any non-existing key *before* it accepts client requests and
 will exit if it fails to create a key.
 
 #### KMS Configuration
 
 In the KMS / key store configuration section you can specify where the KES server
 stores and fetches master keys. In general, this should be a KMS that provides a
-secure storage element or an encrypted key store. However, for testing and development
+secure storage element or an encrypted key store. However, for testing and development,
 it is also possible to store master keys in-memory or on the filesystem.
 
 If you don't specify a KMS / key store in the config file then the KES server will
 create master keys in memory. This is only useful for testing or development setups
 because all master keys will be gone once you restart the server.
 
-To create a persistent testing or development setup , specify a filesystem key store
+To create a persistent testing or development setup, specify a filesystem key store
 in the config file: 
 ```yaml
 keystore:
