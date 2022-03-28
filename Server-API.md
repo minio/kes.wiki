@@ -1,30 +1,35 @@
 ## API Overview
 
-| [API](#Version)                   |                                                             |
-|:------------------------------------------|:------------------------------------------------------------|
-| [`/version`](#Version)                    | Get version information.                                    |
-| [`/v1/metrics`](#Metrics)                 | Get server metrics in the Prometheus exposition format.     |
-| [`/v1/status`](#Status)                   | Get server status information                               |
-| [**Key API**](#Key-API)                   |                                                             |
-| [`/v1/key/create`](#Create-Key)           | Create a new cryptographic key.                             |
-| [`/v1/key/import`](#Import-Key)           | Import a cryptographic key.                                 |
-| [`/v1/key/delete`](#Delete-Key)           | Delete a cryptographic key.                                 |
-| [`/v1/key/list`](#List-Keys)              | List cryptographic keys.                                    |
-| [`/v1/key/generate`](#Generate-Key)       | Generate a new plain/encrypted data encryption key pair.    |
-| [`/v1/key/encrypt`](#Encrypt-Key)         | Encrypt a (small) plaintext with a key.                     |
-| [`/v1/key/decrypt`](#Decrypt-Key)         | Decrypt a (small) ciphertext with a key.                    |
-| [**Policy API**](#Policy-API)             |                                                             |
-| [`/v1/policy/assign`](#Assign-Policy)     | Assign a policy to an identity.                             |
-| [`/v1/policy/write`](#Write-Policy)       | Create or overwrite a policy.                               |
-| [`/v1/policy/read`](#Read-Policy)         | Fetch a policy.                                             |
-| [`/v1/policy/list`](#List-Policy)         | List policies.                                              |
-| [`/v1/policy/delete`](#List-Policy)       | Delete a policy.                                            |
-| [**Identity API**](#Identity-API)         |                                                             |
-| [`/v1/identity/list`](#List-Identity)     | List identities.                                            |
-| [`/v1/identity/delete`](#Delete-Identity) | Delete an identity.                                         |
-| [**Log API**](#Log-API)                   |                                                             |
-| [`/v1/log/audit`](#Audit-Log)             | Subscribe to the audit log.                                 |
-| [`/v1/log/error`](#Error-Log)             | Subscribe to the error log.                                 |
+| [API](#Version)                                         |                                                             |
+|:--------------------------------------------------------|:------------------------------------------------------------|
+| [`/version`](#Version)                                  | Get version information.                                    |
+| [`/v1/api`](#API)                                       | Get a list of supported API endpoints.                      |
+| [`/v1/metrics`](#Metrics)                               | Get server metrics in the Prometheus exposition format.     |
+| [`/v1/status`](#Status)                                 | Get server status information.                              |
+| [**Key API**](#Key-API)                                 |                                                             |
+| [`/v1/key/create`](#Create-Key)                         | Create a new cryptographic key.                             |
+| [`/v1/key/import`](#Import-Key)                         | Import a cryptographic key.                                 |
+| [`/v1/key/delete`](#Delete-Key)                         | Delete a cryptographic key.                                 |
+| [`/v1/key/list`](#List-Keys)                            | List cryptographic keys.                                    |
+| [`/v1/key/generate`](#Generate-Key)                     | Generate a new plain/encrypted data encryption key pair.    |
+| [`/v1/key/encrypt`](#Encrypt-Key)                       | Encrypt a (small) plaintext with a key.                     |
+| [`/v1/key/decrypt`](#Decrypt-Key)                       | Decrypt a (small) ciphertext with a key.                    |
+| [`/v1/key/bulk/decrypt`](#Bulk-Decrypt-Key)             | Decrypt a list of (small) ciphertexts with a key.           |
+| [**Policy API**](#Policy-API)                           |                                                             |
+| [`/v1/policy/describe`](#Describe-Policy)               | Fetch information about a policy.                           |
+| [`/v1/policy/assign`](#Assign-Policy)                   | Assign a policy to an identity.                             |
+| [`/v1/policy/write`](#Write-Policy)                     | Create or overwrite a policy.                               |
+| [`/v1/policy/read`](#Read-Policy)                       | Fetch a policy.                                             |
+| [`/v1/policy/list`](#List-Policy)                       | List policies.                                              |
+| [`/v1/policy/delete`](#List-Policy)                     | Delete a policy.                                            |
+| [**Identity API**](#Identity-API)                       |                                                             |
+| [`/v1/identity/describe`](#Describe-Identity)           | Fetch information about an identity.                        |
+| [`/v1/identity/self/describe`](#Self-Describe-Identity) | Fetch information about the identity issuing the request.   |
+| [`/v1/identity/delete`](#Delete-Identity)               | Delete an identity.                                         |
+| [`/v1/identity/list`](#List-Identity)                   | List identities.                                            |
+| [**Log API**](#Log-API)                                 |                                                             |
+| [`/v1/log/audit`](#Audit-Log)                           | Subscribe to the audit log.                                 |
+| [`/v1/log/error`](#Error-Log)                           | Subscribe to the error log.                                 |
 
 
 ### Version
@@ -60,6 +65,202 @@ $ curl \
 { 
   "version": "0.18.0"
 }
+```
+</details>
+
+### API
+
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `GET`    | `/v1/api`                   | `application/json` |
+
+Get a list of API endpoints supported by the server.
+
+<details><summary>Response Type</summary>
+
+```
+[
+  {
+    "method"  : string
+    "path"    : string
+    "max_body": number   // in bytes
+    "timeout" : number   // in seconds, 0 indicates never times out
+  }
+]
+```
+</details>
+
+<details><summary>Example</summary>
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://play.min.io:7373/v1/api'
+```
+
+#### Sample Response
+```json
+[
+  {
+    "method": "GET",
+    "path": "/version",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/status",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/metrics",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/api",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/key/create/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/key/import/",
+    "max_body": 1048576,
+    "timeout": 15
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/key/delete/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/key/generate/",
+    "max_body": 1048576,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/key/encrypt/",
+    "max_body": 1048576,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/key/decrypt/",
+    "max_body": 1048576,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/key/bulk/decrypt/",
+    "max_body": 1048576,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/key/list/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/policy/describe/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/policy/assign/",
+    "max_body": 1048576,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/policy/read/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/policy/write/",
+    "max_body": 1048576,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/policy/list/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/policy/delete/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/identity/describe/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/identity/self/describe",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/identity/list/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/identity/forget/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "GET",
+    "path": "/v1/log/error",
+    "max_body": 0,
+    "timeout": 0
+  },
+  {
+    "method": "GET",
+    "path": "/v1/log/audit",
+    "max_body": 0,
+    "timeout": 0
+  },
+  {
+    "method": "POST",
+    "path": "/v1/enclave/create/",
+    "max_body": 0,
+    "timeout": 15
+  },
+  {
+    "method": "POST",
+    "path": "/v1/enclave/delete/",
+    "max_body": 0,
+    "timeout": 15
+  }
+]
 ```
 </details>
 
@@ -491,9 +692,108 @@ $ curl \
 ```
 </details>
 
+### Bulk Decrypt Key
+
+| Method   | Path                             | Content-Type
+|:--------:|:--------------------------------:|:------------------:|
+| `POST`   | `/v1/key/bulk/decrypt/<name>`    | `application/json` |
+
+Decrypt a list of ciphertexts with the cryptographic key. It returns the corresponding
+plaintexts if and only if all ciphertexts are authentic and has been produced by the named key.
+
+<details><summary>Request Type</summary>
+
+```
+[
+  {
+     "ciphertext": string    // base64-encoded byte string
+     "context"   : string    // optional, base64-encoded byte-string
+  }
+]
+```
+</details>
+
+<details><summary>Response Type</summary>
+
+```
+[
+  {
+    "plaintext": string    // base64-encoded byte-string
+  }
+]
+```
+</details>
+
+<details><summary>Example</summary>
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request POST \
+    --data '[{"ciphertext":"eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"},{"ciphertext":"eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaWQiOiIxYTQ3ZjY4ZjE0MWNlNGJmZDIwOWFmZThlNzViMzI4MSIsIml2IjoiZHkxZGdaV2FUVTN1WThGdHE2QjI2UT09Iiwibm9uY2UiOiJldllDMWdoT1NtSEllbFdRIiwiYnl0ZXMiOiJkQUJBOFdISldPOVZEWXdRRFQ3TTl1NDRESjdVRVVVcVE0UzBOYXpuQ3dDd2U2MHl3R2o5TUxLaUUzMDE3R0psIn0="}]' \
+    'https://play.min.io:7373/v1/key/decrypt/my-key'
+```
+
+#### Sample Response
+```json
+[
+  {
+    "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo="
+  },
+  {
+    "plaintext": "F5YcdDIZgZSYRrLB0gsCWDK7RP/Vc+25Mh+rRhWxbvo="
+  }
+]
+```
+</details>
+
 ***
 
 ## Policy API
+
+### Describe Policy
+
+| Method   | Path                            | Content-Type       |
+|:--------:|:-------------------------------:|:------------------:|
+| `GET`    | `/v1/policy/describe/<policy>`  | `application/json` |
+
+Describes a policy by returning its metadata - e.g. who created the
+policy at which point in time.
+
+<details><summary>Response Type</summary>
+
+```
+{
+   "created_at": string    // RFC 3339 encoded timestamp
+   "created_by": string    // KES identity
+}
+```
+
+</details>
+
+
+<details><summary>Example</summary>
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://play.min.io:7373/v1/identity/describe/my-policy'
+```
+
+#### Sample Response
+```json
+{
+   "created_at": "2020-03-24T12:37:33Z",
+   "created_by": "2ed3c8c81376106d14a3374e901aa1ec59a978db3133c9619ba526ce6754d2e6"
+}
+```
+
+</details>
 
 ### Assign Policy
 
