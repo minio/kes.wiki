@@ -977,6 +977,133 @@ $ curl \
 
 ## Identity API
 
+### Describe Identity
+
+| Method   | Path                               | Content-Type       |
+|:--------:|:----------------------------------:|:------------------:|
+| `GET`    | `/v1/identity/describe/<identity>` | `application/json` |
+
+Describes an identity by returning its metadata - e.g. which policy
+is currently assigned and whether its an admin identity.
+
+<details><summary>Response Type</summary>
+
+```
+{
+   "policy"    : string    // Name of assigned policy. Empty if admin is true
+   "admin"     : boolean   // True if the identity is an admin
+   "created_at": string    // RFC 3339 encoded timestamp
+   "created_by": string    // KES identity
+}
+```
+
+</details>
+
+<details><summary>Example</summary>
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://play.min.io:7373/v1/identity/describe/650a2580943a87172933b7a8d26fa1dfdd0447762f26397f30c1b8bf8c78b913'
+```
+
+#### Sample Response
+```json
+{
+   "policy": "minio",
+   "admin": false,
+   "created_at": "2020-03-24T12:37:33Z",
+   "created_by": "2ed3c8c81376106d14a3374e901aa1ec59a978db3133c9619ba526ce6754d2e6"
+}
+```
+
+</details>
+
+### Self Describe Identity
+
+| Method   | Path                         | Content-Type       |
+|:--------:|:----------------------------:|:------------------:|
+| `GET`    | `/v1/identity/self/describe` | `application/json` |
+
+Describes the identity issuing the request. It infers the identity from
+the TLS client certificate used to authenticate. It returns the identity
+and policy information for the client identity.
+
+The self-describe API endpoint is publicly available and does not
+require any special permissions. Any client can query its own identity
+and policy information.
+
+<details><summary>Response Type</summary>
+
+```
+{
+   "identity"   : string    // KES identity issuing the request
+   "policy_name": string    // Name of assigned policy. Empty if admin is true
+   "admin"      : boolean   // True if the identity is an admin
+   "created_at" : string    // RFC 3339 encoded timestamp
+   "created_by" : string    // KES identity
+   "policy"     : {
+      "allow": [string]     // optional
+      "deny" : [string]     // optional
+   }
+}
+```
+
+</details>
+
+<details><summary>Example</summary>
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://play.min.io:7373/v1/identity/self/describe'
+```
+
+#### Sample Response
+```json
+{
+  "identity": "3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22",
+  "admin": true,
+  "created_at": "2022-03-28T13:02:32.837365Z",
+  "policy": {
+    "Allow": null,
+    "Deny": null
+  }
+}
+```
+
+</details>
+
+### Delete Identity
+
+| Method   | Path                             | Content-Type       |
+|:--------:|:--------------------------------:|:------------------:|
+| `DELETE` | `/v1/identity/delete/<identity>` | `application/json` |
+
+Deletes an identity from the KES server.
+
+The client certificate that corresponds to the identity
+is no longer authorized to perform any API operations.
+The admin identity cannot be deleted.
+
+<details><summary>Example</summary>
+
+#### Sample Request
+```bash
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request DELETE \
+    'https://play.min.io:7373/v1/identity/delete/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f'
+```
+</details>
+
 ### List Identity
 
 | Method   | Path                          | Content-Type           |
@@ -1025,29 +1152,7 @@ $ curl \
 ```
 </details>
 
-### Delete Identity
-
-| Method   | Path                             | Content-Type       |
-|:--------:|:--------------------------------:|:------------------:|
-| `DELETE` | `/v1/identity/delete/<identity>` | `application/json` |
-
-Deletes an identity from the KES server.
-
-The client certificate that corresponds to the identity
-is no longer authorized to perform any API operations.
-The admin identity cannot be deleted.
-
-<details><summary>Example</summary>
-
-#### Sample Request
-```bash
-$ curl \
-    --key root.key \
-    --cert root.cert \
-    --request DELETE \
-    'https://play.min.io:7373/v1/identity/delete/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f'
-```
-</details>
+***
 
 ## Log API
 
