@@ -1,6 +1,5 @@
 This is the Getting Started guide. Here we show how to setup a local KES server
-that stores keys in-memory. Therefore, all keys will be gone once the KES server
-has been shut down.
+that stores keys in-memory.
 
 ```
                    ╔══════════════════════════════════════════╗
@@ -10,123 +9,127 @@ has been shut down.
                    ╚══════════════════════════════════════════╝
 ```
 
+***The in-memory key store will loose all state on restarts. It should only be used for testing purposes.***
 
 ***
 
-### 1. Install KES
-If you haven't installed KES yet, [install](https://github.com/minio/kes#install) it first.
+<details open="true"><summary><b>1. Generate KES Server Private Key & Certificate</b></summary>
 
-### 2. Setup the server
-A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default). Here we use self-signed certificates for simplicity.
+First, we need to generate a TLS private key and certificate for our KES server.
+A KES server can only be run with TLS - since [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default).
+Here we use self-signed certificates for simplicity.
 
-#### 2.1 Generate a TLS private key and certificate for the KES server.
-The following command will generate a new TLS private key `server.key` and
-a X.509 certificate `server.crt` that is self-signed and issued for the IP `127.0.0.1`
-and DNS name `localhost` (as SAN). You may want to customize the command to match your
-setup.
- ```sh
-kes tool identity new --server --key server.key --cert server.crt --ip "127.0.0.1" --dns localhost
-```
-> Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
-> ```
-> $ openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
->
-> $ openssl req -new -x509 -days 30 -key server.key -out server.crt \
->    -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
-> ```
+The following command generates a new TLS private key (`private.key`) and
+a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1`
+and DNS name `localhost`: 
 
-#### 2.2 Create the root identity
-As the root identity we can perform any operation without having to worry about policies for now.
-A new identity can be created via:
 ```sh
-kes tool identity new --key=root.key --cert=root.crt root
-```
-The identity of the new `root.crt` can be displayed via:
-```sh
-kes tool identity of root.crt
+$ kes identity new --ip "127.0.0.1" localhost
 
-Identity:  3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22
+  Private key:  private.key
+  Certificate:  public.crt
+  Identity:     2e897f99a779cf5dd147e58de0fe55a494f546f4dcae8bc9e5426d2b5cd35680
 ```
 
-#### 2.3 Server configuration
+> If you already have a TLS private key & certificate - e.g. from a WebPKI or internal
+> CA - you can use them instead. Remember to adjust the `tls` config section later on.
  
-Here we use a minimal KES server configuration - `config.yml`- with an in-memory key store
-which will **not** persist keys:
+</details>
+
+<details><summary><b>2. Generate Client Credentials</b></summary>
+
+The client application needs some credentials to access the KES server. The following
+command generates a new TLS private/public key pair:
+```sh
+$ kes identity new --key=client.key --cert=client.crt MyApp
+
+  Private key:  client.key
+  Certificate:  client.crt
+  Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+```
+
+The identity `02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b`
+is an unique fingerprint of the public key in `client.crt` and you can re-compute
+it anytime:
+```sh
+$ kes identity of client.crt
+
+  Identity:  02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+```
+
+</details>
+
+<details><summary><b>3. Configure KES Server</b></summary>
+
+Next, we can create the KES server configuration file: `config.yml`.
+Please, make sure that the identity in the policy section matches
+your `client.crt` identity.
 
 ```yaml
-address: 0.0.0.0:7373
+address: 0.0.0.0:7373 # Listen on all network interfaces on port 7373
 
 admin:
-  # Insert the identity of your 'root.crt' here.
-  identity: 3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22
-
+  identity: 02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b # The client.crt identity
+   
 tls:
-  key:  server.key
-  cert: server.crt
+  key: private.key    # The KES server TLS private key
+  cert: public.crt    # The KES server TLS certificate
 ```
 
-#### 2.4 Start the KES server
-Now, switch to a new terminal window and start the KES server:
+</details>
+
+<details><summary><b>4. Start KES Server</b></summary>
+
+Now, we can start a KES server instance:
+```
+$ kes server --config config.yml --auth off
+```
+
+</details>
+
+### KES CLI Access
+
+<details><summary><b>1. Set <code>KES_SERVER</code> Endpoint</a></summary>
+
+The KES CLI needs to know to which server it should talk to:
 ```sh
-kes server --config config.yml --auth off
-```
-> `--auth=off` is required since our `root.crt` certificates is self-signed
-
-![Server startup](https://raw.githubusercontent.com/wiki/minio/kes/images/KES-server-startup.png)
-
-### 3. Use the client CLI
-Now, we try to connect to the KES server, create a new secret key, derive a new data key
-and then decrypt the data key ciphertext.
-
-#### 3.1 Specify the mTLS client private key and X.509 certificate
-Switch back to the previous terminal window to set the following environment variables:
-```
-export KES_CLIENT_KEY=root.key
-export KES_CLIENT_CERT=root.crt
+$ export KES_SERVER=https://127.0.0.1:7373
 ```
 
-#### 3.2 Create a new secret key
-``` 
-kes key create -k my-key
-```
-> We have to specify `-k` since we use self-signed certificates.
+</details>
 
-#### 3.3 Derive a new data key plaintext/ciphertext pair
+<details><summary><b>2. Use Client Credentials</b></summary>
+
+Further, the KES CLI needs some access credentials to talk to a KES server:
+```sh
+$ export KES_CLIENT_CERT=client.crt
 ```
-kes key derive -k my-key
+```sh
+$ export KES_CLIENT_KEY=client.key
 ```
 
-You will see some output similar to:
+</details>
+
+<details><summary><b>3. Perform Operations</b></summary>
+
+Now, we can perform any API operation. Since we are using the
+admin identity, we don't have to worry about policy permissions.
+```sh
+$ kes key create my-key-1
 ```
+
+Then, we can use that key to generate a new data encryption key:
+```sh
+$ kes key dek my-key-1
 {
-  plaintext : ...
-  ciphertext: ...
+  plaintext : UGgcVBgyQYwxKzve7UJNV5x8aTiPJFoR+s828reNjh0=
+  ciphertext: eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaWQiOiIxMTc1ZjJjNDMyMjNjNjNmNjY1MDk5ZDExNmU3Yzc4NCIsIml2IjoiVHBtbHpWTDh5a2t4VVREV1RSTU5Tdz09Iiwibm9uY2UiOiJkeGl0R3A3bFB6S21rTE5HIiwiYnl0ZXMiOiJaaWdobEZrTUFuVVBWSG0wZDhSYUNBY3pnRWRsQzJqWFhCK1YxaWl2MXdnYjhBRytuTWx0Y3BGK0RtV1VoNkZaIn0=
 }
 ```
-The plaintext is a base64-encoded 256-bit key. 
-The ciphertext is the plaintext key encrypted with `my-key` at the server.
 
-#### 3.4 Decrypt the ciphertext and get back the original plaintext key:  
-```
-kes key decrypt -k my-key <base64-ciphertext>
-```
+</details>
 
-***
+### References
 
-For more CLI commands see: `kes --help`
-```
-Usage:
-    kes [options] <command>
-
-Commands:
-    server                   Starts a KES server.
-    key                      Manage secret keys.
-    log                      Work with server logs.
-    policy                   Manage the kes server policies.
-    identity                 Assign policies to identities.
-    tool                     Run specific key and identity management tools.
-
-    -v, --version            Print version information.
-    -u, --update             Update kes to latest release.
-    -h, --help               Show this list of command line options.
-```
+ - [**Server API Doc**](https://github.com/minio/kes/wiki/Server-API)
+ - [**Go SDK Doc**](https://pkg.go.dev/github.com/minio/kes)
