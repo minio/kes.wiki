@@ -499,7 +499,7 @@ should be used:
 keystore:
    vault:
      endpoint: https://127.0.0.1:8200
-     prefix: <tenant-name>
+     namespace: <vault-namespace>
      approle:
        id:     "" # Your AppRole ID
        secret: "" # Your AppRole Secret
