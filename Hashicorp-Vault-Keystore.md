@@ -312,7 +312,7 @@ $ kes identity of client.crt
 
 Next, we can create the KES server configuration file: `config.yml`.
 Please, make sure that the identity in the policy section matches
-your `client.crt` identity.
+your `client.crt` identity, also make sure to add the approle `role_id` and `secret_id` obtained earlier.
 
 ```yaml
 address: 0.0.0.0:7373 # Listen on all network interfaces on port 7373
