@@ -231,7 +231,7 @@ $ vault write auth/approle/role/kes-server token_num_uses=0  secret_id_num_uses=
 
 <details><summary><b>12. Bind Policy to Role</b></summary>
 
-The following command adds a new role `kes-server` at Vault:
+The following command binds `kes-server` role to `key-policy` that was created earlier at Vault:
 ```sh
 $ vault write auth/approle/role/kes-server policies=kes-policy
 ```
