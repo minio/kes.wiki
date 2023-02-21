@@ -1,3 +1,7 @@
+<p align="center">
+  <img src='https://github.com/minio/kes/blob/master/.github/logo.svg?sanitize=true' width='55%'>
+</p>
+
 Welcome to the KES wiki! Here, you can find information about [MinIO](https://min.io)'s KES project - including architecture and configuration guides, best practices and general documentation.
 
 ### Why KES
