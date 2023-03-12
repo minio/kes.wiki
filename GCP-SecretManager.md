@@ -26,6 +26,8 @@ The [GCP SecretsManager](https://cloud.google.com/secret-manager) is basically a
     secretmanager.secrets.create
     secretmanager.secrets.delete
     secretmanager.secrets.get
+    secretmanager.versions.add
+    secretmanager.versions.access
    ```
 3. When you have created a new service account with sufficient permissions you can [create a key for the service account](https://console.cloud.google.com/iam-admin/serviceaccounts) via `Actions` - `Create Key`. Please use the JSON key format.
    GCP let's you download a JSON file with the following structure:
