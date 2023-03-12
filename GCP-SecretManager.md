@@ -54,7 +54,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    and DNS name `localhost` (as SAN). You may want to customize the command to match your
    setup.
    ```sh
-   kes tool identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
+   kes identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
    ```
    > Any other tooling for X.509 certificate generation works as well. For example, you could use `openssl`:
    > ```
@@ -66,11 +66,11 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 2. Then, create private key and certificate for your application:
    ```sh
-   kes tool identity new --key=app.key --cert=app.cert app
+   kes identity new --key=app.key --cert=app.cert app
    ```
    You can compute the `app` identity via:
    ```sh
-   kes tool identity of app.cert
+   kes identity of app.cert
    ```
 3. Now, we have defined all entities in our demo setup. Let's wire everything together by creating the
    config file `server-config.yml`:
@@ -105,7 +105,7 @@ For a production setup we highly recommend to use a certificate signed by CA
 
 4. Finally we can start a KES server in a new window/tab:  
    ```sh
-   export APP_IDENTITY=$(kes tool identity of app.cert)
+   export APP_IDENTITY=$(kes identity of app.cert)
    
    kes server --config=server-config.yml --auth=off
    ```
