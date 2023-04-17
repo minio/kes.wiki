@@ -24,12 +24,30 @@ The following command generates a new TLS private key (`private.key`) and
 a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1`
 and DNS name `localhost`: 
 
-```sh
-$ kes identity new --ip "127.0.0.1" localhost
+```
+$ kes identity new --key private.key --cert public.crt --ip "127.0.0.1" localhost
 
-  Private key:  private.key
-  Certificate:  public.crt
-  Identity:     2e897f99a779cf5dd147e58de0fe55a494f546f4dcae8bc9e5426d2b5cd35680
+Your API key:
+
+   kes:v1:AMc8rEojXTssUN/G+2PgcbRN5AKTb5xN3n8PhMemajjr
+
+This is the only time it is shown. Keep it secret and secure!
+
+Your Identity:
+
+   4742f46c0eecff4fee621d0401c91e670b8330cf32e8fc47dd89f06555103c10
+
+The identity is not a secret. It can be shared. Any peer
+needs this identity in order to verify your API key.
+
+The generated TLS private key is stored at: private.key
+The generated TLS certificate is stored at: public.crt
+
+The identity can be computed again via:
+
+    kes identity of kes:v1:AMc8rEojXTssUN/G+2PgcbRN5AKTb5xN3n8PhMemajjr
+    kes identity of public.crt
+
 ```
 
 > If you already have a TLS private key & certificate - e.g. from a WebPKI or internal
@@ -40,22 +58,34 @@ $ kes identity new --ip "127.0.0.1" localhost
 <details><summary><b>2. Generate Client Credentials</b></summary>
 
 The client application needs some credentials to access the KES server. The following
-command generates a new TLS private/public key pair:
-```sh
-$ kes identity new --key=client.key --cert=client.crt MyApp
+command generates a new API key with an associated identity:
+```
+$ kes identity new
 
-  Private key:  client.key
-  Certificate:  client.crt
-  Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+Your API key:
+
+   kes:v1:ABPiS2yeh1OkyUr3pEDipBCSisq/J9Rg2CkgVXc038Ot
+
+This is the only time it is shown. Keep it secret and secure!
+
+Your Identity:
+
+   f829b905ac119229bc75a60eab4fa9172f3cbba179df0b5601f8ed8168b9a9d5
+
+The identity is not a secret. It can be shared. Any peer
+needs this identity in order to verify your API key.
+
+The identity can be computed again via:
+
+    kes identity of kes:v1:ABPiS2yeh1OkyUr3pEDipBCSisq/J9Rg2CkgVXc038Ot
 ```
 
-The identity `02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b`
-is an unique fingerprint of the public key in `client.crt` and you can re-compute
-it anytime:
-```sh
-$ kes identity of client.crt
+The identity `f829b905ac119229bc75a60eab4fa9172f3cbba179df0b5601f8ed8168b9a9d5`
+is an unique fingerprint of the API key and you can re-compute anytime:
+```
+$ kes identity of kes:v1:ABPiS2yeh1OkyUr3pEDipBCSisq/J9Rg2CkgVXc038Ot
 
-  Identity:  02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+  Identity:  f829b905ac119229bc75a60eab4fa9172f3cbba179df0b5601f8ed8168b9a9d5
 ```
 
 </details>
@@ -83,7 +113,7 @@ policy:
     - /v1/key/generate/my-key*
     - /v1/key/decrypt/my-key*
     identities:
-    - 02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b # Use the identity of your client.crt
+    - f829b905ac119229bc75a60eab4fa9172f3cbba179df0b5601f8ed8168b9a9d5 # Use the identity of your client.crt
    
 keystore:
   fs:
@@ -103,7 +133,7 @@ $ kes server --config config.yml --auth off
 > to prevent the OS from writing in-memory data to disk (swapping). This prevents leaking senstive
 > data accidentality. The following command allows KES to use the mlock syscall without running
 > with root privileges:
-> ```sh
+> ```
 > $ sudo setcap cap_ipc_lock=+ep $(readlink -f $(which kes))
 > ```
 > Then, we can start a KES server instance with memory protection:
@@ -118,7 +148,7 @@ $ kes server --config config.yml --auth off
 <details><summary><b>1. Set <code>KES_SERVER</code> Endpoint</a></summary>
 
 The KES CLI needs to know to which server it should talk to:
-```sh
+```
 $ export KES_SERVER=https://127.0.0.1:7373
 ```
 
@@ -127,11 +157,8 @@ $ export KES_SERVER=https://127.0.0.1:7373
 <details><summary><b>2. Use Client Credentials</b></summary>
 
 Further, the KES CLI needs some access credentials to talk to a KES server:
-```sh
-$ export KES_CLIENT_CERT=client.crt
 ```
-```sh
-$ export KES_CLIENT_KEY=client.key
+$ export KES_API_KEY=kes:v1:ABPiS2yeh1OkyUr3pEDipBCSisq/J9Rg2CkgVXc038Ot
 ```
 
 </details>
@@ -140,17 +167,17 @@ $ export KES_CLIENT_KEY=client.key
 
 Now, we can perform any API operation that is allowed based on the
 policy we assigned above. For example we can create a key:
-```sh
+```
 $ kes key create my-key-1
 ```
 If you are running KES locally for testing purpose use `-k` or `--insecure` flag to create a key
 
-```sh
+```
 $ kes key create my-key-1 -k
 ```
 
 Then, we can use that key to generate a new data encryption key:
-```sh
+```
 $ kes key dek my-key-1
 {
   plaintext : UGgcVBgyQYwxKzve7UJNV5x8aTiPJFoR+s828reNjh0=
@@ -159,7 +186,7 @@ $ kes key dek my-key-1
 ```
 If you are running KES locally for testing purpose use `-k` or `--insecure` flag to generate new data encryption key
 
-```sh
+```
 $ kes key dek my-key-1 -k
 {
   plaintext : UGgcVBgyQYwxKzve7UJNV5x8aTiPJFoR+s828reNjh0=
