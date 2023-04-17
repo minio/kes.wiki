@@ -113,7 +113,7 @@ policy:
     - /v1/key/generate/my-key*
     - /v1/key/decrypt/my-key*
     identities:
-    - f829b905ac119229bc75a60eab4fa9172f3cbba179df0b5601f8ed8168b9a9d5 # Use the identity of your client.crt
+    - f829b905ac119229bc75a60eab4fa9172f3cbba179df0b5601f8ed8168b9a9d5 # Use the identity of your API key
    
 keystore:
   fs:
