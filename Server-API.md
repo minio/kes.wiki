@@ -64,7 +64,7 @@ $ curl \
 #### Sample Response
 ```json
 { 
-  "version": 2023-05-02T22-48-10Z",  
+  "version": "2023-05-02T22-48-10Z",  
   "commit":"1e46c482c170614d9e61f16b50de39cac3593a22"
 }
 ```
