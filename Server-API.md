@@ -44,7 +44,8 @@ Get the KES server version information.
 
 ```
 {
-    "version": string
+    "version": string,  
+    "commit": string
 }
 ```
 </details>
@@ -63,7 +64,8 @@ $ curl \
 #### Sample Response
 ```json
 { 
-  "version": "0.18.0"
+  "version": 2023-05-02T22-48-10Z",  
+  "commit":"1e46c482c170614d9e61f16b50de39cac3593a22"
 }
 ```
 </details>
