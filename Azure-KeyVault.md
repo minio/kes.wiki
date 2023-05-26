@@ -88,7 +88,7 @@ Here, we specify which KeyVault API your application has access to. Select the f
 
 </details>
 
-<details><summary><b>6. Assign Policy to Principal</b></summary>
+<details><summary><b>7. Assign Policy to Principal</b></summary>
 
 Finally, we have to select a principal or an authorized application. The principal can either be the application itself - then no authorized application has to be selected. Alternatively, we can select a user or group as principal and select our newly registered KES Azure application as authorized application.
 
@@ -98,7 +98,7 @@ Here, we just set the principal. Therefore, we just search for the name of our a
 
 </details>
 
-<details><summary><b>7. Policy Summary</b></summary>
+<details><summary><b>8. Policy Summary</b></summary>
 
 Once added, Azure shows a new access policy associated to our registered KES application.
 
