@@ -99,20 +99,20 @@ To minimize the risk of errors during the migration process the following best p
    migrate all keys, a subset of keys or just a single key. 
    - For migrating all master keys run the following command:
      ```
-     kes migrate --from <source.yml> --target <target.yml>
+     kes migrate --from <source.yml> --to <target.yml>
      ```
    - If you want to just migrate a subset of all master keys you can specify a pattern.
      Only master keys that match the pattern will be migrated:
      ```
-     kes migrate --from <source.yml> --target <target.yml> <pattern>
+     kes migrate --from <source.yml> --to <target.yml> <pattern>
      ```
-     > For example: `kes migrate --from source.yml --target target.yml my-key*`
+     > For example: `kes migrate --from source.yml --to target.yml my-key*`
    
    - You can also migrate just a single master key by specifying the exact key name:
      ```
-     kes migrate --from <source.yml> --target <target.yml> <key-name>
+     kes migrate --from <source.yml> --to <target.yml> <key-name>
      ```
-     > For example: `kes migrate --from source.yml --target target.yml my-master-key`
+     > For example: `kes migrate --from source.yml --to target.yml my-master-key`
 
 *** 
 
