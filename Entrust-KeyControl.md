@@ -1,4 +1,4 @@
-***The Entrust KeyControl implementation is work in progress (PR: [xyz]()) and not available, yet.*** 
+***The Entrust KeyControl implementation is work in progress (PR: []()) and not available, yet.*** 
 
 This guide shows how to setup a KES server that uses Entrust KeyControl as a persistent key store:
 
