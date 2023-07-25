@@ -1,4 +1,4 @@
-***The Entrust KeyControl implementation is work in progress (PR: []()) and not available, yet.*** 
+***The Entrust KeyControl implementation is work in progress (PR: [384](https://github.com/minio/kes/pull/384)) and not available, yet.*** 
 
 This guide shows how to setup a KES server that uses Entrust KeyControl as a persistent key store:
 
