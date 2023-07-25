@@ -60,6 +60,9 @@ used by KES.
 
 </details>
 
+After creating a new vault, box inside the vault and granting a user access to the box you can
+proceed setting up the KES server.
+
 ### KES Server Setup
 
 <details><summary><b>1. Generate KES server private key & certificate</b></summary>
