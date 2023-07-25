@@ -62,7 +62,7 @@ used by KES.
 
 ### KES Server Setup
 
-<details><summary><b>1. Generate KES Server Private Key & Certificate</b></summary>
+<details><summary><b>1. Generate KES server private key & certificate</b></summary>
 
 ```
 kes identity new --key private.key --cert public.crt --ip "127.0.0.1" --dns localhost
@@ -131,7 +131,7 @@ above generates a new API key similar to:
 
 </details>
 
-<details><summary><b>3. Configure KES Server</b></summary>
+<details><summary><b>3. Configure KES server</b></summary>
 
 Next, we can create the KES server configuration file: `config.yml`.
 Please, make sure that the identity in the policy section matches
@@ -169,7 +169,7 @@ keystore:
 
 </details>
 
-<details><summary><b>4. Start KES Server</b></summary>
+<details><summary><b>4. Start KES server</b></summary>
 
 Now, we can start a KES server instance:
 ```
@@ -211,7 +211,7 @@ identity in the KES config file.
 
 </details>
 
-<details><summary><b>3. Perform Operations</b></summary>
+<details><summary><b>3. Perform operations</b></summary>
 
 Now, we can perform any API operation that is allowed based on the
 policy we assigned above. For example, we can create a key:
