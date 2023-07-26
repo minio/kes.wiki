@@ -1,4 +1,4 @@
-This guide shows how to setup a KES server that uses Entrust KeyControl as a persistent key store:
+This guide shows how to setup a KES server that uses Entrust KeyControl (v10.1 or newer) as a persistent key store:
 
 ```
                          ╔═════════════════════════════════════════════════╗
