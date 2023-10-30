@@ -27,7 +27,7 @@ a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1`
 and DNS name `localhost`: 
 
 ```sh
-$ kes identity new --ip "127.0.0.1" localhost
+$ kes identity new --ip "127.0.0.1" --cert=public.cert --key=private.key localhost
 
   Private key:  private.key
   Certificate:  public.crt
