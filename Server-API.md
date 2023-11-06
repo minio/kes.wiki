@@ -14,18 +14,13 @@
 | [`/v1/key/generate`](#Generate-Key)                     | Generate a new plain/encrypted data encryption key pair.    |
 | [`/v1/key/encrypt`](#Encrypt-Key)                       | Encrypt a (small) plaintext with a key.                     |
 | [`/v1/key/decrypt`](#Decrypt-Key)                       | Decrypt a (small) ciphertext with a key.                    |
-| [`/v1/key/bulk/decrypt`](#Bulk-Decrypt-Key)             | Decrypt a list of (small) ciphertexts with a key.           |
 | [**Policy API**](#Policy-API)                           |                                                             |
 | [`/v1/policy/describe`](#Describe-Policy)               | Fetch information about a policy.                           |
-| [`/v1/policy/assign`](#Assign-Policy)                   | Assign a policy to an identity.                             |
-| [`/v1/policy/write`](#Write-Policy)                     | Create or overwrite a policy.                               |
 | [`/v1/policy/read`](#Read-Policy)                       | Fetch a policy.                                             |
 | [`/v1/policy/list`](#List-Policy)                       | List policies.                                              |
-| [`/v1/policy/delete`](#List-Policy)                     | Delete a policy.                                            |
 | [**Identity API**](#Identity-API)                       |                                                             |
 | [`/v1/identity/describe`](#Describe-Identity)           | Fetch information about an identity.                        |
 | [`/v1/identity/self/describe`](#Self-Describe-Identity) | Fetch information about the identity issuing the request.   |
-| [`/v1/identity/delete`](#Delete-Identity)               | Delete an identity.                                         |
 | [`/v1/identity/list`](#List-Identity)                   | List identities.                                            |
 | [**Log API**](#Log-API)                                 |                                                             |
 | [`/v1/log/audit`](#Audit-Log)                           | Subscribe to the audit log.                                 |
