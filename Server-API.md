@@ -162,12 +162,6 @@ $ curl \
     "timeout": 15
   },
   {
-    "method": "POST",
-    "path": "/v1/key/bulk/decrypt/",
-    "max_body": 1048576,
-    "timeout": 15
-  },
-  {
     "method": "GET",
     "path": "/v1/key/list/",
     "max_body": 0,
@@ -180,21 +174,9 @@ $ curl \
     "timeout": 15
   },
   {
-    "method": "POST",
-    "path": "/v1/policy/assign/",
-    "max_body": 1048576,
-    "timeout": 15
-  },
-  {
     "method": "GET",
     "path": "/v1/policy/read/",
     "max_body": 0,
-    "timeout": 15
-  },
-  {
-    "method": "POST",
-    "path": "/v1/policy/write/",
-    "max_body": 1048576,
     "timeout": 15
   },
   {
@@ -689,63 +671,6 @@ $ curl \
 ```
 </details>
 
-### Bulk Decrypt Key
-
-| Method   | Path                             | Content-Type
-|:--------:|:--------------------------------:|:------------------:|
-| `POST`   | `/v1/key/bulk/decrypt/<name>`    | `application/json` |
-
-Decrypt a list of ciphertexts with the cryptographic key. It returns the corresponding
-plaintexts if and only if all ciphertexts are authentic and has been produced by the named key.
-
-<details><summary>Request Type</summary>
-
-```
-[
-  {
-     "ciphertext": string    // base64-encoded byte string
-     "context"   : string    // optional, base64-encoded byte-string
-  }
-]
-```
-</details>
-
-<details><summary>Response Type</summary>
-
-```
-[
-  {
-    "plaintext": string    // base64-encoded byte-string
-  }
-]
-```
-</details>
-
-<details><summary>Example</summary>
-
-#### Sample Request
-```bash
-$ curl \
-    --key root.key \
-    --cert root.cert \
-    --request POST \
-    --data '[{"ciphertext":"eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"},{"ciphertext":"eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaWQiOiIxYTQ3ZjY4ZjE0MWNlNGJmZDIwOWFmZThlNzViMzI4MSIsIml2IjoiZHkxZGdaV2FUVTN1WThGdHE2QjI2UT09Iiwibm9uY2UiOiJldllDMWdoT1NtSEllbFdRIiwiYnl0ZXMiOiJkQUJBOFdISldPOVZEWXdRRFQ3TTl1NDRESjdVRVVVcVE0UzBOYXpuQ3dDd2U2MHl3R2o5TUxLaUUzMDE3R0psIn0="}]' \
-    'https://play.min.io:7373/v1/key/decrypt/my-key'
-```
-
-#### Sample Response
-```json
-[
-  {
-    "plaintext": "TIDXCHZxPr84r7ktggCCW7otoz5T4zsRENi4THCjXPo="
-  },
-  {
-    "plaintext": "F5YcdDIZgZSYRrLB0gsCWDK7RP/Vc+25Mh+rRhWxbvo="
-  }
-]
-```
-</details>
-
 ***
 
 ## Policy API
@@ -790,74 +715,6 @@ $ curl \
 }
 ```
 
-</details>
-
-### Assign Policy
-
-| Method   | Path                            | Content-Type       |
-|:--------:|:-------------------------------:|:------------------:|
-| `POST`   | `/v1/policy/assign/<policy>`    | `application/json` |
-
-Assign a policy to an identity. An identity can have at most one policy
-while the same policy can be assigned to multiple identities.
-
-The assigned policy defines which API calls this identity can perform.
-It's not possible to assign a policy to the admin identity. Further,
-an identity cannot assign a policy to itself.
-
-<details><summary>Request Type</summary>
-
-```
-{
-   "identity": string    // KES identity
-}
-```
-</details>
-
-
-<details><summary>Example</summary>
-
-#### Sample Request
-```bash
-$ curl \
-    --key root.key \
-    --cert root.cert \
-    --request POST \
-    --data '{"identity":"a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f"}' \
-    'https://play.min.io:7373/v1/identity/assign/my-policy'
-```
-
-</details>
-
-### Write Policy
-
-| Method   | Path                        | Content-Type       |
-|:--------:|:---------------------------:|:------------------:|
-| `POST`   | `/v1/policy/write/<policy>` | `application/json` |
-
-Create or update a policy at the KES server.
-
-<details><summary>Request Type</summary>
-
-```
-{
-   "allow": [string]   // optional
-   "deny" : [string]   // optional
-}
-```
-</details>
-
-<details><summary>Example</summary>
-
-#### Sample Request
-```bash
-$ curl \
-    --key root.key \
-    --cert root.cert \
-    --request POST \
-    --data '{"allow":["/v1/key/generate/my-key","/v1/key/decrypt/my-key"]}' \
-    'https://play.min.io:7373/v1/policy/write/my-policy'
-```
 </details>
 
 ### Read Policy
@@ -945,28 +802,6 @@ $ curl \
   "created_at": "2022-03-02T12:12:10.181179Z",
   "created_by": "3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22"
 }
-```
-</details>
-
-### Delete Policy
-
-| Method   | Path                         | Content-Type       |
-|:--------:|:----------------------------:|:------------------:|
-| `DELETE` | `/v1/policy/delete/<policy>` | `application/json` |
-
-Delete a policy from KES server.
-
-All identities that have been assigned to this policy will lose all authorization privileges.  
-
-<details><summary>Example</summary>
-
-#### Sample Request
-```bash
-$ curl \
-    --key root.key \
-    --cert root.cert \
-    --request DELETE \
-    'https://play.min.io:7373/v1/policy/delete/my-policy'
 ```
 </details>
 
@@ -1075,30 +910,6 @@ $ curl \
 }
 ```
 
-</details>
-
-### Delete Identity
-
-| Method   | Path                             | Content-Type       |
-|:--------:|:--------------------------------:|:------------------:|
-| `DELETE` | `/v1/identity/delete/<identity>` | `application/json` |
-
-Deletes an identity from the KES server.
-
-The client certificate that corresponds to the identity
-is no longer authorized to perform any API operations.
-The admin identity cannot be deleted.
-
-<details><summary>Example</summary>
-
-#### Sample Request
-```bash
-$ curl \
-    --key root.key \
-    --cert root.cert \
-    --request DELETE \
-    'https://play.min.io:7373/v1/identity/delete/a4eac2d875d60ef25b068965c4e850aac074028dc576f3699276c6ea0ae1828f'
-```
 </details>
 
 ### List Identity
