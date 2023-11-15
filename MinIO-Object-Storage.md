@@ -134,7 +134,13 @@ export MINIO_KMS_KES_ENDPOINT=https://127.0.0.1:7373
 
 <details><summary><b>3. Set MinIO Client Credentials</b></summary>
 
-Further, MinIO needs some access credentials to talk to a KES server:
+Further, MinIO needs some access credentials to talk to a KES server. Either an API key:
+```sh
+export MINIO_KMS_KES_API_KEY=<your-key>
+```
+
+or a TLS private key and client certificate:
+
 ```sh
 export MINIO_KMS_KES_CERT_FILE=client.crt
 ```
