@@ -79,7 +79,7 @@ For a production setup we highly recommend to use a certificate signed by CA
    ```yaml
    address: 0.0.0.0:7373
    admin:
-     identity:    ${ROOT_IDENTITY}
+     identity: disabled
    
    tls:
      key : server.key
