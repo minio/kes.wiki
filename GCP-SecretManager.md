@@ -78,7 +78,8 @@ For a production setup we highly recommend to use a certificate signed by CA
    config file `server-config.yml`:
    ```yaml
    address: 0.0.0.0:7373
-   root:    disabled  # We disable the root identity since we don't need it in this guide 
+   admin:
+   identity:    ${ROOT_IDENTITY}  # We disable the root identity since we don't need it in this guide 
    
    tls:
      key : server.key
